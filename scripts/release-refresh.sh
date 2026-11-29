@@ -37,18 +37,16 @@
 #      bundle (`relate skill install --agent claude-code` into a temporary
 #      HOME) is compared with public/skills/relate/ and a difference fails
 #      the step
-#   7. `npm run docs:cli-check -- --record` against the binary (RELATE_BIN, and
-#      first on PATH), when that script exists
-#      then the terminal element's facts are regenerated from the recorded CLI
-#      facts (src/lib/docs/elements/_terminal-facts.ts --write)
-#   8. `npm run cookbook:record`, then `npm run docs:check -- --record` and
-#      `npm run docs:check`
-#      (with DOCS_CHANGELOG_PENDING=<version>: the release's changelog entry
-#      is a `todo` row for the reviewer, not a failure)
-#   9. `npm run docs:samples -- --record --require` when RELATE_PY or
+#   7. `npm run docs:samples -- --record --require` when RELATE_PY or
 #      RELATE_NODE is set (scripts/samples/setup.sh); otherwise skipped, or
 #      failed when RELATE_CLIENTS_BUILD (the workflow's client-build outcome)
 #      says the build failed
+#   8. `npm run docs:rerecord` against the binary (RELATE_BIN): the CLI recordings and
+#      drifted page fences, the terminal and MCP fixtures and facts, the cookbook and
+#      docs records, the example twin, the embeddings (Linux only; elsewhere run the
+#      Docs embeddings workflow) and the recipe and docs that read them, then docs:test
+#      and docs:check (with DOCS_CHANGELOG_PENDING=<version>: the release's changelog
+#      entry is a `todo` row for the reviewer, not a failure)
 # Every step after 3 runs even when an earlier one failed, so the pull request
 # shows everything at once; the exit status is 1 when any step failed, and
 # the report says which. A `todo` row (the changelog entry) is work for the
@@ -305,51 +303,14 @@ step "skill bundle" sync_skill
 # ---------------------------------------------------------------------------
 # 7–9. Recordings and checks
 
-cli_check() {
-  has_script docs:cli-check || { note "package.json has no docs:cli-check script; CLI recordings not regenerated"; return 1; }
-  [ -n "$bin" ] || { note "no verified binary (step 3 failed)"; return 1; }
-  RELATE_BIN="$bin" PATH="$(dirname "$bin"):$PATH" npm run --silent docs:cli-check -- --record >"$work/cli-check.log" 2>&1 ||
-    { tail -n 20 "$work/cli-check.log" >&2; note "failed: $(why "$work/cli-check.log")"; return 1; }
-  note "recorded against $("$bin" --version | head -n 1)"
-}
-step "docs:cli-check --record" cli_check
-
-# The terminal element's facts are built from cli.json and errors.json, which the step above just
-# re-recorded: left stale, `docs:check --record` fails on every page with a terminal.
-terminal_facts() {
-  node src/lib/docs/elements/_terminal-facts.ts --write >"$work/terminal-facts.log" 2>&1 ||
-    { tail -n 20 "$work/terminal-facts.log" >&2; note "failed: $(why "$work/terminal-facts.log")"; return 1; }
-  note "$(tail -n 1 "$work/terminal-facts.log")"
-}
-step "terminal facts" terminal_facts
-
 npm_step() { # LOG ARGS...
   local log="$work/$1.log"
   shift
   npm run --silent "$@" >"$log" 2>&1 || { tail -n 30 "$log" >&2; note "failed: $(why "$log")"; return 1; }
   note "$(tail -n 1 "$log")"
 }
-cookbook_record() { npm_step cookbook-record cookbook:record; }
-docs_record() { npm_step docs-record docs:check -- --record; }
-docs_check() { npm_step docs-check docs:check; }
-# The refresh never writes release notes, so the changelog entry for the
-# release is the one docs:check failure it expects: DOCS_CHANGELOG_PENDING
-# turns exactly that error into a warning (src/lib/docs/generated/changelog.ts)
-# and the entry is a `todo` row below, not a failure. CI never sets it, so the
-# pull request cannot merge until the entry is written.
-export DOCS_CHANGELOG_PENDING="$version"
-step "cookbook:record" cookbook_record
-step "docs:check --record" docs_record
-step "docs:check" docs_check
-if node -e '
-  const c = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-  process.exit((c.releases ?? []).some((r) => r.version === process.argv[2]) ? 0 : 1);
-' src/content/docs/_data/changelog.json "$version" 2>/dev/null; then
-  record ok "changelog entry" "src/content/docs/_data/changelog.json has $version"
-else
-  record todo "changelog entry" "write the $version entry in src/content/docs/_data/changelog.json from the release notes; docs:check warns until then, and the required check fails"
-fi
 
+# The language samples record first: the docs' recordings digest their results.
 samples() {
   if [ -z "${RELATE_PY:-}" ] && [ -z "${RELATE_NODE:-}" ]; then
     case "${RELATE_CLIENTS_BUILD:-}" in
@@ -369,6 +330,42 @@ if has_script docs:samples; then
   step "docs:samples --record" samples
 else
   record skipped "docs:samples --record" "package.json has no docs:samples script"
+fi
+
+# Every recording the docs take from the binary, in dependency order (scripts/docs-rerecord.ts):
+# the CLI recordings and the page fences that drifted, the terminal and MCP fixtures, the terminal
+# facts, the cookbook and docs records, the example twin, then (on Linux, where the embeddings
+# model runs) the embeddings with the recipe and docs that read them, and last docs:test and
+# docs:check. The refresh never writes release notes, so the changelog entry for the release is
+# the one docs:check failure it expects: DOCS_CHANGELOG_PENDING turns exactly that error into a
+# warning (src/lib/docs/generated/changelog.ts) and the entry is a `todo` row below, not a
+# failure. CI never sets it, so the pull request cannot merge until the entry is written.
+export DOCS_CHANGELOG_PENDING="$version"
+rerecord() {
+  has_script docs:rerecord || { note "package.json has no docs:rerecord script"; return 1; }
+  [ -n "$bin" ] || { note "no verified binary (step 3 failed)"; return 1; }
+  local args=() tail_note=""
+  if [ "$(uname -s)" = Linux ]; then
+    # The embeddings need onnxruntime-node, which ships no macOS Intel build; elsewhere run the Docs embeddings workflow.
+    npm ci --prefix scripts/embeddings >"$work/embeddings-install.log" 2>&1 ||
+      { tail -n 20 "$work/embeddings-install.log" >&2; note "failed: $(why "$work/embeddings-install.log")"; return 1; }
+    args+=(--embeddings)
+  else
+    tail_note="; embeddings not recorded (not Linux): run the Docs embeddings workflow"
+  fi
+  RELATE_BIN="$bin" npm run --silent docs:rerecord -- ${args[@]+"${args[@]}"} >"$work/rerecord.log" 2>&1 ||
+    { tail -n 40 "$work/rerecord.log" >&2; note "failed: $(grep -E '^  failed' "$work/rerecord.log" | head -n 3 | tr -s ' ' | paste -sd ';' - | cut -c1-300)"; return 1; }
+  note "recorded against $("$bin" --version | head -n 1)$tail_note"
+}
+step "docs:rerecord" rerecord
+
+if node -e '
+  const c = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  process.exit((c.releases ?? []).some((r) => r.version === process.argv[2]) ? 0 : 1);
+' src/content/docs/_data/changelog.json "$version" 2>/dev/null; then
+  record ok "changelog entry" "src/content/docs/_data/changelog.json has $version"
+else
+  record todo "changelog entry" "write the $version entry in src/content/docs/_data/changelog.json from the release notes; docs:check warns until then, and the required check fails"
 fi
 
 # ---------------------------------------------------------------------------
