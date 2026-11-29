@@ -8,9 +8,10 @@
 # synced files (install.sh, releases.json, extensions.json and its
 # signature), public/wasm/ from the release's WASM package, _data/engine.json,
 # the skill bundle (skill:sync from the upstream checkout at the tag, or else a
-# comparison with the copy the verified release binary embeds), the CLI recordings
-# (docs:cli-check), cookbook:record, docs:check --record, and the language
-# samples when the clients can be built. The pull request body is its report:
+# comparison with the copy the verified release binary embeds), the language
+# samples when the clients can be built, and then docs:rerecord: every recording the docs take
+# from the binary, in dependency order, with the embeddings (this job runs on Linux) and the
+# checks. The pull request body is its report:
 # a row per step and the review checklist. When any step fails the pull
 # request opens as a draft, so the failure is visible next to the diff.
 #
