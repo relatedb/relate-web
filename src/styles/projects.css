@@ -5,16 +5,20 @@
 .projects-head h1 { margin: 0; font: 500 clamp(30px, 3.4vw, 44px) / 1.1 var(--font); letter-spacing: -.035em; color: var(--ink); }
 .projects-lede { margin: 14px 0 0; max-width: 62ch; color: var(--ink-muted); font-size: 17px; line-height: 26px; }
 .projects-lede a { color: var(--ink); }
+.projects:has(#scope-community:checked) .projects-lede-official,
+.projects:has(#scope-official:checked) .projects-lede-community { display: none; }
 
-/* The ranking switch: two radios drawn as a segmented control, no script. */
+/* The two switches (whose projects, and the ranking): radios drawn as segmented controls, no script. */
 .projects-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 32px 0 8px; }
-.projects-sort { display: inline-flex; gap: 2px; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
-.projects-sort legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.projects-sort input { position: absolute; opacity: 0; pointer-events: none; }
-.projects-sort label { padding: 5px 14px; border-radius: 999px; font: 500 13px/18px var(--mono); letter-spacing: .02em; color: var(--ink-muted); cursor: pointer; }
-.projects-sort label:hover { color: var(--ink); }
-.projects-sort input:checked + label { background: var(--surface-3); color: var(--ink); }
-.projects-sort input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
+.projects-switch { display: inline-flex; gap: 2px; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.projects-switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.projects-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.projects-switch label { padding: 5px 14px; border-radius: 999px; font: 500 13px/18px var(--mono); letter-spacing: .02em; color: var(--ink-muted); cursor: pointer; }
+.projects-switch label:hover { color: var(--ink); }
+.projects-switch input:checked + label { background: var(--surface-3); color: var(--ink); }
+.projects-switch input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
+.projects:has(#scope-community:checked) .projects-in-official,
+.projects:has(#scope-official:checked) .projects-in-community,
 .projects:has(#rank-activity:checked) .projects-by-stars,
 .projects:has(#rank-stars:checked) .projects-by-activity { display: none; }
 

@@ -1,7 +1,8 @@
 ---
 // /projects/: the GitHub repositories tagged with the `relate` topic, ranked by recent activity or
-// by stars (ADR-0076). The list is a Cypher query over the relate store src/data/projects.relate at
-// build; a daily workflow refreshes the store. The two rankings are two server-rendered lists,
+// by stars, with the project's own repositories under Official (ADR-0076). The list is a Cypher
+// query over the relate store src/data/projects.relate at build; a daily workflow refreshes the
+// store. The four lists (community or official, by activity or by stars) are server-rendered and
 // switched with CSS alone, and so is the language filter: a select whose chosen option hides the
 // items of every other language (rules generated below, one per language).
 import Base from '../../layouts/Base.astro';
@@ -10,15 +11,22 @@ import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 import '../../styles/projects.css';
 
 const store = openStore(undefined, { readOnly: true });
-const lists = [
-  { id: 'activity', label: 'Activity', ranked: ranked(store, 'activity') },
-  { id: 'stars', label: 'Stars', ranked: ranked(store, 'stars') },
+const scopes = [
+  { id: 'community', label: 'Community' },
+  { id: 'official', label: 'Official' },
 ] as const;
+const sorts = [
+  { id: 'activity', label: 'Activity' },
+  { id: 'stars', label: 'Stars' },
+] as const;
+// One list per scope and ranking, all server-rendered; the two switches show one of them.
+const lists = scopes.flatMap((scope) => sorts.map((sort) => ({ scope, sort, ranked: ranked(store, sort.id, scope.id) })));
 const total = lists[0].ranked.length;
+const officialTotal = lists[2].ranked.length;
 // The languages that appear, most projects first; a project with no language is "Other".
 const langOf = (language: string | null) => language ?? 'Other';
 const counts = new Map<string, number>();
-for (const p of lists[0].ranked) counts.set(langOf(p.language), (counts.get(langOf(p.language)) ?? 0) + 1);
+for (const p of [...lists[0].ranked, ...lists[2].ranked]) counts.set(langOf(p.language), (counts.get(langOf(p.language)) ?? 0) + 1);
 const languages = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const langId = (name: string) => `l${languages.findIndex(([n]) => n === name)}`;
 const filterCss = languages
@@ -37,38 +45,51 @@ const day = (iso: string) => fmt.format(new Date(iso));
   <div class="projects">
     <header class="projects-head">
       <h1>Built with Relate</h1>
-      <p class="projects-lede">
+      <p class="projects-lede projects-lede-community">
         GitHub projects tagged as{' '}
-        <a href="https://github.com/topics/relate"><code>relate</code></a>. Refreshed daily. Unreviewed. Owned by the respective author.
+        <a href="https://github.com/topics/relate"><code>relate</code></a>. Refreshed daily. Unreviewed. Owned by author.
+      </p>
+      <p class="projects-lede projects-lede-official">
+        Official Reportprojects. Refreshed daily.
       </p>
     </header>
 
     <div class="projects-controls">
-    <fieldset class="projects-sort">
-      <legend>Rank by</legend>
-      {lists.map((l, i) => (
-        <>
-          <input type="radio" name="rank" id={`rank-${l.id}`} value={l.id} checked={i === 0} />
-          <label for={`rank-${l.id}`}>{l.label}</label>
-        </>
-      ))}
-    </fieldset>
+      <fieldset class="projects-switch">
+        <legend>Whose projects</legend>
+        {scopes.map((sc, i) => (
+          <>
+            <input type="radio" name="scope" id={`scope-${sc.id}`} value={sc.id} checked={i === 0} />
+            <label for={`scope-${sc.id}`}>{sc.label}</label>
+          </>
+        ))}
+      </fieldset>
 
-    <label class="projects-lang">
-      <select id="lang" name="lang" aria-label="Language">
-        <option value="" selected>Any Language ({total})</option>
-        {languages.map(([name, n], i) => <option value={`l${i}`}>{name} ({n})</option>)}
-      </select>
-    </label>
+      <fieldset class="projects-switch">
+        <legend>Rank by</legend>
+        {sorts.map((so, i) => (
+          <>
+            <input type="radio" name="rank" id={`rank-${so.id}`} value={so.id} checked={i === 0} />
+            <label for={`rank-${so.id}`}>{so.label}</label>
+          </>
+        ))}
+      </fieldset>
+
+      <label class="projects-lang">
+        <select id="lang" name="lang" aria-label="Language">
+          <option value="" selected>Any Language</option>
+          {languages.map(([name], i) => <option value={`l${i}`}>{name}</option>)}
+        </select>
+      </label>
     </div>
     <style is:global set:html={filterCss} />
 
     {lists.map((l) => (
-      <ol class={`projects-list projects-by-${l.id}`} aria-label={`Projects ranked by ${l.label.toLowerCase()}`}>
+      <ol class={`projects-list projects-in-${l.scope.id} projects-by-${l.sort.id}`} aria-label={`${l.scope.label} projects ranked by ${l.sort.label.toLowerCase()}`}>
         {l.ranked.map((p) => (
           <li data-lang={langId(langOf(p.language))}>
             <h2><a href={p.url} rel="noopener">{p.fullName}</a></h2>
-            <p class="projects-desc">{p.description}</p>
+            {p.description && <p class="projects-desc">{p.description}</p>}
             <p class="projects-meta">
               <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
               {p.language && <span>{p.language}</span>}
@@ -80,7 +101,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
     ))}
 
     <p class="projects-foot">
-      {total} projects{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      {total} projects and {officialTotal} official repositories{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
       A project that should not be listed can be reported in an{' '}
       <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
     </p>

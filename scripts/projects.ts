@@ -3,7 +3,7 @@
 // daily. Reads GITHUB_TOKEN or GH_TOKEN when set (a higher rate limit); the search needs none.
 // New and changed projects are then screened by a model (ANTHROPIC_API_KEY; without it they stay
 // pending, which keeps a new one off the page).
-import { select, type RawRepo } from '../src/lib/projects.ts';
+import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib/projects.ts';
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { applyVerdicts, hiddenByModel, openStore, toReview, upsert } from '../src/lib/projects-store.ts';
 
@@ -29,13 +29,25 @@ for (let page = 1; page <= MAX_PAGES; page++) {
   if (body.items.length < PAGE) break;
 }
 
-const projects = select(raw);
-if (raw.length > 0 && projects.length === 0) throw new Error(`the search found ${raw.length} repositories and the selection kept none: refusing to update the store`);
+// The project's own repositories, from the organization's public listing.
+const official: RawRepo[] = [];
+for (let page = 1; page <= MAX_PAGES; page++) {
+  const res = await fetch(`https://api.github.com/orgs/${OFFICIAL_OWNER}/repos?type=public&per_page=${PAGE}&page=${page}`, { headers });
+  if (!res.ok) throw new Error(`GitHub org listing failed: ${res.status} ${res.statusText}\n${await res.text()}`);
+  const body = (await res.json()) as RawRepo[];
+  official.push(...body);
+  if (body.length < PAGE) break;
+}
+const ownRepos = selectOfficial(official);
+if (official.length > 0 && ownRepos.length === 0) throw new Error(`the organization lists ${official.length} repositories and the selection kept none: refusing to update the store`);
+
+const projects = [...select(raw), ...ownRepos];
+if (raw.length > 0 && projects.length === ownRepos.length) throw new Error(`the search found ${raw.length} repositories and the selection kept none: refusing to update the store`);
 
 const fetchedAt = new Date().toISOString().slice(0, 10);
 const store = openStore();
 upsert(store, projects, fetchedAt);
-console.log(`projects: ${projects.length} listed of ${raw.length} tagged '${TOPIC}' (${fetchedAt})`);
+console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.length} tagged '${TOPIC}', and ${ownRepos.length} official of ${official.length} in ${OFFICIAL_OWNER} (${fetchedAt})`);
 
 // The guardrails check: only what is new or changed since its last review.
 const summary: string[] = [];

@@ -12,6 +12,8 @@ export interface Project {
   pushedAt: string;
   /** The repository's topics, lowercase and sorted (set by `select`; not read back for the page). */
   topics?: string[];
+  /** Set for the project's own repositories (the `relatedb` organization), which are listed apart. */
+  official?: boolean;
 }
 
 /** The fields the GitHub search API returns that the selection reads. */
@@ -29,14 +31,17 @@ export interface RawRepo {
   owner: { login: string };
 }
 
-/** Owners left out: the project's own repositories, which are not community projects. */
-export const EXCLUDED_OWNERS = ['relatedb'];
+/** The GitHub organization of the project's own repositories: listed as Official, not among the community's. */
+export const OFFICIAL_OWNER = 'relatedb';
+
+/** Owners left out of the community lists: the project's own repositories. */
+export const EXCLUDED_OWNERS = [OFFICIAL_OWNER];
 
 /**
- * Whether the page is public in the sitemap and to search engines. Off while the page is shared
- * for review; turn it on when it is linked from the site.
+ * Whether the page is public in the sitemap and to search engines. On now that the navbar and
+ * footer link it; turn it off to take it back to an unlisted preview.
  */
-export const PROJECTS_LISTED = false;
+export const PROJECTS_LISTED = true;
 
 export const DESCRIPTION_MAX = 200;
 
@@ -65,6 +70,30 @@ export function select(raw: RawRepo[]): Project[] {
       language: r.language,
       pushedAt: r.pushed_at,
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
+    });
+  }
+  return out;
+}
+
+/**
+ * The project's own repositories, from the organization's public listing: not a fork, archived or
+ * private. Unlike a community project they need no description (a tap or a bucket may have none)
+ * and no model screen: the project owns them.
+ */
+export function selectOfficial(raw: RawRepo[]): Project[] {
+  const owner = OFFICIAL_OWNER.toLowerCase();
+  const out: Project[] = [];
+  for (const r of raw) {
+    if (r.fork || r.archived || r.private || r.owner.login.toLowerCase() !== owner) continue;
+    out.push({
+      fullName: r.full_name,
+      url: r.html_url,
+      description: clip((r.description ?? '').replace(/\s+/g, ' ').trim()),
+      stars: r.stargazers_count,
+      language: r.language,
+      pushedAt: r.pushed_at,
+      topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
+      official: true,
     });
   }
   return out;
