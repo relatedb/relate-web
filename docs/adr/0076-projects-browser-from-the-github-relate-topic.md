@@ -47,9 +47,10 @@ switch between two server-rendered lists (CSS only, no script).
   failing check leaves it open. The site's own build is the gate for the data.
 - **Not reviewed, and said so.** The page states that the list is automatic and that the
   projects are their authors', and links an issue to ask for removal.
-- **Unlisted until linked.** `PROJECTS_LISTED` is off: the page is built and shared for review
-  with `noindex`, left out of the sitemap, and not in the navigation or footer. Linking it from
-  the site turns the flag on in the same change.
+- **Unlisted until linked, now listed.** The page was built and shared for review with
+  `PROJECTS_LISTED` off: `noindex`, left out of the sitemap, and not in the navigation or footer.
+  The navbar and footer now link it and the flag is on, so it is indexable and in the sitemap.
+  Setting the flag off takes it back to an unlisted preview.
 
 ## Alternatives considered
 
@@ -90,5 +91,10 @@ switch between two server-rendered lists (CSS only, no script).
   dispute.
 - The first run after this change reviews every listed project once (they carry no review yet),
   and they stay visible meanwhile.
+- **Official repositories are a third list.** The `relatedb` organization's public, non-fork,
+  non-archived repositories (the daily refresh reads the organization's listing, not the topic
+  search) are stored with `official` set and shown under an Official tab beside Activity and Stars,
+  ranked by stars. They are the project's own, so they need no description and skip the model
+  screen; the Activity and Stars lists exclude them.
 - Descriptions are third-party text, rendered escaped and clipped to 200 characters.
 - Turning the page on for search is the `PROJECTS_LISTED` flag, with the link to it.

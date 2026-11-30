@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DESCRIPTION_MAX, select, type RawRepo } from './projects.ts';
+import { DESCRIPTION_MAX, select, selectOfficial, type RawRepo } from './projects.ts';
 import { applyVerdicts, fetchedAt, openStore, ranked, toReview, upsert } from './projects-store.ts';
 import { parseVerdicts, review, type Call } from './projects-review.ts';
 
@@ -148,4 +148,30 @@ test('the model hides and re-shows only what it hid; a person’s hide and overr
   upsert(store, fixtures().map((p) => (p.fullName === 'b/new-mid' ? { ...p, description: 'edited' } : p)), '2026-11-30');
   applyVerdicts(store, [hide('b/new-mid')], '2026-11-30');
   assert.ok(names(store).includes('b/new-mid'));
+});
+
+test('selectOfficial keeps the project’s public, live, own repositories, described or not', () => {
+  const own = (name: string, over: Partial<RawRepo> = {}) => repo({ full_name: `relatedb/${name}`, ...over });
+  const kept = selectOfficial([
+    own('relate', { stargazers_count: 500 }),
+    own('tap', { description: null }),
+    own('forked', { fork: true }),
+    own('old', { archived: true }),
+    own('hidden', { private: true }),
+    repo({ full_name: 'elsewhere/thing' }),
+  ]);
+  assert.deepEqual(kept.map((p) => p.fullName), ['relatedb/relate', 'relatedb/tap']);
+  assert.equal(kept[1].description, '');
+  assert.ok(kept.every((p) => p.official));
+});
+
+test('official repositories are ranked apart, never pending, and left out of the review', () => {
+  const store = openStore(':memory:');
+  const own = selectOfficial([repo({ full_name: 'relatedb/relate', stargazers_count: 500 }), repo({ full_name: 'relatedb/web', stargazers_count: 2 })]);
+  upsert(store, [...fixtures(), ...own], '2026-11-27');
+  assert.deepEqual(toReview(store).map((i) => i.fullName).sort(), ['a/new-small', 'a/old-big', 'b/new-mid']);
+  applyVerdicts(store, fixtures().map((p) => ok(p.fullName)), '2026-11-27');
+  assert.deepEqual(ranked(store, 'stars', 'official').map((p) => p.fullName), ['relatedb/relate', 'relatedb/web']);
+  assert.ok(!ranked(store, 'stars').some((p) => p.fullName.startsWith('relatedb/')));
+  assert.ok(!ranked(store, 'activity').some((p) => p.fullName.startsWith('relatedb/')));
 });

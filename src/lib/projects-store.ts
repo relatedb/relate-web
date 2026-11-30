@@ -73,11 +73,12 @@ export function upsert({ db, conn }: Store, listings: Project[], fetchedAt: stri
       const owner = p.fullName.split('/')[0];
       const key = contentKey(p);
       const was = known.get(p.fullName);
-      const pending = !was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key);
-      const args = { fullName: p.fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, owner, language: p.language, topics: p.topics ?? [], key, pending };
+      // The project's own repositories are not screened by the model.
+      const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
+      const args = { fullName: p.fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, owner, language: p.language, topics: p.topics ?? [], key, pending, official: p.official === true };
       conn.query(
         `MERGE (p:Project {fullName: $fullName})
-         SET p.url = $url, p.description = $description, p.stars = $stars, p.pushedAt = $pushedAt, p.listed = true, p.contentKey = $key, p.pending = $pending
+         SET p.url = $url, p.description = $description, p.stars = $stars, p.pushedAt = $pushedAt, p.listed = true, p.contentKey = $key, p.pending = $pending, p.official = $official
          WITH p
          OPTIONAL MATCH (p)-[old:OWNED_BY|WRITTEN_IN|TAGGED]->() DELETE old`,
         args,
@@ -99,7 +100,7 @@ export function upsert({ db, conn }: Store, listings: Project[], fetchedAt: stri
 /** What the review step must look at: listed projects never reviewed, or changed since their review. */
 export function toReview({ conn }: Store): ReviewItem[] {
   const { rows } = conn.query(
-    `MATCH (p:Project) WHERE p.listed AND (p.reviewedKey IS NULL OR p.reviewedKey <> p.contentKey)
+    `MATCH (p:Project) WHERE p.listed AND coalesce(p.official, false) = false AND (p.reviewedKey IS NULL OR p.reviewedKey <> p.contentKey)
      OPTIONAL MATCH (p)-[:TAGGED]->(t:Topic)
      WITH p, collect(t.name) AS topics
      RETURN p.fullName AS fullName, p.description AS description, topics ORDER BY fullName`,
@@ -148,19 +149,22 @@ export function hiddenByModel({ conn }: Store): { fullName: string; category: st
 }
 
 export type Ranking = 'activity' | 'stars';
+/** Whose repositories: the community's (the topic search) or the project's own (the organization). */
+export type Scope = 'community' | 'official';
 
 const ORDER: Record<Ranking, string> = {
   activity: 'pushedAt DESC, stars DESC, fullName',
   stars: 'stars DESC, pushedAt DESC, fullName',
 };
 
-/** The listed, not hidden projects in the order of a ranking. */
-export function ranked({ conn }: Store, by: Ranking): Project[] {
+/** The listed, not hidden projects of a scope (the community's by default) in the order of a ranking. */
+export function ranked({ conn }: Store, by: Ranking, scope: Scope = 'community'): Project[] {
   const { rows } = conn.query(
-    `MATCH (p:Project) WHERE p.listed AND coalesce(p.hidden, false) = false AND coalesce(p.pending, false) = false
+    `MATCH (p:Project) WHERE p.listed AND coalesce(p.hidden, false) = false AND coalesce(p.pending, false) = false AND coalesce(p.official, false) = $official
      OPTIONAL MATCH (p)-[:WRITTEN_IN]->(l:Language)
      RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, p.pushedAt AS pushedAt
      ORDER BY ${ORDER[by]}`,
+    { official: scope === 'official' },
   );
   return rows as unknown as Project[];
 }

@@ -28,7 +28,7 @@ by a small inline script in the head, so a stored choice shows without a flash.
 The lockup is one shared SVG symbol (`/lockup.svg`) drawn in the logo colour. The footer carries
 only the project's own links: the design's columns for other organisations' products are left
 out. Its legal row states the same holder and license as the engine's `LICENSE` (Apache-2.0,
-"The Relate Authors") and links this repository's own `LICENSE`, which is the same text.
+"Neo4j, Inc.", linked to neo4j.com) and links this repository's own `LICENSE`, which is the same text.
 
 ## Alternatives considered
 

@@ -38,7 +38,7 @@ const jsonld = [
     description,
     datePublished: isoDate(date),
     dateModified: modified,
-    author: authors.map((name) => ({ '@type': name === 'The Relate Authors' ? 'Organization' : 'Person', name })),
+    author: authors.map((name) => ({ '@type': name === 'Neo4j, Inc.' ? 'Organization' : 'Person', name })),
     publisher: { '@type': 'Organization', name: SITE_NAME },
     ...(cardSrc ? { image: absolute(cardSrc) } : {}),
     mainEntityOfPage: absolute(postPath(post)),
