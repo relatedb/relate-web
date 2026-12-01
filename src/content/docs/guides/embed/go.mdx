@@ -207,7 +207,7 @@ func main() {
 		log.Fatal(err)
 	}
 	joined := res.Rows[0][0].(relate.Date)
-	focus := res.Rows[0][1].(relate.Vector)
+	focus := res.Rows[0][1].(relate.FloatVector)
 	fmt.Printf("joined %04d-%02d-%02d\n", joined.Year, joined.Month, joined.Day)
 	fmt.Println("focus", focus.DType, focus.Floats)
 

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.4.0",
+  "verified": "1.5.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -360,6 +360,7 @@
             "details": "2 item(s), keys: company, aggregation",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -367,9 +368,10 @@
             "children": [
               {
                 "operator": "Expand",
-                "details": "(c:Company)<-[:WORKS_AT]-(p:Person)",
+                "details": "(c:Company)<-[:WORKS_AT]-(p:Person), strategy: MorselPipeline",
                 "identifiers": [],
-                "estimated_rows": null,
+                "estimated_rows": 0,
+                "estimate_provenance": "measured",
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,
@@ -469,7 +471,7 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.4.0",
+      "verified": "1.5.0",
       "source_sha256": "84be8aa8782914557eff937c45947f2627066aacf364ad4658d48fdf5220affc"
     }
   }

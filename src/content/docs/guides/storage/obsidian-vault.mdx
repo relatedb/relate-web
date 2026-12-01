@@ -8,7 +8,7 @@ prerequisites: [get-started/install]
 related: [reference/storage/formats#codecs, reference/cli/flags#markdown-body-properties, guides/storage/clone-and-convert, guides/agents/diffable-memory, guides/storage/schema-as-files, concepts/problems-relate-solves#diffable-memory]
 ---
 
-This guide shows you how to open a folder of markdown notes, such as an Obsidian vault, as a relate store, query and write it with Cypher, and keep editing the same files by hand. With the `markdown` :term[codec]{id=codec}, the notes are the store: each note is a :term[node]{id=node}, each top-level folder a :term[label]{id=label}, and each `[[wikilink]]` under a frontmatter key a relationship. The engine keeps its own state in a hidden `.relate/` folder and two hidden lock files, `.cypherlite.lock` and `.cypherlite.writer`, at the vault root.
+This guide shows you how to open a folder of markdown notes, such as an Obsidian vault, as a relate store, query and write it with Cypher, and keep editing the same files by hand. With the `markdown` :term[codec]{id=codec}, the notes are the store: each note is a :term[node]{id=node}, each top-level folder a :term[label]{id=label}, and each `[[wikilink]]` under a frontmatter key a relationship. The engine keeps its own state in a hidden `.relate/` folder and two hidden lock files, `.relate.lock` and `.relate.writer`, at the vault root.
 
 ## Prerequisites
 
@@ -259,8 +259,8 @@ relate --database ./team-vault --read-only --mode envelope "MATCH (n) RETURN lab
   ```
 
   ```text
-  {"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":2.6516669999999998,"parse_ms":0.253625,"plan_ms":0.002333,"execute_ms":2.385125,"lex_parse_ms":0.008209000000000001,"rewrite_ms":0.000542,"lower_ms":0.006791,"result_generation_ms":0.000292},"planCache":"miss"}
-  Error: final checkpoint failed: storage error: markdown vault: node 8 of label Person has no 'name' property; the markdown vault requires a non-null unique 'name' on :Person; pin another property by declaring key: true on the :Person node type in the vault's committed ontology file (ontology.yaml or ontology.json)
+  {"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.53269,"parse_ms":0.142281,"plan_ms":0.001532,"execute_ms":0.383408,"lex_parse_ms":0.0026639999999999997,"rewrite_ms":0.002353,"lower_ms":0.002945,"result_generation_ms":0.00011999999999999999},"planCache":"miss"}
+  Error: final checkpoint failed: storage error: markdown vault: node 8 of label Person has no 'name' property; the markdown vault requires a non-null unique 'name' on :Person; pin another property by declaring key: true on the :Person node type in the vault's committed ontology file (ontology.yaml or ontology.json at the vault root, or the file relate.yaml's markdown.ontology names)
   exit=1
   ```
 

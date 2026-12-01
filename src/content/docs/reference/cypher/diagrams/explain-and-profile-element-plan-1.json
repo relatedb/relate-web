@@ -1,13 +1,13 @@
 {
   "format": 2,
   "element": "plan",
-  "hash": "d26fd3f73b7106c4eac29c42081f22b2a7be7d11ad513c9ac7aa07edf939cbf8",
+  "hash": "8b9e7f378e777fb221bb83fc6c7e143dc26696f3af6b3cea4f03c46318a9b013",
   "inputs": [],
   "live": "the plan is drawn as a tree, and PROFILE runs the statement on the page's database in your browser and adds each operator's rows, time and database hits as bars; the index button creates the index on the page's database, plans the statement with and without it side by side with the changes, and drops it again; a PROFILE downloads as a speedscope file.",
   "engine": true,
-  "text": "The plan recorded for cell `explain-aggregation`, as `relate --mode table` prints it:\n\n```text\nQuery: MATCH (p:Person)-[:WORKS_ON]->(proj:Project) WITH proj, count(p) AS people WHERE people > 1 RETURN proj.name AS project, people ORDER BY people DESC LIMIT 5\nPlan:\n+----------------------+----+--------------------------------------------------+\n| Operator             | Id | Details                                          |\n+----------------------+----+--------------------------------------------------+\n| + ProduceResults     | 0  | 2 item(s), ordered, limit                        |\n+----------------------+----+--------------------------------------------------+\n| | + EagerAggregation | 1  | 2 item(s), keys: proj, aggregation, WHERE filter |\n+----------------------+----+--------------------------------------------------+\n| | | + Expand         | 2  | (proj:Project)<-[:WORKS_ON]-(p:Person)           |\n+----------------------+----+--------------------------------------------------+\n```\n\nNotifications: none.",
+  "text": "The plan recorded for cell `explain-aggregation`, as `relate --mode table` prints it:\n\n```text\nQuery: MATCH (p:Person)-[:WORKS_ON]->(proj:Project) WITH proj, count(p) AS people WHERE people > 1 RETURN proj.name AS project, people ORDER BY people DESC LIMIT 5\nPlan:\n+----------------------+----+------------------------------------------------------------------+----------------+\n| Operator             | Id | Details                                                          | Estimated Rows |\n+----------------------+----+------------------------------------------------------------------+----------------+\n| + ProduceResults     | 0  | 2 item(s), ordered, limit                                        | -              |\n+----------------------+----+------------------------------------------------------------------+----------------+\n| | + EagerAggregation | 1  | 2 item(s), keys: proj, aggregation, WHERE filter                 | -              |\n+----------------------+----+------------------------------------------------------------------+----------------+\n| | | + Expand         | 2  | (proj:Project)<-[:WORKS_ON]-(p:Person), strategy: MorselPipeline | 2              |\n+----------------------+----+------------------------------------------------------------------+----------------+\n```\n\nNotifications: none.",
   "caption": null,
   "svg": false,
   "svgSha256": null,
-  "textSha256": "8f2155496e5a596fe4a33c345f218cf766efbdfa6ba4b56ac70cb27f19f7e834"
+  "textSha256": "9274745884867def07f5f653d6007ed8276555845ed17d363e82444b1242f752"
 }

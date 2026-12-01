@@ -47,11 +47,11 @@ ls -A memory memory/wal memory/.relate/schema
 ```
 
 ```text
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":3.681333,"parse_ms":0.306375,"plan_ms":0.011708999999999999,"execute_ms":3.3569590000000002,"lex_parse_ms":0.013166,"rewrite_ms":0.0005,"lower_ms":0.017207999999999998,"result_generation_ms":0.000209},"planCache":"miss"}
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.959012,"parse_ms":0.397899,"plan_ms":0.013631,"execute_ms":0.538118,"lex_parse_ms":0.015313,"rewrite_ms":0.001232,"lower_ms":0.026339,"result_generation_ms":0.000491},"planCache":"miss"}
 memory:
-.cypherlite.lock
-.cypherlite.writer
 .relate
+.relate.lock
+.relate.writer
 graph.json
 manifest.json
 wal
@@ -60,8 +60,8 @@ memory/.relate/schema:
 schema.cypher
 
 memory/wal:
-.cypherlite.lock
-.cypherlite.writer
+.relate.lock
+.relate.writer
 00000002.log
 ```
 
@@ -71,7 +71,7 @@ memory/wal:
 | `manifest.json` | The codec and the position of the last checkpoint | Two counters that move with each checkpoint |
 | `.relate/schema/schema.cypher` | One `CREATE INDEX` or `CREATE CONSTRAINT` statement per entry: the :term[schema folder]{id=schema-folder} | A schema change: a line added, or one removed |
 | `wal/<n>.log` | The WAL; after a clean exit it holds only its 8-byte header | Renamed by each session that commits |
-| `.cypherlite.lock`, `.cypherlite.writer`, and the same two in `wal/` | Markers that make the directory a store | Never change |
+| `.relate.lock`, `.relate.writer`, and the same two in `wal/` | Markers that make the directory a store | Never change |
 
 Commit the whole directory. A read-only open of a fresh clone needs the markers and the WAL segment: without them it fails with `read-only open requires an existing database at <path>` or `read-only open requires an existing WAL at <path>/wal`.
 

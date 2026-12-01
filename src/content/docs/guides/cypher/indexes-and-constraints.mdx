@@ -152,13 +152,13 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Project {
 ```text
 Query: MATCH (p:Project {name: 'relate'}) RETURN p.language AS language
 Plan:
-+---------------------+----+-------------+----------------+
-| Operator            | Id | Details     | Estimated Rows |
-+---------------------+----+-------------+----------------+
-| + ProduceResults    | 0  | 1 item(s)   | -              |
-+---------------------+----+-------------+----------------+
-| | + NodeByLabelScan | 1  | (p:Project) | 2              |
-+---------------------+----+-------------+----------------+
++---------------------+----+---------------------------------------+----------------+
+| Operator            | Id | Details                               | Estimated Rows |
++---------------------+----+---------------------------------------+----------------+
+| + ProduceResults    | 0  | 1 item(s)                             | -              |
++---------------------+----+---------------------------------------+----------------+
+| | + NodeByLabelScan | 1  | (p:Project), strategy: MorselPipeline | 1              |
++---------------------+----+---------------------------------------+----------------+
 Notifications:
 Id 1: INFORMATION 03C91 Relate.Notification.Statement.MissingIndex: the equality predicate on name filters :Project without a range index on (:Project {name}) Remedy: CREATE INDEX relate_Project__name FOR (n:Project) ON (n.name)
 ```
@@ -176,13 +176,13 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Project {
 ```text
 Query: MATCH (p:Project {name: 'relate'}) RETURN p.language AS language
 Plan:
-+-------------------+----+---------------------------------------------------+----------------+
-| Operator          | Id | Details                                           | Estimated Rows |
-+-------------------+----+---------------------------------------------------+----------------+
-| + ProduceResults  | 0  | 1 item(s)                                         | -              |
-+-------------------+----+---------------------------------------------------+----------------+
-| | + NodeIndexSeek | 1  | RANGE INDEX p:Project(name) WHERE name = 'relate' | 1              |
-+-------------------+----+---------------------------------------------------+----------------+
++-------------------+----+-----------------------------------------------------------------------------+----------------+
+| Operator          | Id | Details                                                                     | Estimated Rows |
++-------------------+----+-----------------------------------------------------------------------------+----------------+
+| + ProduceResults  | 0  | 1 item(s)                                                                   | -              |
++-------------------+----+-----------------------------------------------------------------------------+----------------+
+| | + NodeIndexSeek | 1  | RANGE INDEX p:Project(name) WHERE name = 'relate', strategy: MorselPipeline | 1              |
++-------------------+----+-----------------------------------------------------------------------------+----------------+
 ```
 
 `NodeIndexSeek` starts from the one node the index finds, and the notification is gone. A plan names an index only when it starts from it: `NodeIndexSeek` for an equality and `NodeIndexSeekByRange` for a range comparison. A point index, a text index, and a range index serving `IN` or `STARTS WITH` work inside the scan's `WHERE` filter instead, so the plan still shows `NodeByLabelScan`; `PROFILE` shows the difference as fewer database hits ([geospatial queries](/docs/guides/cypher/geospatial#add-a-point-index) has a worked example, and [tune a query](/docs/guides/cypher/tune-a-query) reads a profile).

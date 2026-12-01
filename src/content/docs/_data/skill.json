@@ -1,25 +1,25 @@
 {
   "source": "surfaces/relate-cli/src/skill/bundle",
-  "commit": "8c69d6e429d1d4751a5e7ba45d5a48f5a7ebf0d8",
-  "synced": "2026-11-27",
-  "version": "1.4.0",
+  "commit": "2e1b4ad81adb06a7d248f861cfc788a4fb9dfc68",
+  "synced": "2026-12-01",
+  "version": "1.5.0",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "9e4e128df8100eed66ed02da273d7272b34a76583182b4d45ba811a46ff07cde",
-      "upstream_sha256": "ba29f5980e1c1acc6d2e63b7be6861a061aef38e2fad0a710a4d308d5d1a776f"
+      "sha256": "b340f3989337078b65bc6e5b8bb6fdd90012cc75fec8fe8cf1877532f949f5f1",
+      "upstream_sha256": "40976886c3792717e1cc64d143d41c7c7cd8c9146dc410f05b7a2737e2c7c5e5"
     },
     {
       "path": "references/agent-safety.md",
-      "sha256": "2a7737f73de9d9e3d8e7e61d23870c8950cde7851ebfbc92e381bf1c88590538"
+      "sha256": "44771699e17ff8798b205d70a74661bd034b32d7ba6b95b8ed8bc0c43a4dd6af"
     },
     {
       "path": "references/client-c.md",
-      "sha256": "fb20b5ade194ee6355c178cb608dfea42c1c0da544661a8fca2cb558ea6055aa"
+      "sha256": "0aaaedfe9c3b948928cda574faff11cf37bbc0c9dde3380196f69dfc4196b5db"
     },
     {
       "path": "references/client-cli.md",
-      "sha256": "c76c2a6244edb9a4717b491b28d8b8f5e6b303f376fd51a791d89979d63a0c17"
+      "sha256": "02d3239efa8ba63d228ae0bd9ff54bba24b639b0d90a62632ab991f54b0b4a5e"
     },
     {
       "path": "references/client-dotnet.md",
@@ -27,11 +27,11 @@
     },
     {
       "path": "references/client-extensions.md",
-      "sha256": "8e7a239148e749c0a913e06ffcbc75752de2e208e86684dd406e20eaba9dbf78"
+      "sha256": "a08967d8c06d3953603d6dbfdc1d48a630af872cc6a4d885cb1eebeaecd76ec7"
     },
     {
       "path": "references/client-go.md",
-      "sha256": "a6582c67154a61154447aef1e32fd762acc6f612564a1a76e984e8cec29f83c4"
+      "sha256": "2b5b3560b894f4fb7dabcfe98d9aa632284d45d3668467600c70e50be255e1d5"
     },
     {
       "path": "references/client-java.md",
@@ -39,11 +39,11 @@
     },
     {
       "path": "references/client-javascript.md",
-      "sha256": "f05248d5924df7a588d025f102424f1aa574ecc94824f3038140120e69c5fc20"
+      "sha256": "7bc20694a29658086dd8c6abfedb5f3f51b026c29a9b5f11f5829b9d0afa2834"
     },
     {
       "path": "references/client-python.md",
-      "sha256": "16fe794939879f2ba9952892252df5f714f9a0870f6b15ef82df6b0575deb8f5"
+      "sha256": "9596dc511079e18e84deef17af723512d14347fc44e77ac405c71fdf2385c038"
     },
     {
       "path": "references/client-swift.md",
@@ -54,8 +54,12 @@
       "sha256": "97e59ef65813dd39bacf39974c34c046317a563f1bab8bbf3e71cdaf6e8c8c55"
     },
     {
+      "path": "references/import.md",
+      "sha256": "6004b507e8df58c64f65f9a0ba329286cd3905d71d073862afa84c3cd6f8d9d8"
+    },
+    {
       "path": "references/operations.md",
-      "sha256": "262292d1fa984fce6b3ae97dbb81dd916243d8618ccf34e8b90668ac6ae60e09"
+      "sha256": "a483fd9b7e816307c9e075d2ad5b8cb659d3705474654412809784f8d90cced5"
     },
     {
       "path": "references/pull.md",
@@ -81,19 +85,19 @@
   "task_skills": [
     {
       "name": "relate-agent-memory",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4af3d8605b00496ff236ba8817bec167a66554ca6546b253b1a45984fa6167e5"
+          "sha256": "17508227bb6062ce147e95e47a2729dbba8a66bf6056b715a33d44601807a2b0"
         },
         {
           "path": "references/bitemporal.md",
-          "sha256": "708dfe295c68c8d6b013fda0369f34ff9efdb9662172c30482e9e95768c43517"
+          "sha256": "b3d374951d443b3955630fee8a314d75327ed47538e2df6ffd3da6317b732802"
         },
         {
           "path": "references/provenance.md",
-          "sha256": "23008ac86338177d8f53384aae277de7167bc3bd38ade571aec68649051297f9"
+          "sha256": "538665b6339ca8a848a4d449bfc74b3fe481f6fbfaa921c3c22c0366552b03c3"
         }
       ],
       "recipes": [
@@ -116,15 +120,15 @@
     },
     {
       "name": "relate-graphrag",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "de55fba95d4d63d9ad702e97574315342f4b108395a388071413ba6f791b09a9"
+          "sha256": "b50dec1c62e9cd93dd973fb88f1795b625f393c87c74ac6349d5c43fcaf0005b"
         },
         {
           "path": "references/search-forms.md",
-          "sha256": "416fed408db39beb8727d01b621a27c46d3f26a7b0d0ea2db11cf633891c152b"
+          "sha256": "2efc47de1b894caff878ea411d98363221c1c8d83f453250985db74a8b2e735f"
         }
       ],
       "recipes": [
@@ -137,15 +141,15 @@
     },
     {
       "name": "relate-migrate-from-vector-search",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b2a877202008779d01409aa04d95ad90c68bfacc5469cd3ca52eb4ea3a539a44"
+          "sha256": "c5ee0ff59dea5ebec5e7c1394507cfa0d0ddc172ed46cbf989ea3f60b9ebce9d"
         },
         {
           "path": "references/verify.md",
-          "sha256": "5222ee48db41be02084a7ba19932dc77d8c5f590b290139789acd61c5581338a"
+          "sha256": "0757e11d3726e9a0430628e62ab7e5e6649190170aca2884d2ddccf5e96143ab"
         }
       ],
       "recipes": [
@@ -163,15 +167,15 @@
     },
     {
       "name": "relate-query-tuning",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7b61cf2982cd4a30ce75c5f06168d19782d8739b4089e6d65a1e0d22acc969e8"
+          "sha256": "644d58a934ece4bab5eabb0d1a7b52ff694d816dba3f2830e8a51e710d826ed4"
         },
         {
           "path": "references/notifications.md",
-          "sha256": "95f6dcafa4b3631676b4f270c0fffd8c8214a9590db3fb4ca2f605a895c26eaa"
+          "sha256": "7b4586afddbed7e4a682b02bcd62efc982caa8c694db9da799c3bf9deea91c85"
         }
       ],
       "recipes": [
@@ -184,15 +188,15 @@
     },
     {
       "name": "relate-schema-design",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7329383b2a1256c7b9c4797d26aa3cf1c536170eef12d13a1743f3b715b576b6"
+          "sha256": "1011a45e26bc2702d1b52ddd1e28b509a789dfcaf70e4107607545093b18d041"
         },
         {
           "path": "references/discovery.md",
-          "sha256": "6fdf9c058db51ae3521633793dd110f88ef424e62934e5b1b4277383a0932ef2"
+          "sha256": "13f4e0952b92f2d75917f7066757936af89b0cba82a1cd255079f1e94e735841"
         }
       ],
       "recipes": [

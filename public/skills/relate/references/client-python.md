@@ -37,6 +37,10 @@ The cursor adds the Neo4j driver's `single()`,
 resolved namespace, query type, bookmark, timings, notifications, plan)
 and `graph()`.
 
+Each `plan` node carries `estimated_rows` and `estimate_provenance`
+(`measured`, `sampled`, `statistic` or `defaulted`; ADR-0708) — a `defaulted` estimate is
+the planner's guess, not a measurement.
+
 A `plan` tree for a seek-started `MATCH` nests display-only fused children
 (ADR-0622): ordinary `children` entries, never executed operators, with no
 rows/time/memory of their own (the parent's totals stand). A batched
@@ -75,10 +79,14 @@ memo tables' allocation, never part of `memory_bytes`.
 - **Experimental Vortex store (ADR-0703)** — set
   `os.environ["RELATE_PREVIEW"] = "vortex-store"` before the **first**
   open: the variable is process-global, so every `relate.connect` /
-  `relate.Database` in the process attaches the store. Needs a build with
-  the `vortex-store` feature enabled (a default build fails the open
-  closed naming the feature); there is no per-open Python switch yet.
-  Answers, the dialect and the checkpoint format are unchanged.
+  `relate.Database` in the process attaches the store. The per-open
+  alternative is the `preview=` keyword (ADR-0719) —
+  `relate.Database(path, preview="vortex-store")` — the same grammar,
+  unioned at that one open with the variable and the store's
+  `relate.yaml` `preview:` list; it survives `reset()`. Needs a build
+  with the `vortex-store` feature enabled (a default build fails the
+  open closed naming the feature). Answers, the dialect and the
+  checkpoint format are unchanged.
 - **Dicts are always maps** — pass `relate.Point(srid, x, y)` for a
   point; a missing `$param` fails the statement, never binds `null`.
 - **Library skill in the wheel** — `relate/.agents/skills/relate/SKILL.md`

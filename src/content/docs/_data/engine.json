@@ -1,12 +1,12 @@
 {
-  "version": "1.4.0",
-  "verified": "1.4.0",
-  "date": "2026-11-27",
-  "commit": "8c69d6e",
+  "version": "1.5.0",
+  "verified": "1.5.0",
+  "date": "2026-12-01",
+  "commit": "2e1b4ad",
   "version_check": {
     "recorded": {
       "command": "relate --version",
-      "stdout": "Relate v1.4.0\nLicense: Apache 2.0 (binary)\n",
+      "stdout": "Relate v1.5.0\nLicense: Apache 2.0 (binary)\n",
       "stderr": "",
       "exit": 0
     }

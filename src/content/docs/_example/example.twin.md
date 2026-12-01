@@ -6,7 +6,7 @@ surfaces:
   - python
 status: stable
 since: 0.16.0
-verified: 1.4.0
+verified: 1.5.0
 verified_by:
   - cypher
   - python
@@ -39,7 +39,7 @@ last_updated: 2026-11-07
 
 A throwaway page that exercises every docs construct, for the pipeline's tests. Not part of the site.
 
-> Verified against relate 1.4.0. If your `relate --version` is newer, read https://relatedb.ai/docs/reference/changelog/#since-1.4.0
+> Verified against relate 1.5.0. If your `relate --version` is newer, read https://relatedb.ai/docs/reference/changelog/#since-1.5.0
 
 This page opens a store and writes through the write-ahead log. The second store link adds no second entry to the terms. A colon in prose, like ratio a:b, stays text. Badges: (since 0.16) and (preview).
 
@@ -584,18 +584,18 @@ The crate is on crates.io; the first build compiles the engine from source, with
 <dependency>
   <groupId>ai.relatedb</groupId>
   <artifactId>relate</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
 </dependency>
 ```
 
-In Gradle, `implementation("ai.relatedb:relate:1.4.0")` with `mavenCentral()`. Its POM brings in the client's two dependencies, JNA (`net.java.dev.jna:jna`) and Jackson (`com.fasterxml.jackson.core:jackson-databind`).
+In Gradle, `implementation("ai.relatedb:relate:1.5.0")` with `mavenCentral()`. Its POM brings in the client's two dependencies, JNA (`net.java.dev.jna:jna`) and Jackson (`com.fasterxml.jackson.core:jackson-databind`).
 
 #### .NET
 
 `Relate.Net`, for .NET 8 or later, is not on NuGet. From your project's folder, clone the release tag beside it and reference the client's project:
 
 ```bash
-git clone --branch v1.4.0 --depth 1 https://github.com/relatedb/relate ../relate
+git clone --branch v1.5.0 --depth 1 https://github.com/relatedb/relate ../relate
 dotnet add reference ../relate/clients/dotnet/src/Relate.Net/Relate.Net.csproj
 ```
 
@@ -606,10 +606,10 @@ The build copies the engine library beside your program from `RelateNativeLibrar
 In a Go module (`go mod init <module>` creates one):
 
 ```bash
-go get github.com/relatedb/relate/clients/go@v1.4.0
+go get github.com/relatedb/relate/clients/go@v1.5.0
 ```
 
-`v1.4.0` is the relate release: each release tags the module with its own version.
+`v1.5.0` is the relate release: each release tags the module with its own version.
 
 The module uses cgo and links `librelate_ffi`, from the `relate-ffi-<target>.tar.gz` archive attached to each release.
 

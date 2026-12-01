@@ -345,7 +345,7 @@ Five nodes and five relationships after a reopen mean the store was written and 
 
 | Error | Cause | Remedy |
 | --- | --- | --- |
-| `OperationalError`: `storage locked: <path>` (for a directory store, `<path>` is `<store>/.cypherlite.writer`) | Another connection or process holds the store for writing | Close the other writer, or open with `read_only=True` (a directory store allows a reader beside its writer; a `.rl` store does not) |
+| `OperationalError`: `storage locked: <path>` (for a directory store, `<path>` is `<store>/.relate.writer`) | Another connection or process holds the store for writing | Close the other writer, or open with `read_only=True` (a directory store allows a reader beside its writer; a `.rl` store does not) |
 | `ProgrammingError` with `kind` `WrongThread` | The connection was used from a thread other than the one that opened it | Route calls to the owning thread, as in [Use a connection from one thread](#use-a-connection-from-one-thread) |
 | `OperationalError`: `storage error: read-only open requires an existing database at <path>` | `read_only=True` on a directory path with no store (a `.rl` path says `storage error: database not found: <path>`) | Create the store with a writable open first, or fix the path |
 | `OperationalError`: `semantic error: WriteOnReadOnlyAccessDatabase: …` (`gql_status` `42N18`) | A write on a read-only connection | Open without `read_only=True` for writes |

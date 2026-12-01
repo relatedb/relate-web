@@ -58,7 +58,7 @@ ipc = db.execute_arrow(query, params=None)    # Arrow IPC stream bytes
 | `RELATE_SNAPSHOT_FORMAT` | The codec of a new, empty directory store: `parquet` (default), `json` or `markdown`; an existing store keeps its own |
 | `RELATE_LOAD_CSV_DIR` | The directory local `LOAD CSV` may read; unset, local `LOAD CSV` fails with `LOAD CSV file unavailable` |
 
-A file-backed store has one writing open at a time, in this process or any other; a second raises `OperationalError: storage locked: <path>`, where `<path>` is the `.rl` file, or `<store>/.cypherlite.writer` for a directory store. A directory store also opens `read_only=True` beside its writer; a `.rl` store does not.
+A file-backed store has one writing open at a time, in this process or any other; a second raises `OperationalError: storage locked: <path>`, where `<path>` is the `.rl` file, or `<store>/.relate.writer` for a directory store. A directory store also opens `read_only=True` beside its writer; a `.rl` store does not.
 
 ## `Connection`
 

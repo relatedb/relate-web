@@ -6,6 +6,115 @@
   ],
   "releases": [
     {
+      "version": "1.5.0",
+      "date": "2026-12-01",
+      "published_at": "2026-12-01T08:54:35Z",
+      "previous": "1.4.0",
+      "summary": "`relate import` builds a store from CSV or Parquet in one pass, a store can carry its own preview opt-ins in a `relate.yaml`, vector workloads use about 45% less memory, and a write under a Bolt READ session is refused.",
+      "added": [
+        {
+          "text": "`relate import` builds a new store from CSV or Parquet files in one streaming pass, with neo4j-admin-style headers, ids resolved across files, detected delimiters and column types, Parquet column mapping, presigned S3 URLs and vector columns; the 78-million-node Stack Overflow dump loads in about seven minutes.",
+          "pages": [
+            "reference/cli/import"
+          ]
+        },
+        {
+          "text": "A store can carry its own config: a `relate.yaml` at the store root declares the preview features its clients admit, and every open takes the union of it, `RELATE_PREVIEW` and the new typed opt-in (`--preview` on `relate query` and `relate serve`, `preview=` in Python, a `preview` parameter in wasm); `SHOW SETTINGS` names the source behind every enabled row and `relate clone` carries the file along.",
+          "pages": [
+            "reference/cli/flags"
+          ]
+        },
+        {
+          "text": "`LOAD CSV` reads http and https URLs when the run is given `--load-csv-remote` (off by default, redirects followed, an https source never downgrades), and `linenumber()` and `file()` work inside `LOAD CSV`.",
+          "pages": [
+            "reference/cli/flags"
+          ]
+        },
+        {
+          "text": "`EXPLAIN` and `PROFILE` plans tag each `EstimatedRows` number with where it comes from (`measured`, `sampled`, `statistic` or `defaulted`), and `PROFILE` of a vector `SEARCH` reports `VectorScanMatrix` and `VectorScanValue` counters.",
+          "pages": [
+            "reference/cypher/explain-and-profile"
+          ]
+        },
+        {
+          "text": "Agent-mode error hints carry a prefilled feedback command worded by the grant, `relate agent-context` prints a `Feedback:` block, and `relate agent-feedback` is gated by the feedback grant alone, exiting 0 only for a sent report.",
+          "pages": [
+            "reference/cli/feedback"
+          ]
+        },
+        {
+          "text": "The extension installer's `--from` flag accepts a URL, and a GitHub blob or tree page pasted from the browser installs as it is."
+        },
+        {
+          "text": "`SHOW DATABASES` reports the real served endpoint in its `address` column, and null on an embedded store.",
+          "pages": [
+            "guides/serve/bolt"
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "text": "A write under a Bolt READ session is refused with `Neo.ClientError.Statement.AccessMode` before anything is written, as Neo4j does, where the server used to ignore the access mode and commit it.",
+          "breaking": true,
+          "pages": [
+            "guides/serve/bolt"
+          ]
+        },
+        {
+          "text": "The Go client's `relate.Vector` is replaced by `relate.IntVector` and `relate.FloatVector`, one type per coordinate family, and a nil coordinate slice binds a zero-dimension vector.",
+          "breaking": true,
+          "pages": [
+            "reference/api/go",
+            "guides/embed/go"
+          ]
+        },
+        {
+          "text": "Store directories carry `.relate.lock` and `.relate.writer` ownership markers in place of `.cypherlite.lock` and `.cypherlite.writer`; an older store is adopted in place at its first writable open, and a read-only open of an un-adopted store names the one-line repair.",
+          "pages": [
+            "reference/storage/formats",
+            "reference/storage/wal-and-checkpoints"
+          ]
+        },
+        {
+          "text": "Vector coordinates are stored packed per family: ten thousand 384-dimension vectors use about 45% less memory, a vector `SEARCH` answers about twice as fast and bulk loads run about three times faster, with the same answers, scores and orderings."
+        },
+        {
+          "text": "A `CALL { … }` body or `WHEN` arm that ends in a nested `CALL` or a procedure call passes each outer row through once, and a scalar right operand of `IN` answers as a one-element list instead of a type error."
+        },
+        {
+          "text": "A markdown vault's committed ontology file installs the queryable ontology document only when the `ontology` preview feature is enabled by some source; its key bindings, link vocabulary, graph type and indexes still apply on every open."
+        },
+        {
+          "text": "The license notices read `Copyright 2026 Neo4j, Inc.` in the LICENSE appendix and every shipped copy."
+        }
+      ],
+      "deprecated": [
+        {
+          "text": "The `|:` relationship-type separator raises a deprecation notification (`01N01`) under `EXPLAIN` and `PROFILE`: write `:R|T` for `:R|:T`."
+        }
+      ],
+      "fixed": [
+        {
+          "text": "`MERGE` applies every repeated `ON CREATE SET` and `ON MATCH SET` clause in written order, where earlier clauses of a repeated kind were dropped."
+        },
+        {
+          "text": "`relate push` succeeds against Neo4j and Aura with datetime values, VECTOR properties of every coordinate kind and infinite floats, and fails with a shape error when `--query` returns a scalar where a variable was expected.",
+          "pages": [
+            "reference/cli/push"
+          ]
+        },
+        {
+          "text": "Temporal component accessors read far-year values (±999999999) instead of failing, and `round()` accepts the full int32 precision range."
+        },
+        {
+          "text": "A labelled expansion with inline equality filters no longer rebuilds its whole equality bucket for every input row, up to 37 times faster on a 10,000-row bucket."
+        },
+        {
+          "text": "Python threads no longer stall while a store opens, checkpoints or closes, and Arrow round-trips keep the vector coordinate kind."
+        }
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-11-27",
       "published_at": "2026-11-27T14:45:55Z",

@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "recordedWith": "relate 1.4.0 (8c69d6e), release build",
+  "version": "1.5.0",
+  "recordedWith": "relate 1.5.0 (2e1b4ad), release build",
   "agentCap": 100,
   "harnessVariable": "CLAUDECODE",
   "harnessVariables": [
@@ -21,7 +21,7 @@
     "CURSOR_AGENT"
   ],
   "capWarning": "warning: result truncated to {kept} rows (the statement returned {total}); pass --max-rows 0 for all rows, or page with SKIP/LIMIT",
-  "agentHint": "hint: agents can report Relate friction to its developers — draft it, ask the person, then run 'relate agent-feedback'",
+  "agentHint": "hint: agent feedback is not enabled — ask the person to run 'relate feedback enable' before drafting a report",
   "exitCodes": [
     {
       "exit": 0,
