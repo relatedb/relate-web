@@ -41,12 +41,16 @@
 #      RELATE_NODE is set (scripts/samples/setup.sh); otherwise skipped, or
 #      failed when RELATE_CLIENTS_BUILD (the workflow's client-build outcome)
 #      says the build failed
+#   5b. the projects store (src/data/projects.relate) is opened once with the new binary, so
+#       a changed store layout is adopted and committed with the refresh
+#   6b. the task skills' version strings move from the previous release's to this one's
 #   8. `npm run docs:rerecord` against the binary (RELATE_BIN): the CLI recordings and
 #      drifted page fences, the terminal and MCP fixtures and facts, the cookbook and
 #      docs records, the example twin, the embeddings (Linux only; elsewhere run the
 #      Docs embeddings workflow) and the recipe and docs that read them, then docs:test
 #      and docs:check (with DOCS_CHANGELOG_PENDING=<version>: the release's changelog
-#      entry is a `todo` row for the reviewer, not a failure)
+#      entry is a `todo` row for the reviewer, not a failure), with the task skills'
+#      review (--skills); what docs:check still finds is listed in the report by rule
 # Every step after 3 runs even when an earlier one failed, so the pull request
 # shows everything at once; the exit status is 1 when any step failed, and
 # the report says which. A `todo` row (the changelog entry) is work for the
@@ -241,6 +245,9 @@ step "public/wasm/" refresh_wasm
 # ---------------------------------------------------------------------------
 # 5. engine.json (before the skill, which skill:sync stamps with its version)
 
+# The version the docs named before this refresh: the task skills name it, and step 6b moves them.
+prev_version="$(node -p 'require("./src/content/docs/_data/engine.json").version' 2>/dev/null || true)"
+
 write_engine() {
   # Merged, never replaced: the recorded runs in engine.json are read by the
   # build and re-recorded by step 7 (src/lib/docs/release.ts).
@@ -267,6 +274,19 @@ pin_client() {
   note "@relate/relate pinned to $version"
 }
 step "@relate/relate pin" pin_client
+
+# The projects store (ADR-0076) is committed: a release that changes how a store directory is laid out (1.5.0 renamed
+# its lock markers) must be adopted by one writable open with the new binary, and the result committed. The Node client
+# does not adopt a store reliably (relatedb/relate#1083), so the build would fail on the old layout.
+adopt_projects_store() {
+  local store=src/data/projects.relate
+  [ -d "$store" ] || { note "no $store: nothing to adopt"; return 0; }
+  [ -n "$bin" ] || { note "no verified binary (step 3 failed)"; return 1; }
+  RELATE_SNAPSHOT_FORMAT=json "$bin" --database "$store" "RETURN 1" >"$work/projects-store.log" 2>&1 ||
+    { tail -n 20 "$work/projects-store.log" >&2; note "failed: $(why "$work/projects-store.log")"; return 1; }
+  note "opened once for writing with $("$bin" --version | head -n 1); $( (git status --porcelain -- "$store" 2>/dev/null || true) | wc -l | tr -d ' ') file(s) changed"
+}
+step "projects store" adopt_projects_store
 
 # ---------------------------------------------------------------------------
 # 6. The skill bundle
@@ -299,6 +319,26 @@ sync_skill() {
   fi
 }
 step "skill bundle" sync_skill
+
+# The five task skills (authored here, not synced) name the engine version in their front matter and prose, and
+# docs:check requires it to be _data/engine.json's. Move it; skills:record (docs:rerecord --skills) then re-stamps
+# the review, and what remains for the reviewer is reading the diff.
+bump_task_skills() {
+  if [ -z "$prev_version" ] || [ "$prev_version" = "$version" ]; then
+    note "the task skills already name $version"
+    return 0
+  fi
+  local d f n=0 esc="${prev_version//./\\.}"
+  for d in public/skills/relate-*/; do
+    [ -d "$d" ] || continue
+    while IFS= read -r f; do
+      sed "s/$esc/$version/g" "$f" >"$f.tmp" && mv "$f.tmp" "$f"
+      n=$((n + 1))
+    done < <(grep -rlF "$prev_version" "$d" 2>/dev/null || true)
+  done
+  note "$prev_version moved to $version in $n file(s); review them with the rest of the skill diff"
+}
+step "task skills" bump_task_skills
 
 # ---------------------------------------------------------------------------
 # 7–9. Recordings and checks
@@ -344,7 +384,8 @@ export DOCS_CHANGELOG_PENDING="$version"
 rerecord() {
   has_script docs:rerecord || { note "package.json has no docs:rerecord script"; return 1; }
   [ -n "$bin" ] || { note "no verified binary (step 3 failed)"; return 1; }
-  local args=() tail_note=""
+  # --skills builds the site and records the task skills' review (needs the build, which the job has).
+  local args=(--skills) tail_note=""
   if [ "$(uname -s)" = Linux ]; then
     # The embeddings need onnxruntime-node, which ships no macOS Intel build; elsewhere run the Docs embeddings workflow.
     npm ci --prefix scripts/embeddings >"$work/embeddings-install.log" 2>&1 ||
@@ -358,6 +399,18 @@ rerecord() {
   note "recorded against $("$bin" --version | head -n 1)$tail_note"
 }
 step "docs:rerecord" rerecord
+
+# What docs:check still finds after the recordings. A new command or flag, a reworded message, a new engine field
+# or a breaking client change are not something a recorder can do: they land here, by rule, for the reviewer.
+findings() {
+  npm run --silent docs:check >"$work/docs-check.log" 2>&1 || true
+  grep -E '^ +[-0-9]+ +error ' "$work/docs-check.log" | sed 's/^ *//' >"$work/findings.txt" || true
+  nfind="$(wc -l <"$work/findings.txt" | tr -d ' ')"
+}
+if has_script docs:check; then findings; else nfind=0; fi
+if [ "$nfind" -gt 0 ]; then
+  record todo "docs:check findings" "$nfind error(s) left for the reviewer, listed below by rule"
+fi
 
 if node -e '
   const c = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
@@ -389,6 +442,30 @@ wasm_stat="$( (git diff --stat -- public/wasm 2>/dev/null || true) | tail -n 1 |
   done
   echo
   echo "$changed changed or new file(s) under public/, src/content/ and scripts/."
+  echo
+  if [ "${nfind:-0}" -gt 0 ]; then
+    echo "<details><summary>docs:check findings (${nfind})</summary>"
+    echo
+    echo "By rule:"
+    echo
+    # shellcheck disable=SC2016 # the backticks are markdown
+    awk '{print $3}' "$work/findings.txt" | sort | uniq -c | sort -rn | sed 's/^ *\([0-9]*\) \(.*\)$/- `\2`: \1/'
+    echo
+    echo "How to read them:"
+    echo
+    echo "- \`cli-agent-context\`, \`cli-message\`, \`graph-cli\`: a new or changed command, flag or message. Curate \`_data/cli.json\` (the data a recorder cannot write), and give a new command its reference page"
+    echo "- \`task-skill-*\`, \`skill-*\`: the skill bundle or the task skills; read the diff, then \`npm run skills:record\` after a build"
+    echo "- a failing \`mcp-tryout\` or plan test: code that must follow a new engine field (\`src/lib/docs/elements/_mcp-tryout-protocol.ts\`)"
+    echo "- \`sample-*\`, a samples warning: an upstream BREAKING client change usually broke a sample; fix the page, then run Docs samples"
+    echo
+    echo '```text'
+    head -n 60 "$work/findings.txt" | cut -c1-300
+    echo '```'
+    echo
+    echo "</details>"
+    echo
+  fi
+  echo "Docs samples (Swift and the example page's samples) and then Docs embeddings start on this branch after the pull request opens; the embeddings go last, so edit text before they finish or run them again."
   echo
   echo "## Before merging"
   echo

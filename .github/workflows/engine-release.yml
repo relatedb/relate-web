@@ -15,6 +15,9 @@
 # a row per step and the review checklist. When any step fails the pull
 # request opens as a draft, so the failure is visible next to the diff.
 #
+# After the pull request opens, this job starts Docs samples on its branch (Swift and the example
+# page's samples, which need a Mac and every client), which in turn starts Docs embeddings.
+#
 # Triggers:
 #   - repository_dispatch, type relate-release, sent by upstream's release
 #     pipelines (ADR-0546) with {"kind": "cli", "tag": "vX.Y.Z"} for a core
@@ -61,6 +64,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: engine-release
@@ -197,6 +201,7 @@ jobs:
           echo "report=$report" >> "$GITHUB_OUTPUT"
 
       - name: Open the pull request
+        id: cpr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           path: site
@@ -208,3 +213,12 @@ jobs:
           title: Refresh the site from relate ${{ steps.release.outputs.tag }}
           body-path: ${{ steps.refresh.outputs.report }}
           draft: ${{ steps.refresh.outputs.ok != 'true' }}
+
+      # What this job cannot record: Swift (macOS only) and the example page's samples, then the embeddings
+      # last. Docs samples (record_to) does the first two on its own runners and starts Docs embeddings.
+      - name: Start the samples and embeddings
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: engine-release/${{ steps.release.outputs.tag }}
+        run: gh workflow run docs-samples.yml --repo "$GITHUB_REPOSITORY" --ref main -f record_to="$BRANCH"

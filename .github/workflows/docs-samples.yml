@@ -35,7 +35,8 @@
 # records the Linux languages and uploads the diff, and the swift job (after it)
 # applies that diff, records Swift and commits the result to the branch. The
 # commit is pushed with RELEASE_PR_TOKEN when set (as in docs-embeddings.yml),
-# so the pull request's checks start.
+# so the pull request's checks start. For an engine-release/ branch the run then
+# starts Docs embeddings, which goes last (engine-release.yml starts this one).
 name: Docs samples
 
 on:
@@ -177,6 +178,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -245,3 +247,11 @@ jobs:
           git commit -m 'Docs: re-record the language samples'
           git push origin "HEAD:refs/heads/$REF"
 
+      # The embeddings go last: they digest the docs' text, and the samples' results are part of it.
+      # The Docs embeddings workflow re-records the recipe and docs that read them (the release chain, issue 90).
+      - name: Start the embeddings
+        if: inputs.record_to != '' && startsWith(inputs.record_to, 'engine-release/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.record_to }}
+        run: gh workflow run docs-embeddings.yml --repo "$GITHUB_REPOSITORY" --ref main -f ref="$REF"
