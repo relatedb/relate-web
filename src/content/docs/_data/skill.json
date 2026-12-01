@@ -85,19 +85,19 @@
   "task_skills": [
     {
       "name": "relate-agent-memory",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4af3d8605b00496ff236ba8817bec167a66554ca6546b253b1a45984fa6167e5"
+          "sha256": "17508227bb6062ce147e95e47a2729dbba8a66bf6056b715a33d44601807a2b0"
         },
         {
           "path": "references/bitemporal.md",
-          "sha256": "708dfe295c68c8d6b013fda0369f34ff9efdb9662172c30482e9e95768c43517"
+          "sha256": "b3d374951d443b3955630fee8a314d75327ed47538e2df6ffd3da6317b732802"
         },
         {
           "path": "references/provenance.md",
-          "sha256": "23008ac86338177d8f53384aae277de7167bc3bd38ade571aec68649051297f9"
+          "sha256": "538665b6339ca8a848a4d449bfc74b3fe481f6fbfaa921c3c22c0366552b03c3"
         }
       ],
       "recipes": [
@@ -120,15 +120,15 @@
     },
     {
       "name": "relate-graphrag",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "de55fba95d4d63d9ad702e97574315342f4b108395a388071413ba6f791b09a9"
+          "sha256": "b50dec1c62e9cd93dd973fb88f1795b625f393c87c74ac6349d5c43fcaf0005b"
         },
         {
           "path": "references/search-forms.md",
-          "sha256": "416fed408db39beb8727d01b621a27c46d3f26a7b0d0ea2db11cf633891c152b"
+          "sha256": "2efc47de1b894caff878ea411d98363221c1c8d83f453250985db74a8b2e735f"
         }
       ],
       "recipes": [
@@ -141,15 +141,15 @@
     },
     {
       "name": "relate-migrate-from-vector-search",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b2a877202008779d01409aa04d95ad90c68bfacc5469cd3ca52eb4ea3a539a44"
+          "sha256": "c5ee0ff59dea5ebec5e7c1394507cfa0d0ddc172ed46cbf989ea3f60b9ebce9d"
         },
         {
           "path": "references/verify.md",
-          "sha256": "5222ee48db41be02084a7ba19932dc77d8c5f590b290139789acd61c5581338a"
+          "sha256": "0757e11d3726e9a0430628e62ab7e5e6649190170aca2884d2ddccf5e96143ab"
         }
       ],
       "recipes": [
@@ -167,15 +167,15 @@
     },
     {
       "name": "relate-query-tuning",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7b61cf2982cd4a30ce75c5f06168d19782d8739b4089e6d65a1e0d22acc969e8"
+          "sha256": "644d58a934ece4bab5eabb0d1a7b52ff694d816dba3f2830e8a51e710d826ed4"
         },
         {
           "path": "references/notifications.md",
-          "sha256": "95f6dcafa4b3631676b4f270c0fffd8c8214a9590db3fb4ca2f605a895c26eaa"
+          "sha256": "7b4586afddbed7e4a682b02bcd62efc982caa8c694db9da799c3bf9deea91c85"
         }
       ],
       "recipes": [
@@ -188,15 +188,15 @@
     },
     {
       "name": "relate-schema-design",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-12-01",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7329383b2a1256c7b9c4797d26aa3cf1c536170eef12d13a1743f3b715b576b6"
+          "sha256": "1011a45e26bc2702d1b52ddd1e28b509a789dfcaf70e4107607545093b18d041"
         },
         {
           "path": "references/discovery.md",
-          "sha256": "6fdf9c058db51ae3521633793dd110f88ef424e62934e5b1b4277383a0932ef2"
+          "sha256": "13f4e0952b92f2d75917f7066757936af89b0cba82a1cd255079f1e94e735841"
         }
       ],
       "recipes": [

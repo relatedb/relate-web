@@ -17,8 +17,8 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.4.0",
-      "source_sha256": "70be3db460d065445690f81563b6f8012e5d598a49322c4e5cf1bf1a563fb89b"
+      "verified": "1.5.0",
+      "source_sha256": "ed96a8dbe02b1e3cc4e51153c5c7bfc866bcd96e0805694da40477e7f17429d2"
     },
     "transaction": {
       "kind": "text",

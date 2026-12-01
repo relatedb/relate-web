@@ -468,7 +468,9 @@ export function agentContextProblems(cli: Record<string, unknown>): string[] {
     const sections = agentContextSections(r.stdout);
     const forCommand = typeof item.command_id === 'string' ? item.command_id : null;
     if (!forCommand) {
-      const ids = commands.map((c) => String(c.id));
+      // The briefing of a run with agent mode off names `feedback`; `agent-feedback` is the word of a run with
+      // agent mode on (its own briefing, recorded under RELATE_AGENT_MODE=1), so it is not in this list.
+      const ids = commands.map((c) => String(c.id)).filter((id) => id !== 'agent-feedback');
       if (sections.commands.join(' ') !== ids.join(' ')) {
         problems.push(`\`relate agent-context\` lists the commands ${sections.commands.join(', ')}; cli.json has ${ids.join(', ')}`);
       }

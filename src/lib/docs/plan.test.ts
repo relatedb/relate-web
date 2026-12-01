@@ -234,7 +234,9 @@ test('deltas compare two plans of one statement, before and after its index', ()
     assert.equal(by['Database hits, every operator'].before, '5');
     assert.equal(by['Database hits, every operator'].after, '2');
     assert.equal(by['Database hits, every operator'].change, '3 fewer');
-    assert.equal(by['Estimated rows where the plan starts'].change, '-');
+    // From 1.5.0 the planner prices an unindexed equality from the key's statistics, so both plans carry an
+    // estimate where the plan starts and the indexed one is a row fewer (it was `-` before).
+    assert.equal(by['Estimated rows where the plan starts'].change, '1 fewer');
     assert.equal(by['Rows returned'].change, 'same');
     // Times print as every element prints them (formatMs: one decimal, the browser timer's step), never to three places.
     for (const v of [by['Time, every operator (ms)'].before, by['Time, every operator (ms)'].after]) assert.match(v, /^(?:<0\.1|\d+(?:\.\d)?)$/);

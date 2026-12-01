@@ -35,12 +35,12 @@ Two dot commands of the interactive shell, also accepted as lines of a script pi
 
 | Layout | WAL location | Segment files | Lock files |
 | --- | --- | --- | --- |
-| Directory store, `parquet` or `json` codec | `<database>/wal/`, or the `--wal-dir` folder | `NNNNNNNN.log` | `.cypherlite.lock` and `.cypherlite.writer` in the WAL folder |
-| Directory store, `markdown` codec | `<database>/.relate/wal/`, or the `--wal-dir` folder | `NNNNNNNN.log` | `.cypherlite.lock` and `.cypherlite.writer` in the WAL folder |
+| Directory store, `parquet` or `json` codec | `<database>/wal/`, or the `--wal-dir` folder | `NNNNNNNN.log` | `.relate.lock` and `.relate.writer` in the WAL folder |
+| Directory store, `markdown` codec | `<database>/.relate/wal/`, or the `--wal-dir` folder | `NNNNNNNN.log` | `.relate.lock` and `.relate.writer` in the WAL folder |
 | `.rl` file | Inside the file, as `wal/` in the same tree | `wal/NNNNNNNN.log` inside the file | None beside the file; a writer holds the `.rl` file itself |
 | In memory | Process memory; nothing on disk | Not applicable | Not applicable |
 
-The store's root also holds its own `.cypherlite.lock` and `.cypherlite.writer`. The `manifest.json` of the last checkpoint records the checkpoint's log sequence number (LSN) as `checkpoint_lsn`, with its `commit_ts`; [Storage formats](/docs/reference/storage/formats#directory-store-files) lists the snapshot files beside them.
+The store's root also holds its own `.relate.lock` and `.relate.writer`. The `manifest.json` of the last checkpoint records the checkpoint's log sequence number (LSN) as `checkpoint_lsn`, with its `commit_ts`; [Storage formats](/docs/reference/storage/formats#directory-store-files) lists the snapshot files beside them.
 
 ## Segment format
 

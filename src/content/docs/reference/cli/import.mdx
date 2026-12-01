@@ -1,0 +1,79 @@
+---
+title: relate import
+description: The relate import command, which builds a new store from CSV or Parquet files in one pass, with its headers, flags, report, rejected rows and exit codes.
+order: 115
+surfaces: [cli]
+related: [reference/cli/flags#relate-import, reference/cli/clone, reference/cli/pull, reference/cli/exit-codes-and-errors, reference/storage/formats]
+---
+
+`relate import` builds a new :term[store]{id=store} from CSV or Parquet files in one streaming pass and exits. The store it writes opens with a clean write-ahead log (WAL) and is writable at once. `--database` names the new store, a directory or a `.rl` file, and it must not exist. Node files are named with `--nodes TAG=FILE` and relationship files with `--relationships TYPE=FILE`; both repeat.
+
+## Synopsis
+
+```text
+relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--check] [--json] [--pretty] [--max-rows N]
+```
+
+## Options
+
+<Flags command="import" />
+
+## Headers
+
+The header row of a CSV file follows `neo4j-admin`: `id:ID(Group)` marks the id column of a node group, `:START_ID(Group)` and `:END_ID(Group)` the ends of a relationship, `:LABEL` an extra label and `:TYPE` a relationship type per row. A column is `name:type` with a type of `string`, `int`, `float`, `boolean`, `date`, `localdatetime` or `datetime`; appending `[]` makes it an array, its cells separated by `;`. A column without a type is detected from its values, and so is the delimiter. A node file with one column and no header is the id; a relationship file with two columns and no header is the start and the end. Each named id column also gets a range index, so the ids resolve across files and a later `MATCH` on them is indexed.
+
+A vector column carries its type in the header, `emb:vector{coordinateType:float,dimensions:768}`, with `;` between the coordinates in a CSV file or a list in a Parquet file. `import` creates no vector index: run `CREATE VECTOR INDEX` afterwards.
+
+A `FILE` is a path, which may carry a `*` or `?` glob in the file name, or an http or https URL. A presigned S3 URL works; an `s3://` URL is not read. A Parquet file is spooled to disk first and keeps its own column types, so dates and timestamps arrive as `date`, `localdatetime` and `datetime` values. Its plain column names are mapped through a mapping, inline as `--nodes 'Tag={tagId:ID(Tag)=Id; name=TagName},tags.parquet'` or as a second CSV file of two rows (the header cells, then the Parquet columns).
+
+## Import three files
+
+These examples run in a new, empty directory. This command writes the files for two cities and a country:
+
+```bash verify
+printf 'id:ID(City),name\n1,Oslo\n2,Bergen\n' > city.csv
+printf 'id:ID(Country),name\nno,Norway\n' > country.csv
+printf ':START_ID(City),:END_ID(Country)\n1,no\n2,no\n' > part.csv
+```
+
+Import them into the new store `./places`. The command prints one JSON report, which this example discards:
+
+```bash verify
+relate import --database ./places --nodes City=city.csv --nodes Country=country.csv --relationships PART_OF=part.csv > /dev/null
+```
+
+The store is complete and writable:
+
+```bash verify
+relate --database ./places --mode jsonl "MATCH (c:City)-[:PART_OF]->(k:Country) RETURN c.name AS city, k.name AS country ORDER BY city"
+```
+
+```text
+{"city":"Bergen","country":"Norway"}
+{"city":"Oslo","country":"Norway"}
+```
+
+## The report
+
+On success `relate import` prints one JSON object on stdout (the default when stdout is not a terminal; `--pretty` indents it). It has the counts of nodes and relationships, the counts per label and per type, the indexes it created, the resolved schema of every file group, the rejected rows and the elapsed time. `--check` validates the files and prints the same report without writing a store.
+
+`--on-error fail` (the default) stops at the first bad row. `--on-error skip` records each bad row in the report's `rejected` list and continues; `--max-rows` caps how many it lists, `0` listing all, and an agent run lists 100 by default. `--null TEXT` reads a CSV cell equal to `TEXT` as null; an empty cell is always null.
+
+## Exit codes
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The store was written (or `--check` passed) |
+| 1 | A runtime failure |
+| 2 | A usage error: a missing flag, or a file that does not exist |
+| 5 | `--database` already exists: `import` builds a new store, so choose a new path or remove the old one |
+| 6 | A rejected input, under `--on-error fail` |
+
+A refusal is one JSON object on stdout, in the [error envelope](/docs/reference/cli/exit-codes-and-errors) every command shares.
+
+## See also
+
+- [relate clone](/docs/reference/cli/clone): copy a store you have built into another layout or codec
+- [relate pull](/docs/reference/cli/pull): the other way to fill a new store, from a Neo4j or Aura database
+- [Exit codes and errors](/docs/reference/cli/exit-codes-and-errors): the error envelope `import` prints
+- [CLI flags](/docs/reference/cli/flags#relate-import): the import flags beside every other command's

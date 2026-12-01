@@ -298,6 +298,113 @@
       ]
     },
     {
+      "id": "import",
+      "word": "import",
+      "synopsis": "relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--check] [--json] [--pretty] [--max-rows N]",
+      "feature": null,
+      "bundles": [
+        "full",
+        "agent",
+        "minimal"
+      ],
+      "summary": "Build a new store from CSV or Parquet files in one streaming pass and exit. The store opens with a clean WAL and is writable at once. Headers follow neo4j-admin (`id:ID(Group)`, `:START_ID(Group)`, `:END_ID(Group)`, `:LABEL`, `:TYPE`, `name:type`); ids resolve across files, the delimiter and untyped column types are detected, and each named id column gets a range index. Parquet columns keep their types, and plain names map through an inline or two-row mapping.",
+      "flags": [
+        {
+          "id": "import-database",
+          "flag": "--database",
+          "short": "-d",
+          "value": "PATH",
+          "default": "required",
+          "summary": "The new store: a directory or a `.rl` bundle. It must not exist.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-nodes",
+          "flag": "--nodes",
+          "value": "TAG=FILE,...",
+          "default": "required",
+          "summary": "Node files; `TAG` is a label (`A:B` for two). Repeatable. A `FILE` is a path (a `*` or `?` glob in the file name) or an http(s) URL; presigned S3 URLs work, `s3://` is not read.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-relationships",
+          "flag": "--relationships",
+          "value": "TYPE=FILE,...",
+          "default": null,
+          "summary": "Relationship files; `TYPE` is the relationship type. Repeatable.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-on-error",
+          "flag": "--on-error",
+          "value": "fail|skip",
+          "default": "fail",
+          "summary": "`fail` stops at the first bad row; `skip` records it in the report and continues.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-null",
+          "flag": "--null",
+          "value": "TEXT",
+          "default": null,
+          "summary": "A CSV cell equal to `TEXT` is a null; an empty cell is always null.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-check",
+          "flag": "--check",
+          "default": "off",
+          "summary": "Validate and report the counts and the resolved schema; write nothing.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-json",
+          "flag": "--json",
+          "default": "on when stdout is not a terminal",
+          "summary": "One JSON object on stdout.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-pretty",
+          "flag": "--pretty",
+          "default": "off",
+          "summary": "Indent the JSON.",
+          "sources": [
+            "relate import --help"
+          ]
+        },
+        {
+          "id": "import-max-rows",
+          "flag": "--max-rows",
+          "value": "N",
+          "default": "all (100 in an agent run)",
+          "summary": "List at most `N` rejected rows; `0` lists all.",
+          "sources": [
+            "relate import --help"
+          ]
+        }
+      ],
+      "sources": [
+        "relate import --help",
+        "relate 1.5.0 release notes"
+      ],
+      "note": "No index is created for a vector column: run `CREATE VECTOR INDEX` afterwards. Exit codes: 2 usage, 5 the target exists, 6 rejected input, 1 runtime."
+    },
+    {
       "id": "push",
       "word": "push",
       "synopsis": "relate push --to CREDS --database PATH [--query Q | --labels L1,L2 | --types T1,T2] [--batch-size N] [--nodes-update POLICY] [--rels-update POLICY] [--updated-at NAME[,NAME]] [--rel-mode MODE] [--merge-key LABEL:PROP[,PROP]] [--rel-key TYPE:PROP[,PROP]] [--unkeyed-labels ACTION] [--dry-run] [--json] [--allow-plaintext]",
@@ -471,7 +578,7 @@
         "docs/api/cli/spec.md"
       ],
       "messages": [
-        "Error: storage locked: <path>/.cypherlite.writer"
+        "Error: storage locked: <path>/.relate.writer"
       ],
       "recorded": [
         {
@@ -701,11 +808,11 @@
         "docs/api/cli/examples/feedback.md"
       ],
       "messages": [
-        "feedback disabled (DO_NOT_TRACK)",
+        "feedback disabled (not enabled)",
         "Error: feedback enable: refusing a terminal is required: the grant is a person's decision, not a script's",
         "Error: 'nope' is not a category; use one of friction, unclear_error, unexpected_behavior, missing_capability",
         "Error: feedback takes the text either as its argument or with --observed, not both",
-        "Error: unknown command: feedback. this run's feedback surface is 'relate agent-feedback'; the grant is managed by a person at a terminal ('relate feedback enable')"
+        "Error: unknown command: feedback. this run's feedback surface is 'relate agent-feedback'; the other mode's is 'relate feedback', and the grant is managed by a person at a terminal ('relate feedback enable')"
       ],
       "settled_by": "relate 1.1.0 (f529cbb), release build",
       "verify": "Three things cannot be replayed: `relate feedback TEXT` opens the default browser, `relate feedback enable` needs a terminal, and under DO_NOT_TRACK=1 the grant state is always `feedback disabled (DO_NOT_TRACK)`. From the sources (surfaces/relate-cli/src/feedback_cmd.rs, feedback_ask.rs): the other states are `feedback enabled until <RFC 3339 time> (<destination>)`, `feedback disabled (not enabled)`, `feedback disabled (declined)` and `feedback disabled (authorization expired)`; `enable` prints `feedback enabled until <RFC 3339 time>: agent reports go to <destination> for 30 days`.",
@@ -837,9 +944,9 @@
         "docs/api/cli/examples/feedback.md"
       ],
       "messages": [
-        "Error: agent feedback is not enabled (not_enabled): the grant is a person's, made at a terminal with 'relate feedback enable' (30 days per grant), or answered at the install/upgrade ask",
+        "Error: not_enabled: Not sent: agent feedback is not enabled. Only the person can grant it, at a terminal. Run 'relate feedback enable' (30 days per grant) or answer the install/upgrade ask.",
         "Error: agent-feedback requires --expected",
-        "Error: unknown command: agent-feedback. the person's feedback surface is 'relate feedback'; the agent surface is 'relate agent-feedback', and the grant is managed by a person at a terminal ('relate feedback enable')"
+        "Error: unknown command: agent-feedback. this run's feedback surface is 'relate feedback'; the other mode's is 'relate agent-feedback', and the grant is managed by a person at a terminal ('relate feedback enable')"
       ],
       "settled_by": "relate 1.1.0 (f529cbb), release build",
       "verify": "A sent report cannot be replayed: it needs a grant made at a terminal, and DO_NOT_TRACK=1 stops a send before any request. From docs/api/cli/spec.md: the outcome document holds `outcome` (`sent`, `skipped`, `rejected`, `failed` or `unknown`), `reason`, `request_id`, `report_id`, `elapsed_ms`, `violations`, `dropped_fields`, `payload` (only when sent) and `receipt_path`; exit 0 for `sent` and `skipped`, 1 for `rejected`, `failed`, `unknown` and the `not_enabled` refusal.",
@@ -1125,6 +1232,16 @@
           }
         },
         {
+          "id": "serve-preview",
+          "flag": "--preview",
+          "value": "NAME[,NAME]",
+          "default": "none",
+          "summary": "Preview feature opt-in for the served store's clients; the same grammar as the query session's flag and `RELATE_PREVIEW`, additive with both and with the store's `relate.yaml` preview list.",
+          "sources": [
+            "relate serve --help"
+          ]
+        },
+        {
           "id": "serve-query-run-shared",
           "flag": "--concurrent-logical-workspace-limit, --max-traversal-depth, --safe, --no-safe, --logical-graph-size-limit, --expression-memory-limit, --durability-mode",
           "default": "as the query-run flags",
@@ -1193,7 +1310,7 @@
         "surfaces/relate-cli/src/skill/bundle/SKILL.md"
       ],
       "messages": [
-        "Error: agent-context: unknown command '<name>' (expected one of: query, clone, info, pull, push, skill, upgrade, telemetry, feedback, agent-feedback, run, serve, agent-context, extension)"
+        "Error: agent-context: unknown command '<name>' (expected one of: query, clone, info, pull, import, push, skill, upgrade, telemetry, feedback, agent-feedback, run, serve, agent-context, extension)"
       ],
       "settled_by": "relate 1.1.0 (f529cbb), release build",
       "recorded": {
@@ -1385,6 +1502,16 @@
       }
     },
     {
+      "id": "help-import",
+      "command_id": "import",
+      "recorded": {
+        "command": "relate import --help",
+        "stdout": "Usage: relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--check] [--json] [--pretty] [--max-rows N]\n\nimport builds a NEW store at --database from CSV or Parquet files in one\nstreaming pass and exits. The store opens with a clean WAL.\n  -d, --database PATH     New directory or .rl bundle (required; must not exist)\n  --nodes TAG=FILE,...    Node files; TAG is a label (A:B for two); repeatable.\n                          FILE is a path (a `*`/`?` glob in the file name), or an\n                          http(s) URL (a URL is never a glob); CSV streams,\n                          Parquet is spooled first. Presigned S3 URLs work (quote\n                          them: `?` and `&`); s3:// is not read\n  --relationships TYPE=FILE,...\n                          Relationship files; TYPE is the relationship type; repeatable\n  --on-error fail|skip    fail (default): stop at the first bad row; skip: record it\n                          in the report and continue\n  --null TEXT             A CSV cell equal to TEXT is a null (e.g. --null null); an\n                          empty cell is always null\n  --check                 Validate and report counts and the resolved schema; write nothing\n  --json                  One JSON object on stdout (default when stdout is not a terminal)\n  --pretty                Indent the JSON\n  --max-rows N            List at most N rejected rows (0 = all; agent runs default to 100)\nHeaders follow neo4j-admin: id:ID(Group), :START_ID(Group), :END_ID(Group),\n:LABEL, :TYPE, name:type (string, int, float, boolean, date, localdatetime, datetime;\nappend [] for an array, `;`-separated; \"emb:vector{coordinateType:float,dimensions:3}\" for a vector: byte,\nshort, int, long, float or double, 1-4096 dimensions, `;`-separated in CSV, a Parquet list is read directly). Parquet dates and timestamps import as\ntemporal values; spaces around the commas of a file list are ignored. The delimiter and untyped column types are detected. A headerless\none-column node file is the id; a headerless two-column relationship file is\nstart,end. Each named id column also gets a range index.\nParquet files carry their own column types and names. Plain names (no header\nsyntax) are mapped with a mapping, in either form, naming the header cell and\nthe Parquet column it reads (only mapped columns are imported; a type in the\nheader overrides the file's):\n  --nodes 'Tag={tagId:ID(Tag)=Id; name=TagName; uses=Count},tags.parquet'\n  --nodes Tag=tags_map.csv,tags.parquet     (two rows: header cells, then columns)\nInline entries are `header=COLUMN` separated by `;`; a bare `header` reads the\ncolumn of the same name; quote a name with spaces or `; , = }` as \"a;b\" (\"\"\nfor a literal quote). The mapping applies to the Parquet files of that group.\nExit codes: 2 usage, 5 target exists, 6 rejected input, 1 runtime.\n\nExamples:\n  # Import two node files and a relationship file into a new store\n  relate import --database ./graph --nodes City=City.csv --nodes Country=Country.csv --relationships isPartOf=City_isPartOf_Country.csv\n",
+        "stderr": "",
+        "exit": 0
+      }
+    },
+    {
       "id": "help-push",
       "command_id": "push",
       "recorded": {
@@ -1537,6 +1664,16 @@
       }
     },
     {
+      "id": "agent-context-import",
+      "command_id": "import",
+      "recorded": {
+        "command": "relate agent-context import",
+        "stdout": "import — Build a new database from CSV or Parquet files\nUsage: relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--check] [--json] [--pretty] [--max-rows N]\nFlags:\n  -d\n  --database\n  --nodes\n  --relationships\n  --on-error\n  --null\n  --check\n  --json\n  --pretty\n  --max-rows\nExamples:\n  # Import two node files and a relationship file into a new store\n  relate import --database ./graph --nodes City=City.csv --nodes Country=Country.csv --relationships isPartOf=City_isPartOf_Country.csv\nExit codes:\n  0  success: success, including an empty result\n  1  fatal_error: runtime failure: store open or I/O error, capacity limit, query execution failure, internal error\n  2  usage_error: unknown flag, bad or missing value, extra positional\n  5  conflict: write-write conflict, or the store is locked by another opener\n  6  validation_error: the statement is rejected: syntax, semantic or type error\n  7  timeout: a statement exceeded --timeout\n",
+        "stderr": "",
+        "exit": 0
+      }
+    },
+    {
       "id": "agent-context-push",
       "command_id": "push",
       "recorded": {
@@ -1590,10 +1727,10 @@
       "id": "agent-context-agent-feedback",
       "command_id": "agent-feedback",
       "recorded": {
-        "command": "relate agent-context agent-feedback",
-        "stdout": "",
-        "stderr": "Error: unknown command: agent-feedback. this run's feedback surface is 'relate feedback'; the other mode's is 'relate agent-feedback', and the grant is managed by a person at a terminal ('relate feedback enable')\n",
-        "exit": 2
+        "command": "RELATE_AGENT_MODE=1 relate agent-context agent-feedback",
+        "stdout": "agent-feedback — Send one consented feedback report (agent surface)\nUsage: relate agent-feedback [--category NAME] --expected TEXT --observed TEXT [--command PATH] [--error-code CODE] [--model MODEL] [--request-id UUID]\nFlags:\n  --category\n  --expected\n  --observed\n  --command\n  --error-code\n  --model\n  --request-id\nExamples:\n  # Report one failure under the person's grant\n  relate agent-feedback --expected \"the version\" --observed \"it printed help\" --command info\nExit codes:\n  0  success: success, including an empty result\n  1  fatal_error: runtime failure: store open or I/O error, capacity limit, query execution failure, internal error\n  2  usage_error: unknown flag, bad or missing value, extra positional\n  5  conflict: write-write conflict, or the store is locked by another opener\n  6  validation_error: the statement is rejected: syntax, semantic or type error\n  7  timeout: a statement exceeded --timeout\n",
+        "stderr": "",
+        "exit": 0
       }
     },
     {
@@ -1957,6 +2094,18 @@
       ]
     },
     {
+      "id": "preview",
+      "flag": "--preview",
+      "value": "NAME[,NAME]",
+      "default": "none",
+      "env": "RELATE_PREVIEW",
+      "summary": "Opt in to preview features for this open. Additive with `RELATE_PREVIEW` and with the store's `relate.yaml` preview list; `SHOW SETTINGS` names the source behind every enabled row.",
+      "sources": [
+        "relate --help",
+        "relate 1.5.0 release notes"
+      ]
+    },
+    {
       "id": "wal-dir",
       "flag": "--wal-dir",
       "value": "PATH",
@@ -2245,6 +2394,16 @@
       "summary": "Allow local `LOAD CSV` only for regular files under this directory; per-file limit 8 MiB.",
       "sources": [
         "docs/api/cli/spec.md"
+      ]
+    },
+    {
+      "id": "load-csv-remote",
+      "flag": "--load-csv-remote",
+      "default": "denied",
+      "summary": "Allow `LOAD CSV` to fetch http and https URLs. Redirects are followed, an https URL never downgrades, and each source is read under the 8 MiB limit; a failed fetch names the reason without echoing the URL.",
+      "sources": [
+        "relate --help",
+        "relate 1.5.0 release notes"
       ]
     },
     {
@@ -3151,7 +3310,7 @@
     "messages": [
       "relate agent mode on: --agent-mode (--no-agent-mode to turn off)",
       "relate agent mode on: RELATE_AGENT_MODE=1 (--no-agent-mode to turn off)",
-      "hint: agents can report Relate friction to its developers — draft it, ask the person, then run 'relate agent-feedback'"
+      "hint: agent feedback is not enabled — ask the person to run 'relate feedback enable' before drafting a report"
     ],
     "sources": [
       "docs/api/cli/spec.md § Agent mode",
@@ -4920,6 +5079,20 @@
       {
         "command": "relate --timeout soon \"RETURN 1 AS ok\"\necho \"exit=$?\"",
         "expected_sha256": "6ef54255df73890e42e190a53f03181b0f6ebb33116747ee129e337c83425eb2"
+      }
+    ],
+    "reference/cli/import.mdx": [
+      {
+        "command": "printf 'id:ID(City),name\\n1,Oslo\\n2,Bergen\\n' > city.csv\nprintf 'id:ID(Country),name\\nno,Norway\\n' > country.csv\nprintf ':START_ID(City),:END_ID(Country)\\n1,no\\n2,no\\n' > part.csv",
+        "expected_sha256": null
+      },
+      {
+        "command": "relate import --database ./places --nodes City=city.csv --nodes Country=country.csv --relationships PART_OF=part.csv > /dev/null",
+        "expected_sha256": null
+      },
+      {
+        "command": "relate --database ./places --mode jsonl \"MATCH (c:City)-[:PART_OF]->(k:Country) RETURN c.name AS city, k.name AS country ORDER BY city\"",
+        "expected_sha256": "51962233efd15a1ccbbd92aaf3068ea8c678e70d2248e527fdaa866cc4a9b5fc"
       }
     ],
     "reference/cli/index.mdx": [
