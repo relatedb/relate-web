@@ -17,7 +17,8 @@
 # version fails setup, which holds the checkout to the registry clients'
 # version.
 #
-# Two jobs, so each language runs where its client builds:
+# Two jobs, so each language runs where its client builds (the Linux one on the
+# org's 8-core runner, because it builds the C, .NET, Go and Rust clients):
 #   samples  ubuntu: Python, Node.js, Rust, Java, .NET, Go and C. The JDK
 #            comes from actions/setup-java (Temurin 21), the .NET SDK from
 #            actions/setup-dotnet and Go from actions/setup-go;
@@ -87,7 +88,7 @@ jobs:
 
   samples:
     needs: gate
-    runs-on: ubuntu-latest
+    runs-on: linux-8-core-x86
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
