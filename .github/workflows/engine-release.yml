@@ -78,7 +78,7 @@ jobs:
   refresh:
     # An extension release changes no docs: its signed index is published by the deploys.
     if: ${{ github.event.client_payload.kind != 'extension' }}
-    runs-on: ubuntu-latest
+    runs-on: linux-8-core-x86
     timeout-minutes: 60
     steps:
       - name: The release
