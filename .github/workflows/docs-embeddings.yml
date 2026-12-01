@@ -1,5 +1,7 @@
 # Re-records the docs' embeddings (src/content/docs/_data/embeddings.json) on
-# Linux and commits the result to a branch.
+# Linux, with the recipe, docs records and example twin that read them, and
+# commits the result to a branch. Last in a release's chain: any text edit after
+# it makes a section stale again.
 #
 # `npm run docs:embeddings` is an authoring tool: it runs bge-small-en-v1.5
 # through onnxruntime-node, which ships no macOS Intel build, and it downloads
@@ -46,10 +48,12 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix scripts/embeddings
 
-      - name: Embed the changed sections
-        run: npm run docs:embeddings
+      # The embeddings, then everything that digests the docs' text and so goes stale with them: the recipe's
+      # cells and statics (cookbook), the docs' records, and the example twin. docs:rerecord runs them in order.
+      - name: Embed the changed sections and re-record what reads them
+        run: npm run docs:rerecord -- --only=embeddings,twin
 
-      - name: Commit the embeddings
+      - name: Commit the result
         env:
           REF: ${{ inputs.ref }}
         run: |
@@ -58,12 +62,12 @@ jobs:
             echo "::notice::the embeddings are current: nothing to commit"
             exit 0
           fi
-          # Only the embeddings and the recipe's `docs` data block built from them may change.
-          if [ "$(echo "$changed" | grep -vcE ' src/content/(docs/_data/embeddings\.json|cookbook/query-the-relate-docs\.md)$')" != 0 ]; then
-            echo "::error::docs:embeddings changed more than its two files:"; echo "$changed"; exit 1
+          # Only recordings under src/content may change.
+          if [ "$(echo "$changed" | grep -vcE ' src/content/')" != 0 ]; then
+            echo "::error::the re-record changed files outside src/content:"; echo "$changed"; exit 1
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/content/docs/_data/embeddings.json src/content/cookbook/query-the-relate-docs.md
+          git add -A src/content
           git commit -m 'Docs: re-record the embeddings'
           git push origin "HEAD:refs/heads/$REF"
