@@ -206,8 +206,8 @@ RETURN COUNT { MATCH (:Page) } AS pages, COUNT { MATCH (:Section) } AS sections,
 ```table
 | pages | sections | terms | capabilities | recipes | relationships |
 |-------|----------|-------|--------------|---------|---------------|
-| 146   | 75       | 65    | 20           | 11      | 2611          |
-1 row · nodes created: 458, relationships created: 2611, properties set: 1658, labels added: 458
+| 147   | 75       | 65    | 20           | 11      | 2619          |
+1 row · nodes created: 459, relationships created: 2619, properties set: 1661, labels added: 459
 ```
 
 ## Full-text search matches words
