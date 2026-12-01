@@ -64,13 +64,13 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Person {n
 ```text
 Query: MATCH (p:Person {name: 'Ada'})-[:WORKS_ON]->(proj:Project) RETURN proj.name AS project
 Plan:
-+------------------+----+----------------------------------------+
-| Operator         | Id | Details                                |
-+------------------+----+----------------------------------------+
-| + ProduceResults | 0  | 1 item(s)                              |
-+------------------+----+----------------------------------------+
-| | + Expand       | 1  | (proj:Project)<-[:WORKS_ON]-(p:Person) |
-+------------------+----+----------------------------------------+
++------------------+----+------------------------------------------------------------------+----------------+
+| Operator         | Id | Details                                                          | Estimated Rows |
++------------------+----+------------------------------------------------------------------+----------------+
+| + ProduceResults | 0  | 1 item(s)                                                        | -              |
++------------------+----+------------------------------------------------------------------+----------------+
+| | + Expand       | 1  | (proj:Project)<-[:WORKS_ON]-(p:Person), strategy: MorselPipeline | 2              |
++------------------+----+------------------------------------------------------------------+----------------+
 Notifications:
 Id 1: INFORMATION 03C91 Relate.Notification.Statement.MissingIndex: the equality predicate on name filters :Person without a range index on (:Person {name}) Remedy: CREATE INDEX relate_Person__name FOR (n:Person) ON (n.name)
 ```
@@ -121,17 +121,17 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Person {n
 ```text
 Query: MATCH (p:Person {name: 'Ada'})-[:WORKS_ON]->(proj:Project) RETURN proj.name AS project
 Plan:
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
-| Operator            | Id | Details                                                                               | Estimated Rows |
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
-| + ProduceResults    | 0  | 1 item(s)                                                                             | -              |
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
-| | + NodeIndexSeek   | 1  | RANGE INDEX p:Person(name) WHERE name = 'Ada', (p:Person)-[:WORKS_ON]->(proj:Project) | 1              |
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
-| | | + NodeIndexSeek | 2  | RANGE INDEX p:Person(name) WHERE name = 'Ada'                                         | 1              |
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
-| | | + Expand        | 3  | (p:Person)-[:WORKS_ON]->(proj:Project)                                                | 2              |
-+---------------------+----+---------------------------------------------------------------------------------------+----------------+
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
+| Operator            | Id | Details                                                                                                         | Estimated Rows |
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
+| + ProduceResults    | 0  | 1 item(s)                                                                                                       | -              |
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
+| | + NodeIndexSeek   | 1  | RANGE INDEX p:Person(name) WHERE name = 'Ada', (p:Person)-[:WORKS_ON]->(proj:Project), strategy: MorselPipeline | 1              |
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
+| | | + NodeIndexSeek | 2  | RANGE INDEX p:Person(name) WHERE name = 'Ada'                                                                   | 1              |
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
+| | | + Expand        | 3  | (p:Person)-[:WORKS_ON]->(proj:Project)                                                                          | 2              |
++---------------------+----+-----------------------------------------------------------------------------------------------------------------+----------------+
 ```
 
 `Expand` became `NodeIndexSeek`: the walk now starts from the one node the index finds, and the plan estimates one row. The two rows under it, a `NodeIndexSeek` on the index and an `Expand` for the hop, show the steps the seek runs; they are part of the same operator, which runs as before. The `Notifications:` block is gone, and the envelope's `notifications` is an empty list.

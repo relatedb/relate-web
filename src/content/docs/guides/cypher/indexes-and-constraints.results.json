@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.4.0",
+  "verified": "1.5.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -502,6 +502,7 @@
             "details": "1 item(s)",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -509,9 +510,10 @@
             "children": [
               {
                 "operator": "NodeByLabelScan",
-                "details": "(p:Project)",
+                "details": "(p:Project), strategy: MorselPipeline",
                 "identifiers": [],
-                "estimated_rows": 2,
+                "estimated_rows": 1,
+                "estimate_provenance": "defaulted",
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,

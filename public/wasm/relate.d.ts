@@ -22,16 +22,29 @@ export class RelateDb {
     /**
      * `readOnly` loads once and refuses writes (ADR-0136). Omit it, or pass
      * false, to keep the writable open. `new RelateDb()` stays writable.
+     * `preview` is the typed preview opt-in (ADR-0719) — a comma-separated
+     * feature-name list, the same grammar as the CLI's `--preview`; the
+     * only opt-in source a wasm host has, unioned at the open with the
+     * store's own `relate.yaml`. A bad name fails the construction.
      */
-    constructor(read_only?: boolean | null);
+    constructor(read_only?: boolean | null, preview?: string | null);
     /**
      * Open `opfs://<name>` in a dedicated worker (ADR-0145).
      *
      * `<name>` is one segment of 1–64 characters from `[A-Za-z0-9_-]`.
      * On the page thread this rejects before touching OPFS. `readOnly`
      * loads once and refuses writes (ADR-0136); omit it to stay writable.
+     * `preview` is the typed preview opt-in (ADR-0719) — the same grammar
+     * as the constructor's, the only opt-in source a wasm host has,
+     * unioned at the open with the store's own `relate.yaml`.
      */
-    static open(uri: string, read_only?: boolean | null): Promise<RelateDb>;
+    static open(uri: string, read_only?: boolean | null, preview?: string | null): Promise<RelateDb>;
+    /**
+     * Reset to a fresh, empty store of the same backing, keeping the
+     * handle's own open request (ADR-0719: a reset never silently
+     * narrows the dialect). One dispatch on the typed backing: a parked
+     * failed reset and a handle opened read-only both refuse.
+     */
     reset(): void;
 }
 
@@ -53,8 +66,8 @@ export interface InitOutput {
     readonly __wbg_relatedb_free: (a: number, b: number) => void;
     readonly relatedb_execute: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly relatedb_executeScript: (a: number, b: number, c: number, d: number, e: number) => [number, number];
-    readonly relatedb_new: (a: number) => [number, number, number];
-    readonly relatedb_open: (a: number, b: number, c: number) => any;
+    readonly relatedb_new: (a: number, b: number, c: number) => [number, number, number];
+    readonly relatedb_open: (a: number, b: number, c: number, d: number, e: number) => any;
     readonly relatedb_reset: (a: number) => [number, number];
     readonly renderResult: (a: number, b: number) => [number, number, number, number];
     readonly wasm_bindgen_812f7447244f74ab___convert__closures_____invoke___js_sys_2284bac23744b709___Function_fn_wasm_bindgen_812f7447244f74ab___JsValue_____wasm_bindgen_812f7447244f74ab___sys__Undefined___js_sys_2284bac23744b709___Function_fn_wasm_bindgen_812f7447244f74ab___JsValue_____wasm_bindgen_812f7447244f74ab___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;

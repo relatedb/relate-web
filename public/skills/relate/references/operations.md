@@ -124,8 +124,14 @@ flag.
 ## Ontology as a query-steering source
 
 Before generating Cypher from a natural-language request, load the ontology
-first: `RELATE_PREVIEW=ontology relate query "CALL db.ontology.get()"
---database ./mydata`. The four `db.ontology.*` procedures are gated
+first: `relate query --preview ontology "CALL db.ontology.get()"
+--database ./mydata` (or `RELATE_PREVIEW=ontology` ahead of the run, or a
+`relate.yaml` with `preview: [ontology]` committed at the store's root —
+ADR-0719; the three sources are additive. For a `.rl` bundle, put that
+`relate.yaml` next to the `.rl` file: the next writable open stores it
+in the bundle and renames it `relate.loaded.yaml`; an empty one clears
+the bundle's contract). The four `db.ontology.*`
+procedures are gated
 (ADR-0378): without the `ontology` opt-in every call fails with
 `semantic error: SemanticError: preview feature 'ontology' is not enabled:
 set RELATE_PREVIEW=ontology`, and `SHOW PROCEDURES` does not list them.
@@ -136,7 +142,12 @@ relationship types, and property names from it. The procedures' contracts
 are revised (ADR-0667); the accepted document
 is the published Ontology Graph Spec 1.1.0 shape, and `null` from `get`
 means none is set — a document exists only after `CALL
-db.ontology.set($ontology)` stored one.
+db.ontology.set($ontology)` stored one. Under the same opt-in,
+`CALL dbms.listCapabilities() YIELD name, value WHERE name =
+'ontology.supported.version' RETURN value` answers the highest spec
+version the engine accepts (`{"value":"1.1.0"}` today, ADR-0741) — the
+same pin `set` validates against, so check it before writing a document
+against a newer spec.
 The procedures act on the session database and only `neo4j` holds the
 ontology, so stay on the default session. If `get` returns `null`, the call
 errors, or you cannot set the opt-in, fall back to the schema discovery

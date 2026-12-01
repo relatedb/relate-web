@@ -160,14 +160,14 @@ codec: parquet
 format version: 5
 checkpoint LSN: 3
 commit timestamp: 3
-total bytes: 2392
+total bytes: 2384
 wal segments past checkpoint: 1
 nodes (at checkpoint LSN 3): 3
 relationships (at checkpoint LSN 3): 0
 indexes: 0
 constraints: 0
-.cypherlite.lock
-.cypherlite.writer
+.relate.lock
+.relate.writer
 00000002.log
 MDBWAL01
 ```
@@ -188,10 +188,10 @@ relate query --database ./team < checkpoint.cypher | grep -E '^(checkpoint LSN|t
 
 ```text
 checkpoint LSN:               3
-total bytes:                  2510
+total bytes:                  2502
 wal segments past checkpoint: 1
 checkpoint LSN:               4
-total bytes:                  3800
+total bytes:                  3792
 wal segments past checkpoint: 1
 ```
 

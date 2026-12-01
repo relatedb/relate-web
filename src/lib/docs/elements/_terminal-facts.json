@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "recordedWith": "relate 1.4.0 (8c69d6e), release build",
+  "version": "1.5.0",
+  "recordedWith": "relate 1.5.0 (2e1b4ad), release build",
   "agentCap": 100,
   "harnessVariable": "CLAUDECODE",
   "harnessVariables": [

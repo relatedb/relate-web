@@ -190,13 +190,13 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Person)-[
 ```text
 Query: MATCH (p:Person)-[:WORKS_ON]->(proj:Project {name: 'relate'}) RETURN p.name AS person ORDER BY person
 Plan:
-+------------------+----+----------------------------------------+
-| Operator         | Id | Details                                |
-+------------------+----+----------------------------------------+
-| + ProduceResults | 0  | 1 item(s), ordered                     |
-+------------------+----+----------------------------------------+
-| | + Expand       | 1  | (proj:Project)<-[:WORKS_ON]-(p:Person) |
-+------------------+----+----------------------------------------+
++------------------+----+------------------------------------------------------------------+----------------+
+| Operator         | Id | Details                                                          | Estimated Rows |
++------------------+----+------------------------------------------------------------------+----------------+
+| + ProduceResults | 0  | 1 item(s), ordered                                               | -              |
++------------------+----+------------------------------------------------------------------+----------------+
+| | + Expand       | 1  | (proj:Project)<-[:WORKS_ON]-(p:Person), strategy: MorselPipeline | 1              |
++------------------+----+------------------------------------------------------------------+----------------+
 Notifications:
 Id 1: INFORMATION 03C91 Relate.Notification.Statement.MissingIndex: the equality predicate on name filters :Project without a range index on (:Project {name}) Remedy: CREATE INDEX relate_Project__name FOR (n:Project) ON (n.name)
 ```

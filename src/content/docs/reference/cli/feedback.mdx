@@ -124,7 +124,7 @@ relate feedback
 ```
 
 ```text
-feedback disabled (DO_NOT_TRACK)
+feedback disabled (not enabled)
 Usage: relate feedback [TEXT | enable | disable] [--category NAME] [--expected TEXT] [--observed TEXT]
 ```
 
@@ -150,8 +150,8 @@ echo "exit=$?"
 ```
 
 ```text
-Error: agent feedback is not enabled (not_enabled): the grant is a person's, made at a terminal with 'relate feedback enable' (30 days per grant), or answered at the install/upgrade ask
-hint: agents can report Relate friction to its developers — draft it, ask the person, then run 'relate agent-feedback'
+Error: not_enabled: Not sent: agent feedback is not enabled. Only the person can grant it, at a terminal. Run 'relate feedback enable' (30 days per grant) or answer the install/upgrade ask.
+hint: agent feedback is not enabled — ask the person to run 'relate feedback enable' before drafting a report
 exit=1
 ```
 
@@ -163,7 +163,7 @@ echo "exit=$?"
 ```
 
 ```text
-Error: unknown command: agent-feedback. the person's feedback surface is 'relate feedback'; the agent surface is 'relate agent-feedback', and the grant is managed by a person at a terminal ('relate feedback enable')
+Error: unknown command: agent-feedback. this run's feedback surface is 'relate feedback'; the other mode's is 'relate agent-feedback', and the grant is managed by a person at a terminal ('relate feedback enable')
 exit=2
 ```
 

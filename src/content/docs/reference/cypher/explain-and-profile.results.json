@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.4.0",
+  "verified": "1.5.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -50,6 +50,7 @@
             "details": "2 item(s), ordered, limit",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -60,6 +61,7 @@
                 "details": "2 item(s), keys: proj, aggregation, WHERE filter",
                 "identifiers": [],
                 "estimated_rows": null,
+                "estimate_provenance": null,
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,
@@ -67,9 +69,10 @@
                 "children": [
                   {
                     "operator": "Expand",
-                    "details": "(proj:Project)<-[:WORKS_ON]-(p:Person)",
+                    "details": "(proj:Project)<-[:WORKS_ON]-(p:Person), strategy: MorselPipeline",
                     "identifiers": [],
-                    "estimated_rows": null,
+                    "estimated_rows": 2,
+                    "estimate_provenance": "measured",
                     "actual": null,
                     "fused_into": null,
                     "fused_metrics": null,
@@ -121,6 +124,7 @@
             "details": "2 item(s)",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -128,9 +132,10 @@
             "children": [
               {
                 "operator": "Optional(Expand)",
-                "details": "(p)-[:KNOWS]->(f), optional",
+                "details": "(p)-[:KNOWS]->(f), optional, strategy: Walker",
                 "identifiers": [],
-                "estimated_rows": 1,
+                "estimated_rows": null,
+                "estimate_provenance": null,
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,
@@ -138,9 +143,10 @@
                 "children": [
                   {
                     "operator": "NodeByLabelScan",
-                    "details": "(p:Person)",
+                    "details": "(p:Person), strategy: MorselPipeline",
                     "identifiers": [],
                     "estimated_rows": 3,
+                    "estimate_provenance": "measured",
                     "actual": null,
                     "fused_into": null,
                     "fused_metrics": null,

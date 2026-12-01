@@ -1,25 +1,25 @@
 {
   "source": "surfaces/relate-cli/src/skill/bundle",
-  "commit": "8c69d6e429d1d4751a5e7ba45d5a48f5a7ebf0d8",
-  "synced": "2026-11-27",
-  "version": "1.4.0",
+  "commit": "2e1b4ad81adb06a7d248f861cfc788a4fb9dfc68",
+  "synced": "2026-12-01",
+  "version": "1.5.0",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "9e4e128df8100eed66ed02da273d7272b34a76583182b4d45ba811a46ff07cde",
-      "upstream_sha256": "ba29f5980e1c1acc6d2e63b7be6861a061aef38e2fad0a710a4d308d5d1a776f"
+      "sha256": "b340f3989337078b65bc6e5b8bb6fdd90012cc75fec8fe8cf1877532f949f5f1",
+      "upstream_sha256": "40976886c3792717e1cc64d143d41c7c7cd8c9146dc410f05b7a2737e2c7c5e5"
     },
     {
       "path": "references/agent-safety.md",
-      "sha256": "2a7737f73de9d9e3d8e7e61d23870c8950cde7851ebfbc92e381bf1c88590538"
+      "sha256": "44771699e17ff8798b205d70a74661bd034b32d7ba6b95b8ed8bc0c43a4dd6af"
     },
     {
       "path": "references/client-c.md",
-      "sha256": "fb20b5ade194ee6355c178cb608dfea42c1c0da544661a8fca2cb558ea6055aa"
+      "sha256": "0aaaedfe9c3b948928cda574faff11cf37bbc0c9dde3380196f69dfc4196b5db"
     },
     {
       "path": "references/client-cli.md",
-      "sha256": "c76c2a6244edb9a4717b491b28d8b8f5e6b303f376fd51a791d89979d63a0c17"
+      "sha256": "02d3239efa8ba63d228ae0bd9ff54bba24b639b0d90a62632ab991f54b0b4a5e"
     },
     {
       "path": "references/client-dotnet.md",
@@ -27,11 +27,11 @@
     },
     {
       "path": "references/client-extensions.md",
-      "sha256": "8e7a239148e749c0a913e06ffcbc75752de2e208e86684dd406e20eaba9dbf78"
+      "sha256": "a08967d8c06d3953603d6dbfdc1d48a630af872cc6a4d885cb1eebeaecd76ec7"
     },
     {
       "path": "references/client-go.md",
-      "sha256": "a6582c67154a61154447aef1e32fd762acc6f612564a1a76e984e8cec29f83c4"
+      "sha256": "2b5b3560b894f4fb7dabcfe98d9aa632284d45d3668467600c70e50be255e1d5"
     },
     {
       "path": "references/client-java.md",
@@ -39,11 +39,11 @@
     },
     {
       "path": "references/client-javascript.md",
-      "sha256": "f05248d5924df7a588d025f102424f1aa574ecc94824f3038140120e69c5fc20"
+      "sha256": "7bc20694a29658086dd8c6abfedb5f3f51b026c29a9b5f11f5829b9d0afa2834"
     },
     {
       "path": "references/client-python.md",
-      "sha256": "16fe794939879f2ba9952892252df5f714f9a0870f6b15ef82df6b0575deb8f5"
+      "sha256": "9596dc511079e18e84deef17af723512d14347fc44e77ac405c71fdf2385c038"
     },
     {
       "path": "references/client-swift.md",
@@ -54,8 +54,12 @@
       "sha256": "97e59ef65813dd39bacf39974c34c046317a563f1bab8bbf3e71cdaf6e8c8c55"
     },
     {
+      "path": "references/import.md",
+      "sha256": "6004b507e8df58c64f65f9a0ba329286cd3905d71d073862afa84c3cd6f8d9d8"
+    },
+    {
       "path": "references/operations.md",
-      "sha256": "262292d1fa984fce6b3ae97dbb81dd916243d8618ccf34e8b90668ac6ae60e09"
+      "sha256": "a483fd9b7e816307c9e075d2ad5b8cb659d3705474654412809784f8d90cced5"
     },
     {
       "path": "references/pull.md",

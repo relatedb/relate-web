@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.4.0",
+  "verified": "1.5.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -61,6 +61,7 @@
             "details": "1 item(s)",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -68,9 +69,10 @@
             "children": [
               {
                 "operator": "NodeByLabelScan",
-                "details": "(p:Person)",
+                "details": "(p:Person), strategy: MorselPipeline",
                 "identifiers": [],
-                "estimated_rows": 3,
+                "estimated_rows": 1,
+                "estimate_provenance": "defaulted",
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,
@@ -139,6 +141,7 @@
             "details": "1 item(s)",
             "identifiers": [],
             "estimated_rows": null,
+            "estimate_provenance": null,
             "actual": null,
             "fused_into": null,
             "fused_metrics": null,
@@ -146,9 +149,10 @@
             "children": [
               {
                 "operator": "NodeByLabelScan",
-                "details": "(p:Persn)",
+                "details": "(p:Persn), strategy: MorselPipeline",
                 "identifiers": [],
                 "estimated_rows": 0,
+                "estimate_provenance": "measured",
                 "actual": null,
                 "fused_into": null,
                 "fused_metrics": null,

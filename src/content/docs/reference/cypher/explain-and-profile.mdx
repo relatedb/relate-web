@@ -203,15 +203,15 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Person)-[
 ```text
 Query: MATCH (p:Person)-[:WORKS_ON]->(proj:Project) WITH proj, count(p) AS people WHERE people > 1 RETURN proj.name AS project, people ORDER BY people DESC LIMIT 5
 Plan:
-+----------------------+----+--------------------------------------------------+
-| Operator             | Id | Details                                          |
-+----------------------+----+--------------------------------------------------+
-| + ProduceResults     | 0  | 2 item(s), ordered, limit                        |
-+----------------------+----+--------------------------------------------------+
-| | + EagerAggregation | 1  | 2 item(s), keys: proj, aggregation, WHERE filter |
-+----------------------+----+--------------------------------------------------+
-| | | + Expand         | 2  | (proj:Project)<-[:WORKS_ON]-(p:Person)           |
-+----------------------+----+--------------------------------------------------+
++----------------------+----+------------------------------------------------------------------+----------------+
+| Operator             | Id | Details                                                          | Estimated Rows |
++----------------------+----+------------------------------------------------------------------+----------------+
+| + ProduceResults     | 0  | 2 item(s), ordered, limit                                        | -              |
++----------------------+----+------------------------------------------------------------------+----------------+
+| | + EagerAggregation | 1  | 2 item(s), keys: proj, aggregation, WHERE filter                 | -              |
++----------------------+----+------------------------------------------------------------------+----------------+
+| | | + Expand         | 2  | (proj:Project)<-[:WORKS_ON]-(p:Person), strategy: MorselPipeline | 2              |
++----------------------+----+------------------------------------------------------------------+----------------+
 ```
 
 A range seek on the index:
@@ -223,13 +223,13 @@ relate --database ./team.rl --read-only --mode table "EXPLAIN MATCH (p:Person) W
 ```text
 Query: MATCH (p:Person) WHERE p.name >= 'G' RETURN p.name AS name
 Plan:
-+--------------------------+----+------------------------------------------------------------+----------------+
-| Operator                 | Id | Details                                                    | Estimated Rows |
-+--------------------------+----+------------------------------------------------------------+----------------+
-| + ProduceResults         | 0  | 1 item(s)                                                  | -              |
-+--------------------------+----+------------------------------------------------------------+----------------+
-| | + NodeIndexSeekByRange | 1  | RANGE INDEX p:Person(name) WHERE name >= 'G', WHERE filter | 2              |
-+--------------------------+----+------------------------------------------------------------+----------------+
++--------------------------+----+--------------------------------------------------------------------------------------+----------------+
+| Operator                 | Id | Details                                                                              | Estimated Rows |
++--------------------------+----+--------------------------------------------------------------------------------------+----------------+
+| + ProduceResults         | 0  | 1 item(s)                                                                            | -              |
++--------------------------+----+--------------------------------------------------------------------------------------+----------------+
+| | + NodeIndexSeekByRange | 1  | RANGE INDEX p:Person(name) WHERE name >= 'G', WHERE filter, strategy: MorselPipeline | 2              |
++--------------------------+----+--------------------------------------------------------------------------------------+----------------+
 ```
 
 The structured plan in JSON mode:
@@ -239,7 +239,7 @@ relate --database ./team.rl --read-only --mode json "EXPLAIN MATCH (p:Person)-[:
 ```
 
 ```text
-{"plan":{"args":{"Details":"1 item(s)","Id":0,"planner":"relate","planner-impl":"relate","planner-version":"1.4.0","runtime":"relate","runtime-impl":"relate","runtime-version":"1.4.0","string-representation":"Cypher 5\n\nPlanner relate\n\nRuntime relate\n\nRuntime version 1.4.0\n\nQuery: MATCH (p:Person)-[:KNOWS]->(f:Person) RETURN f.name AS friend\nPlan:\n+------------------+----+---------------------------------+\n| Operator         | Id | Details                         |\n+------------------+----+---------------------------------+\n| + ProduceResults | 0  | 1 item(s)                       |\n+------------------+----+---------------------------------+\n| | + Expand       | 1  | (p:Person)-[:KNOWS]->(f:Person) |\n+------------------+----+---------------------------------+","version":"5"},"children":[{"args":{"Details":"(p:Person)-[:KNOWS]->(f:Person)","Id":1,"PatternEngine":"auto"},"identifiers":[],"operatorType":"Expand"}],"identifiers":[],"operatorType":"ProduceResults"},"notifications":[],"timings":{"elapsed_ms":0.246333,"parse_ms":0.204917,"plan_ms":0.007666000000000001,"execute_ms":0.033207999999999994,"lex_parse_ms":0.006833,"rewrite_ms":0.000458,"lower_ms":0.009041,"result_generation_ms":0.0},"planCache":"miss"}
+{"plan":{"args":{"Details":"1 item(s)","Id":0,"planner":"relate","planner-impl":"relate","planner-version":"1.5.0","runtime":"relate","runtime-impl":"relate","runtime-version":"1.5.0","string-representation":"Cypher 5\n\nPlanner relate\n\nRuntime relate\n\nRuntime version 1.5.0\n\nQuery: MATCH (p:Person)-[:KNOWS]->(f:Person) RETURN f.name AS friend\nPlan:\n+------------------+----+-----------------------------------------------------------+----------------+\n| Operator         | Id | Details                                                   | Estimated Rows |\n+------------------+----+-----------------------------------------------------------+----------------+\n| + ProduceResults | 0  | 1 item(s)                                                 | -              |\n+------------------+----+-----------------------------------------------------------+----------------+\n| | + Expand       | 1  | (p:Person)-[:KNOWS]->(f:Person), strategy: MorselPipeline | 3              |\n+------------------+----+-----------------------------------------------------------+----------------+","version":"5"},"children":[{"args":{"Details":"(p:Person)-[:KNOWS]->(f:Person), strategy: MorselPipeline","EstimateProvenance":"measured","EstimatedRows":3,"Id":1,"PatternEngine":"auto"},"identifiers":[],"operatorType":"Expand"}],"identifiers":[],"operatorType":"ProduceResults"},"notifications":[],"timings":{"elapsed_ms":0.191244,"parse_ms":0.154509,"plan_ms":0.006229,"execute_ms":0.028152,"lex_parse_ms":0.0047469999999999995,"rewrite_ms":0.000812,"lower_ms":0.009874,"result_generation_ms":0.0},"planCache":"miss"}
 ```
 
 A `PROFILE` in table mode prints the rows on stdout and the plan on stderr. The `Time (ms)` and `Total (ms)` columns differ on every run:
