@@ -1,7 +1,7 @@
 {
   "$schema_note": "The surfaces capability matrix (<Matrix />, src/components/docs/matrix.ts). features are the rows, surfaces the columns, cells[feature][surface] = {value: yes|no|partial|unknown, note, sources}; every source id is a key of `sources`. A cell nobody has checked is \"unknown\", never a guess.",
-  "verified": "1.4.0",
-  "checked": "2026-11-27",
+  "verified": "1.6.0",
+  "checked": "2026-12-08",
   "sources": {
     "binary": "A run of the relate v0.1.2 release binary (upstream tag v0.1.2, commit f0c09d2) on 2026-11-09, with DO_NOT_TRACK=1: the query session, and `relate serve` on in-memory, directory and `.rl` stores, with `--read-only` and with `--load`, over Bolt (the Neo4j Python driver 6.4.0), HTTP and MCP (stdio and streamable HTTP). `--load` loaded a `.rl` file from an http URL on loopback; an https URL on loopback reached a verified TLS handshake, which refused the local test CA's certificate, so no store was loaded over https.",
     "cli-json": "src/content/docs/_data/cli.json (the recorded CLI facts, verified against v1.2.0).",
@@ -27,7 +27,8 @@
     "dotnet-client": "A run of a C# probe program on the .NET client (clients/dotnet, Relate.Net) at upstream v1.2.0 (commit e0ea536) on 2026-11-20, built and run the way the docs sample runner runs C# samples (scripts/docs-samples.ts), against librelate_ffi built from the same commit.",
     "spec-dotnet": "Upstream docs/api/dotnet/spec.md and clients/dotnet/docs/UserGuide.md at v1.2.0 (e0ea536).",
     "recheck-1.2.0": "The v1.2.0 recheck on 2026-11-20: upstream docs/api, docs/reference and the client sources diffed from v1.1.0 (f529cbb) to v1.2.0 (e0ea536), which add the .NET client (its own column), move the Java client to Maven Central, rename a directory store's engine folder from `.cypherlite/` to `.relate/`, add display-only plan steps and the `01N60` notification, and change no other cell's fact; every docs CLI recording and `bash verify` step replayed on the v1.2.0 release binary; and every language sample replayed on relate-db, @relate/relate and the relate crate from PyPI, npm and crates.io, ai.relatedb:relate from Maven Central, and the C, Go, Swift and .NET clients built at the tag.",
-    "recheck-1.4.0": "The v1.4.0 recheck on 2026-11-27: upstream docs/api, docs/reference and the client sources diffed from v1.2.0 (e0ea536) to v1.4.0 (8c69d6e), which add a per-statement time budget on every surface but the browser build (a `.timeout` command, `statement_timeout` and its siblings in the clients, the `timeout_seconds`, `maxExecutionTime` and `tx_timeout` request fields, and the `serve --query-timeout-secs` default of 30), stream huge auto-commit results over HTTP and Bolt, bind temporal, point and vector parameters as their Cypher kinds in the Go client, and ship the .NET client on nuget.org, and change no cell's fact; every docs CLI recording and `bash verify` step replayed on the v1.4.0 release binary; and every language sample replayed on the v1.4.0 clients."
+    "recheck-1.4.0": "The v1.4.0 recheck on 2026-11-27: upstream docs/api, docs/reference and the client sources diffed from v1.2.0 (e0ea536) to v1.4.0 (8c69d6e), which add a per-statement time budget on every surface but the browser build (a `.timeout` command, `statement_timeout` and its siblings in the clients, the `timeout_seconds`, `maxExecutionTime` and `tx_timeout` request fields, and the `serve --query-timeout-secs` default of 30), stream huge auto-commit results over HTTP and Bolt, bind temporal, point and vector parameters as their Cypher kinds in the Go client, and ship the .NET client on nuget.org, and change no cell's fact; every docs CLI recording and `bash verify` step replayed on the v1.4.0 release binary; and every language sample replayed on the v1.4.0 clients.",
+    "recheck-1.6.0": "The v1.6.0 recheck on 2026-12-08: upstream docs/api and docs/reference diffed from v1.4.0 (8c69d6e) to v1.6.0 (2b53582) and searched for each row's terms, which add explicit transactions to the WASM build (`begin()`, `commit()`, `rollback()`), a per-call `readOnly` option and a statement timeout on it, `--classify` and the typed `--preview` opt-in, `--load-csv-remote` and `--load-csv-max-bytes`, `relate import`, packed vector storage and the Android AAR of the Java client, and change one cell's fact (the browser's explicit transactions); the shipped public/wasm (built from v1.6.0) run in Node.js on 2026-12-08: `begin()`, `execute` and `rollback()` discard a write, `commit()` keeps it and answers the store's bookmark, and a `BEGIN` statement is still a syntax error; every docs CLI recording and `bash verify` step replayed on the v1.6.0 release binary."
   },
   "surfaces": [
     {
@@ -183,7 +184,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -193,7 +195,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -203,7 +206,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -213,7 +217,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -224,7 +229,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -235,7 +241,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -246,7 +253,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -265,7 +273,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -276,7 +285,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -287,7 +297,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -298,7 +309,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -309,7 +321,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -321,7 +334,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -331,7 +345,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -341,7 +356,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -352,7 +368,8 @@
           "spec-wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -363,7 +380,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -374,7 +392,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -385,7 +404,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -404,7 +424,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -415,7 +436,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -426,7 +448,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -437,7 +460,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -448,7 +472,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -460,7 +485,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -470,7 +496,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -480,7 +507,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -491,7 +519,8 @@
           "spec-wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -502,7 +531,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -513,7 +543,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -525,7 +556,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -545,7 +577,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -557,7 +590,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -568,7 +602,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -579,7 +614,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -590,7 +626,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -602,7 +639,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -612,7 +650,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -622,7 +661,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -632,7 +672,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -643,7 +684,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -654,7 +696,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -665,7 +708,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -684,7 +728,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -695,7 +740,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -706,7 +752,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -717,7 +764,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -727,7 +775,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -739,7 +788,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -750,7 +800,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -761,18 +812,17 @@
           "spec-javascript",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
-        "value": "no",
-        "note": "each statement commits on its own; `BEGIN` is a syntax error",
+        "value": "yes",
+        "note": "`begin()`, `commit()` and `rollback()` on `RelateDb` (`commit()` answers the store's bookmark); a `BEGIN` statement is still a syntax error",
         "sources": [
           "wasm",
           "spec-wasm",
-          "recheck-1.0.0",
-          "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -783,7 +833,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -794,7 +845,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -805,7 +857,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -824,7 +877,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -835,7 +889,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -846,7 +901,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -857,7 +913,8 @@
           "spec-http",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -868,7 +925,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -880,7 +938,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -890,7 +949,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -900,7 +960,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -910,7 +971,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -921,7 +983,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -932,7 +995,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -943,7 +1007,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -962,7 +1027,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -973,7 +1039,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -984,7 +1051,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -994,7 +1062,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1005,7 +1074,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1017,7 +1087,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1028,7 +1099,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1039,7 +1111,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1049,7 +1122,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1060,7 +1134,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1071,7 +1146,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1082,7 +1158,8 @@
           "jvm-go-swift-clients",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1101,7 +1178,8 @@
           "jvm-go-swift-clients",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1112,7 +1190,8 @@
           "jvm-go-swift-clients",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1123,7 +1202,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1133,7 +1213,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1144,7 +1225,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1156,7 +1238,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1167,7 +1250,8 @@
           "spec-python",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1178,7 +1262,8 @@
           "spec-javascript",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1189,7 +1274,8 @@
           "spec-wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1200,7 +1286,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1211,7 +1298,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1222,7 +1310,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1241,7 +1330,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1252,7 +1342,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1263,7 +1354,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1274,7 +1366,8 @@
           "spec-http",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1285,7 +1378,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1297,7 +1391,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1308,7 +1403,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1319,7 +1415,8 @@
           "spec-javascript",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1329,7 +1426,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1339,7 +1437,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1350,7 +1449,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1361,7 +1461,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1379,7 +1480,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1389,7 +1491,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1399,7 +1502,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1409,7 +1513,8 @@
           "spec-http",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1419,7 +1524,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1432,7 +1538,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1443,7 +1550,8 @@
           "spec-python",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1453,7 +1561,8 @@
           "spec-javascript",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1463,7 +1572,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1474,7 +1584,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1484,7 +1595,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1494,7 +1606,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1511,7 +1624,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1521,7 +1635,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1532,7 +1647,8 @@
           "spec-bolt",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1543,7 +1659,8 @@
           "spec-http",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1554,7 +1671,8 @@
           "spec-mcp",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1566,7 +1684,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1576,7 +1695,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1586,7 +1706,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1596,7 +1717,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1607,7 +1729,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1618,7 +1741,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1629,7 +1753,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1648,7 +1773,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1659,7 +1785,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1669,7 +1796,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1679,7 +1807,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1689,7 +1818,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1701,7 +1831,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1711,7 +1842,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1721,7 +1853,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1731,7 +1864,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1742,7 +1876,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1753,7 +1888,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1764,7 +1900,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1783,7 +1920,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1794,7 +1932,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1804,7 +1943,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1814,7 +1954,8 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1824,20 +1965,22 @@
           "binary",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
     "load-csv": {
       "cli": {
         "value": "yes",
-        "note": "`--load-csv-dir PATH` or `RELATE_LOAD_CSV_DIR`",
+        "note": "`--load-csv-dir PATH` or `RELATE_LOAD_CSV_DIR`; the per-file cap is 8 MiB, raised with `--load-csv-max-bytes`",
         "sources": [
           "binary",
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1847,7 +1990,8 @@
           "python-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1857,7 +2001,8 @@
           "node-client",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -1867,7 +2012,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -1878,7 +2024,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -1889,7 +2036,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -1900,7 +2048,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -1919,7 +2068,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -1930,7 +2080,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -1941,7 +2092,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -1952,7 +2104,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -1963,7 +2116,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -1976,7 +2130,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -1987,7 +2142,8 @@
           "spec-python",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -1998,7 +2154,8 @@
           "spec-javascript",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -2008,7 +2165,8 @@
           "wasm",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -2019,7 +2177,8 @@
           "spec-rust",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -2030,7 +2189,8 @@
           "spec-c",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -2041,7 +2201,8 @@
           "spec-java",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -2060,7 +2221,8 @@
           "spec-go",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -2071,7 +2233,8 @@
           "spec-swift",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -2082,7 +2245,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -2093,7 +2257,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -2104,7 +2269,8 @@
           "serve-help",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     },
@@ -2117,7 +2283,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "python": {
@@ -2127,7 +2294,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "node": {
@@ -2137,7 +2305,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "browser": {
@@ -2147,7 +2316,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "rust": {
@@ -2157,7 +2327,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "c": {
@@ -2167,7 +2338,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "java": {
@@ -2177,7 +2349,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "dotnet": {
@@ -2194,7 +2367,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "swift": {
@@ -2204,7 +2378,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "bolt": {
@@ -2214,7 +2389,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "http": {
@@ -2224,7 +2400,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       },
       "mcp": {
@@ -2234,7 +2411,8 @@
           "cli-json",
           "recheck-1.0.0",
           "recheck-1.2.0",
-          "recheck-1.4.0"
+          "recheck-1.4.0",
+          "recheck-1.6.0"
         ]
       }
     }

@@ -127,9 +127,9 @@ Values come back as JSON. A node is `{"id", "kind": "node", "labels", "propertie
 
 ## Group writes in a transaction
 
-The browser build has no :term[transaction]{id=transaction} API. Every statement commits on its own when `execute()` returns, and `BEGIN` is a syntax error. Within one statement, all of its writes apply or none do, so writes that must land together go in one statement: one `CREATE` with several patterns, or an `UNWIND` over a list parameter.
+Outside a :term[transaction]{id=transaction}, every statement commits on its own when `execute()` returns. Within one statement, all of its writes apply or none do, so writes that must land together can go in one statement: one `CREATE` with several patterns, or an `UNWIND` over a list parameter. To group several statements, call `db.begin()`, run them, then `db.commit()` to keep them or `db.rollback()` to discard them. `commit()` returns the store's bookmark. A statement error inside the transaction fails it, and only `rollback()` clears that. `BEGIN` as a statement is still a syntax error: the three methods are the interface.
 
-`executeScript(script, params_json)` runs several statements separated by `;` in one call and returns one envelope per statement it ran. It is not a transaction: it stops after the first envelope whose `error` is set, and the statements before it stay committed.
+`executeScript(script, params_json)` runs several statements separated by `;` in one call and returns one envelope per statement it ran. Outside a transaction it is not one: it stops after the first envelope whose `error` is set, and the statements before it stay committed. Inside `begin()` its statements run in that transaction.
 
 ```js
 const envelopes = db.executeScript(

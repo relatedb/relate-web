@@ -209,7 +209,7 @@ Notice that Noor isn't listed: she maintains `relate` through a `MAINTAINS` rela
 
 ## Change it in a script
 
-The browser build has no explicit transactions: every statement commits on its own, and `BEGIN` is a syntax error. To run several statements in one call, `executeScript()` takes a script and returns one envelope per statement it ran. It stops at the first error, and the statements before it stay committed.
+Outside a transaction every statement commits on its own, and `BEGIN` as a statement is a syntax error; `begin()`, `commit()` and `rollback()` on the database are the explicit transaction interface. To run several statements in one call, `executeScript()` takes a script and returns one envelope per statement it ran. Outside a transaction it stops at the first error, and the statements before it stay committed.
 
 This script adds Lin to the team, then tries to delete a project named by a parameter it never gets:
 
