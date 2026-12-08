@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "verified": "1.5.0",
+  "verified": "1.6.0",
   "cells": {
     "open": {
       "kind": "text",
-      "text": "ABI version 2\nrows=0 stats={\"nodes_created\":5,\"nodes_deleted\":0,\"relationships_created\":5,\"relationships_deleted\":0,\"properties_set\":13,\"labels_added\":5,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nrows=0 stats={\"nodes_created\":5,\"nodes_deleted\":0,\"relationships_created\":5,\"relationships_deleted\":0,\"properties_set\":13,\"labels_added\":5,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nrows=3 stats={\"nodes_created\":0,\"nodes_deleted\":0,\"relationships_created\":0,\"relationships_deleted\":0,\"properties_set\":0,\"labels_added\":0,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nstatement failed: {\"code\":\"Neo.ClientError.Statement.SemanticError\",\"gql_status\":\"42N18\",\"stage\":\"runtime\",\"retryable\":false,\"message\":\"semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.\"}",
+      "text": "ABI version 2\nrows=0 stats={\"nodes_created\":5,\"nodes_deleted\":0,\"relationships_created\":5,\"relationships_deleted\":0,\"properties_set\":13,\"labels_added\":5,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nrows=0 stats={\"nodes_created\":5,\"nodes_deleted\":0,\"relationships_created\":5,\"relationships_deleted\":0,\"properties_set\":13,\"labels_added\":5,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nrows=3 stats={\"nodes_created\":0,\"nodes_deleted\":0,\"relationships_created\":0,\"relationships_deleted\":0,\"properties_set\":0,\"labels_added\":0,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0}\nstatement failed: {\"code\":\"Neo.ClientError.Statement.SemanticError\",\"gql_status\":\"42N18\",\"stage\":\"runtime\",\"retryable\":false,\"kind\":\"WriteOnReadOnlyAccessDatabase\",\"message\":\"semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.\"}",
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "4280f8181709f311bdb259d5f32084a965d72f14773ca572d14ac604e8156ac4"
     },
     "walk": {
@@ -17,7 +17,7 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "fbaad4ff324c8786fafc8019cf0b7e872f69777116b7db1734cb4619c788d837"
     },
     "params": {
@@ -26,16 +26,16 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "aa25ed96bbb2c9872d1ec7289e2438be04848dc690041a25da25271fa4c5351f"
     },
     "errors": {
       "kind": "text",
-      "text": "status=0 is_error=1\n{\"code\":\"Neo.ClientError.Statement.ParameterMissing\",\"gql_status\":\"42N02\",\"stage\":\"compile\",\"retryable\":false,\"message\":\"semantic error: ParameterMissing: Expected parameter(s): name\"}\nstatus=1\n{\"code\":\"Neo.ClientError.Database.DatabaseNotFound\",\"gql_status\":\"42N00\",\"stage\":\"compile\",\"retryable\":false,\"message\":\"semantic error: DatabaseNotFound: Graph not found: people\"}\nstatus=1\n{\"code\":\"Neo.DatabaseError.General.UnknownError\",\"gql_status\":\"42000\",\"stage\":\"internal\",\"retryable\":false,\"message\":\"internal error\"}",
+      "text": "status=0 is_error=1\n{\"code\":\"Neo.ClientError.Statement.ParameterMissing\",\"gql_status\":\"42N02\",\"stage\":\"compile\",\"retryable\":false,\"kind\":\"ParameterMissing\",\"message\":\"semantic error: ParameterMissing: Expected parameter(s): name\"}\nstatus=1\n{\"code\":\"Neo.ClientError.Database.DatabaseNotFound\",\"gql_status\":\"42N00\",\"stage\":\"compile\",\"retryable\":false,\"kind\":\"DatabaseNotFound\",\"message\":\"semantic error: DatabaseNotFound: Graph not found: people\"}\nstatus=1\n{\"code\":\"Neo.DatabaseError.General.UnknownError\",\"gql_status\":\"42000\",\"stage\":\"internal\",\"retryable\":false,\"kind\":\"StorageError\",\"message\":\"storage locked: ./team.rl\"}",
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "85ff2375023436db97c5803af2a00a44c4bc196809194796371975538884be55"
     },
     "transaction": {
@@ -44,7 +44,7 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "0f029ef193a758938475f7868a0b3ce17508e2de09f2780e8ca468fa8c31dd9d"
     },
     "metadata": {
@@ -53,7 +53,7 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.5.0",
+      "verified": "1.6.0",
       "source_sha256": "2f6d1cb61ae9075e932b23479b028522cf009e42e929368c8b66a2868c20070e"
     }
   }

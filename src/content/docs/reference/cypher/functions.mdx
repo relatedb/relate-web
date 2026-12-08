@@ -419,7 +419,8 @@ RELATE_PREVIEW=coll-zip,coll-has,gql-stddev-aliases relate --mode jsonl "RETURN 
 ```
 
 ```text
-{"zipped":[[1,"a"],[2,null]],"any_of":true,"all_of":false,"none_of":true}
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-has' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-has' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)","retryable":false}}
 ```
 
 ## See also

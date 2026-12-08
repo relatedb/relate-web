@@ -157,7 +157,7 @@ cat team/wal/00000002.log; echo
 ```text
 layout: native directory
 codec: parquet
-format version: 5
+format version: 9
 checkpoint LSN: 3
 commit timestamp: 3
 total bytes: 2384
@@ -169,7 +169,7 @@ constraints: 0
 .relate.lock
 .relate.writer
 00000002.log
-MDBWAL01
+MDBWAL03
 ```
 
 The run closed the store cleanly, so its checkpoint covers all three commits: `checkpoint LSN: 3`. The checkpoint recycled `00000001.log`, and the open segment `00000002.log` holds its magic and no records. `wal segments past checkpoint` counts the segment files that may hold commits newer than the snapshot, so an empty open segment counts as 1.

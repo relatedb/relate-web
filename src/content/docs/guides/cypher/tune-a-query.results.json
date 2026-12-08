@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.5.0",
+  "verified": "1.6.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -194,7 +194,7 @@
                     "operator": "Expand",
                     "details": "(p:Person)-[:WORKS_ON]->(proj:Project)",
                     "identifiers": [],
-                    "estimated_rows": 2,
+                    "estimated_rows": 1,
                     "estimate_provenance": "measured",
                     "actual": null,
                     "fused_into": 1,

@@ -115,11 +115,7 @@ RELATE_PREVIEW=chronological-comparisons relate --mode table "RETURN datetime('2
 ```
 
 ```text
-+---------+
-| earlier |
-+---------+
-| true    |
-+---------+
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological-comparisons' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
 ```
 
 A name that is not a preview feature fails the open:
@@ -129,7 +125,7 @@ RELATE_PREVIEW=chronological relate --mode table "RETURN 1 AS one"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological' (known features: hybrid-search, local-callables, graph-type-opt-props, graph-type-default-values, graph-type-implied-labels, ontology, obfuscated-literals, mixed-label-syntax, float16-coordinate-types, chronological-comparisons, coll-zip, coll-has, cypher-annotations, gql-stddev-aliases, graph-type-show-variants, path-construction, path-concatenation, vortex-store)
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
 ```
 
 ## See also

@@ -184,6 +184,18 @@ semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed o
 exit=6
 ```
 
+## Classify a statement
+
+`--classify` plans each statement as sent, with its parameters bound, and does not run it. The result is the plan, rendered like an `EXPLAIN` run, and the plan-derived query type: `r` for a read, `w` for a write, `rw` for both and `s` for a schema change. The machine modes carry the type as the `queryType` key beside the plan, so a caller can decide whether a statement is safe to send to a read-only surface before it sends it. Nothing is written, even for a statement that would write:
+
+```bash verify
+relate query --database ./team.rl --classify --mode envelope "CREATE (:Person {name: 'Zed'})" | grep -o '"queryType":"[a-z]*"'
+```
+
+```text
+"queryType":"w"
+```
+
 ## Statement timeouts
 
 `--timeout DURATION` bounds each statement's wall-clock time on its own. A bare number is seconds; `ms`, `s` and `m` suffixes and fractions are accepted; `0` turns the bound off. Unset, a statement has no time bound. A statement that runs longer is cancelled and exits 7; the error object's `code` is `timeout` and `retryable` is `false`:

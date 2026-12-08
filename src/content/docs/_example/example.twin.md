@@ -6,7 +6,7 @@ surfaces:
   - python
 status: stable
 since: 0.16.0
-verified: 1.5.0
+verified: 1.6.0
 verified_by:
   - cypher
   - python
@@ -39,7 +39,7 @@ last_updated: 2026-11-07
 
 A throwaway page that exercises every docs construct, for the pipeline's tests. Not part of the site.
 
-> Verified against relate 1.5.0. If your `relate --version` is newer, read https://relatedb.ai/docs/reference/changelog/#since-1.5.0
+> Verified against relate 1.6.0. If your `relate --version` is newer, read https://relatedb.ai/docs/reference/changelog/#since-1.6.0
 
 This page opens a store and writes through the write-ahead log. The second store link adds no second entry to the terms. A colon in prose, like ratio a:b, stays text. Badges: (since 0.16) and (preview).
 
@@ -584,18 +584,18 @@ The crate is on crates.io; the first build compiles the engine from source, with
 <dependency>
   <groupId>ai.relatedb</groupId>
   <artifactId>relate</artifactId>
-  <version>1.5.0</version>
+  <version>1.6.0</version>
 </dependency>
 ```
 
-In Gradle, `implementation("ai.relatedb:relate:1.5.0")` with `mavenCentral()`. Its POM brings in the client's two dependencies, JNA (`net.java.dev.jna:jna`) and Jackson (`com.fasterxml.jackson.core:jackson-databind`).
+In Gradle, `implementation("ai.relatedb:relate:1.6.0")` with `mavenCentral()`. Its POM brings in the client's two dependencies, JNA (`net.java.dev.jna:jna`) and Jackson (`com.fasterxml.jackson.core:jackson-databind`).
 
 #### .NET
 
 `Relate.Net`, for .NET 8 or later, is not on NuGet. From your project's folder, clone the release tag beside it and reference the client's project:
 
 ```bash
-git clone --branch v1.5.0 --depth 1 https://github.com/relatedb/relate ../relate
+git clone --branch v1.6.0 --depth 1 https://github.com/relatedb/relate ../relate
 dotnet add reference ../relate/clients/dotnet/src/Relate.Net/Relate.Net.csproj
 ```
 
@@ -606,10 +606,10 @@ The build copies the engine library beside your program from `RelateNativeLibrar
 In a Go module (`go mod init <module>` creates one):
 
 ```bash
-go get github.com/relatedb/relate/clients/go@v1.5.0
+go get github.com/relatedb/relate/clients/go@v1.6.0
 ```
 
-`v1.5.0` is the relate release: each release tags the module with its own version.
+`v1.6.0` is the relate release: each release tags the module with its own version.
 
 The module uses cgo and links `librelate_ffi`, from the `relate-ffi-<target>.tar.gz` archive attached to each release.
 
@@ -690,10 +690,10 @@ relate, the embedded Cypher graph database (relatedb.ai).
 | `cli-invalid-env-max-rows`; code `usage_error` | `Error: invalid RELATE_MAX_ROWS: '<value>' is not a non-negative integer` | `RELATE_MAX_ROWS` is not a non-negative integer. | Set an integer; `0` is unlimited. | — | 2 |
 | `cli-invalid-env-agent-mode`; code `usage_error` | `Error: invalid RELATE_AGENT_MODE: '<value>' is neither 1 nor 0` | `RELATE_AGENT_MODE` is not `1` or `0`. | Set `1` or `0`, or unset it. | — | 2 |
 | `cli-invalid-env-durability-mode`; code `usage_error` | `Error: invalid RELATE_DURABILITY_MODE: semantic error: invalid durability mode "<value>"; expected full, everysecond, or snapshot` | `RELATE_DURABILITY_MODE` is not `full`, `everysecond` or `snapshot`. | Use one of the three values. | — | 2 |
-| `cli-invalid-env-safe-mode`; code `usage_error` | `Error: invalid RELATE_SAFE_MODE: '<v>' is not 1 or 0` | `RELATE_SAFE_MODE` is not `1` or `0`. | Set `1` or `0`, or unset it. | — | 2 |
+| `cli-invalid-env-safe-mode`; code `usage_error` | `Error: invalid RELATE_SAFE_MODE: '<v>' is neither 1 nor 0` | `RELATE_SAFE_MODE` is not `1` or `0`. | Set `1` or `0`, or unset it. | — | 2 |
 | `cli-safe-remote-load`; code `usage_error` | `Error: --safe refuses a remote --load source — a downloaded store is untrusted input, so safe mode introduces none` | `--safe` (or `RELATE_SAFE_MODE=1`) with an `https://` `--load` source, on the query run or on `relate serve`; refused before any network request. The message ends after `introduces none`. | Download the file, check its SHA-256, and pass the local path to `--load`; or drop `--safe`. | — | 2 |
 | `cli-load-plain-http`; code `usage_error` | `Error: invalid --load: plain http:// is only allowed for a loopback host; use https://<rest>` | A `--load` URL uses plain `http://` for a host other than a loopback address. | Use the `https://` URL the message names, or a local file. | — | 2 |
-| `cli-invalid-env-logical-graph-size-limit`; code `usage_error` | `Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: semantic error: invalid memory limit '<value>'` | The value does not parse as a size. | Use bytes or mb/mib/gb/gib; `0` is unlimited. | — | 2 |
+| `cli-invalid-env-logical-graph-size-limit`; code `usage_error` | `Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: invalid memory limit '<value>'` | The value does not parse as a size. | Use bytes or mb/mib/gb/gib; `0` is unlimited. | — | 2 |
 | `cli-invalid-env-expression-memory-limit`; code `usage_error` | `Error: invalid RELATE_EXPRESSION_MEMORY_LIMIT: invalid memory limit '<value>'` | The value does not parse as a size. | Use a size, or `none`. | — | 2 |
 | `cli-invalid-env-concurrent-logical-workspace-limit`; code `usage_error` | `Error: invalid RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT: must be positive` | The variable is `0`; a value that does not parse prints `Error: invalid RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT: invalid memory limit '<value>'` instead. | Use a positive size, or unset it to leave admission off. | — | 2 |
 | `cli-invalid-env-max-traversal-depth`; code `usage_error` | `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 2000` | `0` or a value over 2000; a non-integer prints `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: '<value>' is not a number` instead. | Use an integer from 1 to 2000. | — | 2 |
@@ -808,7 +808,7 @@ relate, the embedded Cypher graph database (relatedb.ai).
 | `engine-system-restricted-clauses`; code `validation_error`, kind `semantic` | `semantic error: SemanticError: The following unsupported clauses were used: <clauses>.  The system database supports a restricted set of Cypher clauses. The supported clause structure for procedure calls is: CALL, YIELD, RETURN. YIELD and RETURN clauses are optional. The order of the clauses is fixed and each can only occur once.` | A `MATCH`, `RETURN` or other clause outside a procedure call, routed to the `system` namespace. Two spaces follow the first period, as printed. | Run the statement on `neo4j`, or use `SHOW …` or `CALL … YIELD … RETURN` on `system`. | no | 6 |
 | `engine-point-latitude-range`; code `validation_error`, kind `argument` | `InvalidArgumentValue: point() latitude must be in the range [-90, 90]` | A geographic `point()` with a latitude outside -90 to 90; longitude and latitude may be swapped. The CLI prints it after `semantic error:`; the WebAssembly build after `type error:`. | Pass the latitude as `latitude` (or `y`) and keep it within range. | no | 6 |
 | `engine-no-transaction`; GQL status `42000`; Neo4j `Neo.ClientError.Statement.SemanticError` | `semantic error: no transaction` | A commit or rollback with no explicit transaction open: `.commit` or `.rollback` in the shell, or `commit()`/`rollback()` in a client. The Java, Go, Swift and Node.js clients report it with GQL status `42000` and stage runtime; in a CLI script it stops the run with exit code 1. | Begin a transaction first, or drop the commit. | no | 1 |
-| `engine-ontology-unsupported-version`; code `validation_error`, kind `argument` | `semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 1.1.0 ('https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json').` | `db.ontology.set` got a document whose `schema` names a spec version this build does not support (preview: `RELATE_PREVIEW=ontology`). | Write the document against Ontology Graph Spec 1.1.0 or earlier. | no | 6 |
+| `engine-ontology-unsupported-version`; code `validation_error`, kind `argument` | `semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').` | `db.ontology.set` got a document whose `schema` names a spec version this build does not support (preview: `RELATE_PREVIEW=ontology`). | Write the document against Ontology Graph Spec 1.2.0 or earlier. | no | 6 |
 | `engine-ontology-argument-type`; code `validation_error`, kind `type` | ``type error: InvalidArgumentType: db.ontology.set argument `ontology` expects STRING`` | `db.ontology.set` got a map or another non-string value; the document is passed as one string (preview: `RELATE_PREVIEW=ontology`). | Pass the document as a string. | no | 6 |
 | `engine-ontology-user-database-only`; code `validation_error`, kind `semantic` | `semantic error: SemanticError: Ontologies can only be stored for the user database 'neo4j'.` | An ontology procedure called with the session on the `system` namespace (preview: `RELATE_PREVIEW=ontology`). | Call it on `neo4j`. | no | 6 |
 | `http-unauthorized`; GQL status `42NFF`; HTTP 401 | — | Missing or wrong credential. | Send `Authorization: Basic` with the `serve` credential (the generated token is printed at startup). | — | — |
@@ -868,9 +868,9 @@ relate, the embedded Cypher graph database (relatedb.ai).
 | Feature | CLI | Python | Browser (WASM) |
 | --- | --- | --- | --- |
 | Read-only open. An open that loads the store once and refuses every write. | yes: `--read-only`; a write exits 6 | yes: `read_only=True` | yes: `new RelateDb(true)` |
-| Explicit transactions. Several statements committed or rolled back together. | yes: `.begin`, `.commit`, `.rollback` in a script on stdin or the shell | yes: `autocommit = False`, then `commit()` or `rollback()` | no: each statement commits on its own; `BEGIN` is a syntax error |
+| Explicit transactions. Several statements committed or rolled back together. | yes: `.begin`, `.commit`, `.rollback` in a script on stdin or the shell | yes: `autocommit = False`, then `commit()` or `rollback()` | yes: `begin()`, `commit()` and `rollback()` on `RelateDb` (`commit()` answers the store's bookmark); a `BEGIN` statement is still a syntax error |
 
-Each cell is yes, no, partial or unknown, with the call, flag or reason. Checked on 2026-11-27 against relate 1.4.0: runs of the CLI binary and `relate serve` (Bolt, HTTP and MCP), the WebAssembly build this site ships, and the Python, Node.js, C, Java, Go, Swift and Rust clients (and the .NET client, at 1.2.0, the release that added it), and each surface's upstream reference. The C, Java, .NET, Go and Swift clients load the same C ABI library as the Node.js client.
+Each cell is yes, no, partial or unknown, with the call, flag or reason. Checked on 2026-12-08 against relate 1.6.0: runs of the CLI binary and `relate serve` (Bolt, HTTP and MCP), the WebAssembly build this site ships, and the Python, Node.js, C, Java, Go, Swift and Rust clients (and the .NET client, at 1.2.0, the release that added it), and each surface's upstream reference. The C, Java, .NET, Go and Swift clients load the same C ABI library as the Node.js client.
 
 ## Links
 

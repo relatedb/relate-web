@@ -113,10 +113,10 @@ relate --mode envelope --logical-graph-size-limit 1mib "UNWIND range(1, 20000) A
 The output alternates stderr and stdout:
 
 ```text
-capacity exceeded: used=258 limit=1000000
-{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1000000","retryable":false}}
-capacity exceeded: used=258 limit=1048576
-{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1048576","retryable":false}}
+capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)","retryable":false}}
+capacity exceeded: used=258 limit=1048576 requested=4985045 (raise --logical-graph-size-limit)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1048576 requested=4985045 (raise --logical-graph-size-limit)","retryable":false}}
 ```
 
 `kb` is not a unit:

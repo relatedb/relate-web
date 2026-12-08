@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "agent-trace",
-  "hash": "0329dbe3ef7a8a25165179a2f1ede6d31589e825592f4ba33f8f3c3cfb37e2fb",
+  "hash": "3e1e02146d8f8b67d456e7806f04a77238493deaad34ec20e38a0eedd4d43e08",
   "inputs": [
     "public/wasm/relate_bg.wasm",
     "src/content/docs/_data/errors.json"

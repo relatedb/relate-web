@@ -7,8 +7,13 @@ loads the snapshot and WAL once, rejects writes and `.checkpoint`, and does
 not rewrite the files. On a native directory it can sit beside the process
 that is writing. A `.rl` file can be opened `--read-only` only while no
 writer has it open. `:memory:` with `--read-only` rejects writes and creates
-nothing. `--read-only=live` (the former `--follow`) is native directories
-only (refused for `.rl` and `:memory:`): it keeps applying new WAL frames
+nothing. Unbootstrapped markdown vaults (directories with `.md` files or a
+committed ontology, or any existing directory with `--snapshot-format
+markdown`) also open directly into memory under `--read-only`, `--load`,
+`clone`, and `serve --read-only` with zero disk mutations (ADR-0807).
+`--read-only=live` (the former `--follow`) is native directories
+only (refused for `.rl`, `:memory:`, and unbootstrapped markdown vaults
+because no WAL exists): it keeps applying new WAL frames
 and reloads if a checkpoint leaves a gap. The value is attached-form only
 (`--read-only live` is a usage error), and the flag is once-only.
 
@@ -31,26 +36,22 @@ transaction. `--read-only` is the fence for that.
   list — additive, resolved once at open. Unset and absent means the
   pinned dialect floor, no preview syntax; an unknown feature name
   fails closed naming the known features instead of being silently
-  ignored; `SHOW SETTINGS` reports the resolved rows
+  ignored — the known-features listing is the complete set of togglable
+  scopes, because a registry row may also be hidden (ADR-0756): its
+  constructs fail closed with plain not-supported errors and no preview
+  source names it; `SHOW SETTINGS` reports the resolved rows
   (`relate.preview.<name>`, enabled features only, each row's
   description naming the sources that enabled it). Live gates:
-  `hybrid-search` (CIP-278 `COMBINE`), `local-callables` (CIP-231
-  `DEFINE PROCEDURE`/`DEFINE FUNCTION`), the CIP graph-type trio
-  (`graph-type-opt-props`, `graph-type-default-values`,
-  `graph-type-implied-labels`), `graph-type-show-variants` (`SHOW CURRENT
-  GRAPH TYPE AS CONSOLIDATED` / `AS FLATTENED` — ADR-0638), `obfuscated-literals` (the `******` dummy literal, lexer-gated —
-  ADR-0454), `mixed-label-syntax` (colon-conjunction, GQL label symbols and
+  `local-callables` (`DEFINE PROCEDURE`/`DEFINE FUNCTION`),
+  `mixed-label-syntax` (colon-conjunction, GQL label symbols and
   `IS` may mix within a clause's label expressions — ADR-0456),
-  `float16-coordinate-types` (FLOAT16/BFLOAT16 vector coordinates —
-  ADR-0464), `chronological-comparisons` (the four chronological operators —
-  `IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION` —
-  ADR-0467),
-  `cypher-annotations` (CIP-281 clause-level `@name(params)` annotations, parsed
-  and discarded; lexer-gated, so the disabled form is a syntax error), and
+  `coll-zip` (the `coll.zip` function, ADR-0497's name gate — while
+  off the name is the ordinary unknown-function rejection with no
+  `SHOW FUNCTIONS` row), and
   `ontology` — the four `db.ontology.*` procedures (ADR-0378); while it is
   disabled they fail with
   `preview feature 'ontology' is not enabled`, `SHOW PROCEDURES` omits
-  them, and `dbms.listCapabilities` lists no `ontology.supported.version`
+  them, and `dbms.listCapabilities` lists no `ontology.supported_version`
   row (ADR-0741).
 - The engine caps the live graph and indexes with
   `RELATE_LOGICAL_GRAPH_SIZE_LIMIT` / `--logical-graph-size-limit`
@@ -127,7 +128,7 @@ MATCH (n) RETURN count(n);                 -- verify inside the transaction
 - The note is the engine's effect record: a catalog change (`ALTER DATABASE …`,
   `CREATE GRAPH TYPE`, `CALL db.ontology.set/drop`) applies without moving a
   mutation counter and prints nothing, and neither does a read the planner
-  classifies as a write (`CALL { … }` with a read-only body, `LOAD CSV …
+  classifies as a write (`CALL { … } IN TRANSACTIONS` with a read-only body, `LOAD CSV …
   RETURN`). A write inside a `CALL { … }` body or an untaken `WHEN` branch is
   an attempt even when the body never runs, so it reports; a change the engine
   rolled back (a failed batch under `IN TRANSACTIONS … ON ERROR CONTINUE`) is

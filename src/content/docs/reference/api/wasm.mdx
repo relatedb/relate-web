@@ -83,7 +83,7 @@ Parameters carry JSON values only. Typed values (dates, points, durations) are b
 
 ### Transactions
 
-The build has no transaction API. Every statement commits on its own when `execute()` returns, and `BEGIN` is a syntax error. Within one statement, all of its writes apply or none do.
+Outside a transaction every statement commits on its own when `execute()` returns. `begin()` starts an explicit :term[transaction]{id=transaction} on the handle: every `execute()` and `executeScript()` statement after it runs inside it, sees its own uncommitted writes, and is not durable until `commit()`. `commit()` returns the store's bookmark (`relate:<n>`), or `undefined` when nothing was written; `rollback()` discards the writes. A statement error fails the transaction, and only `rollback()` clears it. `begin()` inside a transaction, and `commit()` or `rollback()` outside one, throw. `BEGIN`, `COMMIT` and `ROLLBACK` as Cypher are syntax errors: the methods are the interface. Within one statement, all of its writes apply or none do.
 
 ## OPFS stores
 

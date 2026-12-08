@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "recordedWith": "relate 1.5.0 (2e1b4ad), release build",
+  "version": "1.6.0",
+  "recordedWith": "relate 1.6.0 (2b53582), release build",
   "agentCap": 100,
   "harnessVariable": "CLAUDECODE",
   "harnessVariables": [
@@ -187,7 +187,7 @@
     },
     {
       "id": "engine-ontology-unsupported-version",
-      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names 'https://example\\.com/schema\\.json'; This version of Relate supports up to Ontology Graph Spec 1\\.1\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.1\\.0/schema\\.json'\\)\\.$",
+      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names 'https://example\\.com/schema\\.json'; This version of Relate supports up to Ontology Graph Spec 1\\.2\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.2\\.0/schema\\.json'\\)\\.$",
       "kind": "argument",
       "code": "validation_error",
       "exit": 6,
@@ -211,7 +211,7 @@
     },
     {
       "id": "engine-ontology-unsupported-version",
-      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 1\\.1\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.1\\.0/schema\\.json'\\)\\.$",
+      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 1\\.2\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.2\\.0/schema\\.json'\\)\\.$",
       "kind": "argument",
       "code": "validation_error",
       "exit": 6,
@@ -229,6 +229,14 @@
       "id": "engine-expression-memory-cap",
       "pattern": "^This statement tried to build a single value of [\\s\\S]+?\\. This is a safety limit protecting against memory exhaustion \\(not a database limit\\) — build the value in smaller pieces, or raise it with --expression-memory-limit\\.$",
       "kind": "capacity",
+      "code": "fatal_error",
+      "exit": 1,
+      "retryable": false
+    },
+    {
+      "id": "cli-load-csv-byte-limit",
+      "pattern": "^LOAD CSV file exceeds byte limit: the per-file cap is 8 MiB \\(8388608 bytes\\); split the file, raise it with --load-csv-max-bytes or RELATE_LOAD_CSV_MAX_BYTES \\(up to 64 MiB\\), or build a new store with relate import$",
+      "kind": "execution",
       "code": "fatal_error",
       "exit": 1,
       "retryable": false
@@ -423,6 +431,14 @@
       "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
+      "retryable": false
+    },
+    {
+      "id": "engine-graph-size-cap",
+      "pattern": "^capacity exceeded: used=258 limit=1000000 requested=4985045 \\(raise --logical-graph-size-limit\\)$",
+      "kind": "capacity",
+      "code": "fatal_error",
+      "exit": 1,
       "retryable": false
     },
     {
@@ -767,14 +783,6 @@
       "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-graph-size-cap",
-      "pattern": "^capacity exceeded: used=258 limit=1000000$",
-      "kind": "capacity",
-      "code": "fatal_error",
-      "exit": 1,
       "retryable": false
     },
     {

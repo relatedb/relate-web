@@ -215,13 +215,13 @@ echo "exit=$?"
 
 ```text
 applying migrations/001-ines.cypher
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.500167,"parse_ms":0.20925,"plan_ms":0.007458,"execute_ms":0.278458,"lex_parse_ms":0.006166,"rewrite_ms":0.000375,"lower_ms":0.008542000000000001,"result_generation_ms":0.00025},"planCache":"miss"}
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.545246,"parse_ms":0.331188,"plan_ms":0.017667,"execute_ms":0.187828,"lex_parse_ms":0.007922,"rewrite_ms":0.0012920000000000002,"lower_ms":0.017366,"result_generation_ms":0.000281},"planCache":"miss"}
 applying migrations/002-teams.cypher
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.404584,"parse_ms":0.174375,"plan_ms":0.005,"execute_ms":0.2205,"lex_parse_ms":0.003708,"rewrite_ms":0.00029099999999999997,"lower_ms":0.006709,"result_generation_ms":0.00025},"planCache":"miss"}
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.30252399999999996,"parse_ms":0.188669,"plan_ms":0.007571,"execute_ms":0.100324,"lex_parse_ms":0.004196,"rewrite_ms":0.000982,"lower_ms":0.010095000000000002,"result_generation_ms":0.00031},"planCache":"miss"}
 syntax error: parse error: unexpected token "RETRUN"
   MATCH (p:Person) RETRUN count(p) AS people
                    ^
-statement 3 of 4 failed; 2 completed, not committed (open transaction); 1 not run
+statement 3 of 4 failed; 2 completed (0 committed, 2 in the open transaction, not committed); 1 not run
 {"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRUN\"   MATCH (p:Person) RETRUN count(p) AS people                    ^","retryable":false,"statement":3,"statements":4,"committed":0,"column":18,"source":"MATCH (p:Person) RETRUN count(p) AS people"}}
 Warning: exiting with an open transaction; rolling back uncommitted changes. Use .commit before exiting to persist them.
 exit=6

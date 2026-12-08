@@ -189,7 +189,7 @@ test('matrix: the shipped surfaces file is complete: every feature on every surf
   }
   // Facts the runs showed, pinned so an edit that contradicts them fails here.
   assert.equal(d.cells['open-rl'].browser.value, 'no');
-  assert.equal(d.cells.transactions.browser.value, 'no');
+  assert.equal(d.cells.transactions.browser.value, 'yes');
   assert.equal(d.cells['read-only'].browser.value, 'yes');
   assert.equal(d.cells['agent-mode'].cli.value, 'yes');
 });
