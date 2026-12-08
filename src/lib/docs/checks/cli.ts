@@ -484,8 +484,11 @@ export function agentContextProblems(cli: Record<string, unknown>): string[] {
       problems.push(`agent_context[${String(item.id)}] is for \`${forCommand}\`, which cli.json's commands do not have`);
       continue;
     }
-    const own = forCommand === 'query' ? globalNames : new Set((Array.isArray(command.flags) ? (command.flags as Record<string, unknown>[]) : []).flatMap(flagNames));
-    const listed = new Set(sections.flags ?? []);
+    const ownFlags = new Set((Array.isArray(command.flags) ? (command.flags as Record<string, unknown>[]) : []).flatMap(flagNames));
+    // `query` takes the query-run flags (global_flags) and its own (--classify).
+    const own = forCommand === 'query' ? new Set([...globalNames, ...ownFlags]) : ownFlags;
+    // -h is the help short every command takes; cli.json lists only --help, so the short is not compared.
+    const listed = new Set((sections.flags ?? []).filter((f) => f !== '-h'));
     for (const f of setDiff(listed, own)) problems.push(`\`relate agent-context ${forCommand}\` lists ${f}; cli.json has no flag entry for it under \`${forCommand}\``);
     for (const f of setDiff(longOnly(own), listed)) problems.push(`cli.json lists ${f} under \`${forCommand}\`; \`relate agent-context ${forCommand}\` does not`);
   }

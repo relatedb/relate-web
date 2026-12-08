@@ -6,6 +6,110 @@
   ],
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-08",
+      "published_at": "2026-12-08T11:37:23Z",
+      "previous": "1.5.0",
+      "summary": "The Java client runs on Android, `relate query --classify` reports what a statement would do without running it, vector stores shrink to about a third of their size, and shortest paths honor relationship predicates at search speed.",
+      "added": [
+        {
+          "text": "The Java client runs on Android: `ai.relatedb:relate-android` is an AAR on Maven Central with 64-bit `arm64-v8a` and `x86_64` natives (16 KB page aligned, minimum API 26), published with every release.",
+          "pages": [
+            "guides/embed/java"
+          ]
+        },
+        {
+          "text": "`relate query --classify` plans each statement as sent, with parameters bound and nothing executed, and reports the plan-derived query type (`r`, `w`, `rw` or `s`), the plan tree and the plan-time notifications, rendered like an `EXPLAIN` run; every client surface gained the same entry point.",
+          "pages": [
+            "reference/cli/query"
+          ]
+        },
+        {
+          "text": "`relate import --graph-type` derives a graph type from the import's headers, so the imported store refuses a mistyped value or a duplicate key afterwards, at the same import cost.",
+          "pages": [
+            "reference/cli/import"
+          ]
+        },
+        {
+          "text": "`--load-csv-max-bytes` (and `RELATE_LOAD_CSV_MAX_BYTES`) raises the per-file `LOAD CSV` cap from its 8 MiB default up to 64 MiB, and the over-limit refusal names the cap and every way past it.",
+          "pages": [
+            "reference/cli/flags"
+          ]
+        },
+        {
+          "text": "Full-text queries accept exact phrase terms (`\"multi word\"`, `field:\"multi word\"^2`) that match adjacent tokens within one indexed field, and backslash-escape every Lucene query-syntax character.",
+          "pages": [
+            "reference/cypher/search"
+          ]
+        },
+        {
+          "text": "Relationship patterns accept the openCypher Unicode dash and arrowhead spellings, mixed freely with the ASCII forms."
+        },
+        {
+          "text": "WASM: explicit transactions (`begin()`, `commit()`, `rollback()`), `setStatementTimeout(ms)`, a per-call `{ readOnly: true }` option on `execute()`, and exact 64-bit integers in `parseEnvelope`."
+        }
+      ],
+      "changed": [
+        {
+          "text": "A quoted string-literal map key is a syntax error: write ``{`vector.dimensions`: 3}`` with backticks, not `{'vector.dimensions': 3}`.",
+          "breaking": true,
+          "pages": [
+            "reference/cypher/search"
+          ]
+        },
+        {
+          "text": "Type mismatches the reference engine refuses during semantic analysis are compile-time errors with its own messages (boolean positions, arithmetic operands, builtin argument shapes such as `toUpper(1)`, map-projection targets, nested aggregates), where they were silent zero-row results or per-row runtime errors.",
+          "breaking": true
+        },
+        {
+          "text": "Regular expressions follow the Java dialect: class escapes (`\\w`, `\\s`, `\\d`) and POSIX bracket classes are ASCII, so a pattern that relied on Unicode-wide classes writes `\\p{L}`, and a chained `=~` is a syntax error.",
+          "breaking": true
+        },
+        {
+          "text": "Vectors are stored as packed buffers rather than one JSON number per coordinate: a 10,000 by 384 FLOAT32 store's checkpoint goes from 63 MB to 21 MB, and the packed f32 search matrix is gone, about 404 MiB less resident memory at 100,000 by 1024. A vector stored without a declared coordinate type now defaults to FLOAT16.",
+          "pages": [
+            "reference/storage/formats"
+          ]
+        },
+        {
+          "text": "Shortest paths honor relationship predicates and property maps (`-[r:R WHERE …]->`) inside the search itself: on a 300-node braided chain with a 200-hop bound, a predicate that skips nothing went from no answer in 43.5 s to about a millisecond."
+        },
+        {
+          "text": "A statement whose `CALL` subquery only reads is classified `r`, so read-only surfaces accept it, and a write inside an explicit transaction on a read-only database is refused at the statement."
+        },
+        {
+          "text": "`db.ontology.set` accepts any released Ontology Graph Spec version and re-stamps to the latest, now 1.2.0; the capability row is renamed `ontology.supported_version`."
+        },
+        {
+          "text": "A read-only or ephemeral open (`--load`, `--read-only`, `serve --read-only`, `clone`) of a plain folder of markdown loads it into memory with no sidecar, lock or WAL file written to the folder.",
+          "pages": [
+            "reference/storage/formats"
+          ]
+        },
+        {
+          "text": "The storage manifest version bumps to 9 for typed vector columns in Parquet checkpoints; older stores migrate automatically on open."
+        }
+      ],
+      "deprecated": [],
+      "fixed": [
+        {
+          "text": "Every Linux artifact honors the documented glibc 2.35 floor again: the Node client's native library and the arm64 CLI required glibc 2.39 and refused to load on Debian 12 and Ubuntu 22.04."
+        },
+        {
+          "text": "`relate push` writes to Neo4j 2026.04 again, and `relate pull` from a Neo4j 5.x source copies uniqueness constraints so `push` plans real merge keys."
+        },
+        {
+          "text": "Flags before the verb no longer vanish: a pre-verb `--database` on `serve`, `info`, `import`, `pull` and `push` is redirected, and pre-verb riders on `relate run` are refused."
+        },
+        {
+          "text": "The embedded clients surface the engine's own storage, lock and IO messages instead of a fixed internal error, and concurrent first opens of a store with legacy ownership markers serialize instead of failing."
+        },
+        {
+          "text": "The WASM walk engine is stack-safe: deep variable-length traversals no longer abort with `Maximum call stack size exceeded`."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-12-01",
       "published_at": "2026-12-01T08:54:35Z",

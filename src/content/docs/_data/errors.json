@@ -368,10 +368,10 @@
         },
         {
           "command": "relate --database ./s --mode envelope \"RETURN 1 AS ok\"",
-          "setup": "relate --database ./s \"CREATE (:Person {name: 'Ada'})\" && perl -0pi -e 's/\"format_version\": 5/\"format_version\": 9/' s/manifest.json",
-          "stdout": "{\"columns\":[\"ok\"],\"columnTypes\":[\"INTEGER\"],\"rows\":[{\"ok\":1}],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.22802,\"parse_ms\":0.098421,\"plan_ms\":0.050848,\"execute_ms\":0.06687299999999999,\"lex_parse_ms\":0.020180999999999998,\"rewrite_ms\":0.002013,\"lower_ms\":0.035314,\"result_generation_ms\":0.00027},\"planCache\":\"miss\"}\n",
-          "stderr": "",
-          "exit": 0
+          "setup": "relate --database ./s \"CREATE (:Person {name: 'Ada'})\" && perl -0pi -e 's/\"format_version\": 9/\"format_version\": 99/' s/manifest.json",
+          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"storage\",\"message\":\"storage error: unsupported snapshot version 99\",\"retryable\":false}}\n",
+          "stderr": "Failed to open Relate: storage error: unsupported snapshot version 99\n",
+          "exit": 1
         }
       ]
     },
@@ -743,7 +743,7 @@
       "retryable": null,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "Error: invalid RELATE_SAFE_MODE: '<v>' is not 1 or 0",
+      "message": "Error: invalid RELATE_SAFE_MODE: '<v>' is neither 1 nor 0",
       "cause": "`RELATE_SAFE_MODE` is not `1` or `0`.",
       "remedy": "Set `1` or `0`, or unset it.",
       "python_class": null,
@@ -819,7 +819,7 @@
       "retryable": null,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: semantic error: invalid memory limit '<value>'",
+      "message": "Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: invalid memory limit '<value>'",
       "cause": "The value does not parse as a size.",
       "remedy": "Use bytes or mb/mib/gb/gib; `0` is unlimited.",
       "python_class": null,
@@ -3802,9 +3802,9 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 1.1.0 ('https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json').",
+      "message": "semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').",
       "cause": "`db.ontology.set` got a document whose `schema` names a spec version this build does not support (preview: `RELATE_PREVIEW=ontology`).",
-      "remedy": "Write the document against Ontology Graph Spec 1.1.0 or earlier.",
+      "remedy": "Write the document against Ontology Graph Spec 1.2.0 or earlier.",
       "python_class": null,
       "http_status": null,
       "sources": [

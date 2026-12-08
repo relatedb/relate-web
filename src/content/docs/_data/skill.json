@@ -85,19 +85,19 @@
   "task_skills": [
     {
       "name": "relate-agent-memory",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-08",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "17508227bb6062ce147e95e47a2729dbba8a66bf6056b715a33d44601807a2b0"
+          "sha256": "504fb8cff9c2701cd902def1af53a01e9b053fff4d41af8c029a8cba122014f2"
         },
         {
           "path": "references/bitemporal.md",
-          "sha256": "b3d374951d443b3955630fee8a314d75327ed47538e2df6ffd3da6317b732802"
+          "sha256": "7a93a731c7d3b6d3041d9d809a44bd2a94381bc84e0848af83942ecaf4f875a9"
         },
         {
           "path": "references/provenance.md",
-          "sha256": "538665b6339ca8a848a4d449bfc74b3fe481f6fbfaa921c3c22c0366552b03c3"
+          "sha256": "dd3a4e258778b60f335b5cf2e96322017d816c2ae674617839efca95f2eb09f7"
         }
       ],
       "recipes": [
@@ -120,62 +120,62 @@
     },
     {
       "name": "relate-graphrag",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-08",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b50dec1c62e9cd93dd973fb88f1795b625f393c87c74ac6349d5c43fcaf0005b"
+          "sha256": "ac8ba94aac26ead380603784408e6d6ce062cc6958006b5fdda527737be49734"
         },
         {
           "path": "references/search-forms.md",
-          "sha256": "2efc47de1b894caff878ea411d98363221c1c8d83f453250985db74a8b2e735f"
+          "sha256": "db9d7188994e0f261e23f416abcf133b097029d87797b6cfaf258dee3b22a346"
         }
       ],
       "recipes": [
         {
           "slug": "hybrid-recall",
           "source_sha256": "057d4bf7712a4124a619ccec0dee2232f95358d8302c2ad6ddaee21db4b2d101",
-          "results_sha256": "706b170e4c32a0cd40065b1a3096bd03dc68881586b175da2610a5671a3df3c7"
+          "results_sha256": "c66dea04a3baa8922e89a23b07b45dd75b32497fcbd78da6af5f355548974bd0"
         }
       ]
     },
     {
       "name": "relate-migrate-from-vector-search",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-08",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c5ee0ff59dea5ebec5e7c1394507cfa0d0ddc172ed46cbf989ea3f60b9ebce9d"
+          "sha256": "9578631cbe469815b215e7c294bb257e781ae52c8753627879cfe058b69a7d5c"
         },
         {
           "path": "references/verify.md",
-          "sha256": "0757e11d3726e9a0430628e62ab7e5e6649190170aca2884d2ddccf5e96143ab"
+          "sha256": "cbf91817fdd9a156f3702c168e3b2e0a3a459fdad3d9eb32d23904bf6d86f170"
         }
       ],
       "recipes": [
         {
           "slug": "hybrid-recall",
           "source_sha256": "057d4bf7712a4124a619ccec0dee2232f95358d8302c2ad6ddaee21db4b2d101",
-          "results_sha256": "706b170e4c32a0cd40065b1a3096bd03dc68881586b175da2610a5671a3df3c7"
+          "results_sha256": "c66dea04a3baa8922e89a23b07b45dd75b32497fcbd78da6af5f355548974bd0"
         },
         {
           "slug": "migration-rehearsal",
           "source_sha256": "d5a2caf03ecffb575d5456124a22e06ea0f6013ce8e426ae7886ef0431479f95",
-          "results_sha256": "6756bc16376d0af4d6aa9010d90c8fdcfb53f3cfaf3dd0362b6cc7f716d2219c"
+          "results_sha256": "5959ac0b9fbb7b8f53b47e999c15163b37d77561dfcb68e12d930ee23a02a70b"
         }
       ]
     },
     {
       "name": "relate-query-tuning",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-08",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "644d58a934ece4bab5eabb0d1a7b52ff694d816dba3f2830e8a51e710d826ed4"
+          "sha256": "b36442474aad354306a42d410863682b8c89cb470e3d5bede1c4833089d2be82"
         },
         {
           "path": "references/notifications.md",
-          "sha256": "7b4586afddbed7e4a682b02bcd62efc982caa8c694db9da799c3bf9deea91c85"
+          "sha256": "eeb69190ac93a053943efa9465abc85309664a6cce24bf1b7c7d385d3864551f"
         }
       ],
       "recipes": [
@@ -188,15 +188,15 @@
     },
     {
       "name": "relate-schema-design",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-08",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "1011a45e26bc2702d1b52ddd1e28b509a789dfcaf70e4107607545093b18d041"
+          "sha256": "2fbb9b4a1a04e65a5ff214c438e03eb40d4ec3f4e4067ee5f5ba4ee2b5fcb4ee"
         },
         {
           "path": "references/discovery.md",
-          "sha256": "13f4e0952b92f2d75917f7066757936af89b0cba82a1cd255079f1e94e735841"
+          "sha256": "7e275c97522b1843954087b1442bb1ec66be8afc5092b863ae349ffb2fe71624"
         }
       ],
       "recipes": [

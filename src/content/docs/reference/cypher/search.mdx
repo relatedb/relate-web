@@ -311,7 +311,7 @@ relate --database ./search.rl "CREATE (ada:Person {name: 'Ada', role: 'engineer'
        (noor)-[:MAINTAINS]->(relate),
        (ada)-[:KNOWS]->(grace);
 CREATE VECTOR INDEX person_focus FOR (p:Person) ON (p.focus) WITH [p.role]
-  OPTIONS {indexConfig: {'vector.dimensions': 3, 'vector.similarity_function': 'cosine'}};
+  OPTIONS {indexConfig: {\`vector.dimensions\`: 3, \`vector.similarity_function\`: 'cosine'}};
 CREATE FULLTEXT INDEX person_bio FOR (p:Person) ON EACH [p.bio]"
 ```
 

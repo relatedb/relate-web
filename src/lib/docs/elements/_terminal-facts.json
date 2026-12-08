@@ -211,7 +211,7 @@
     },
     {
       "id": "engine-ontology-unsupported-version",
-      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 1\\.1\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.1\\.0/schema\\.json'\\)\\.$",
+      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 1\\.2\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.2\\.0/schema\\.json'\\)\\.$",
       "kind": "argument",
       "code": "validation_error",
       "exit": 6,

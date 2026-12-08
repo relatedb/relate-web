@@ -35,7 +35,19 @@
         "stdout": "Usage: relate [OPTIONS] [--database PATH] [QUERY]\n       relate <COMMAND> [ARGS]\n\nCommands:\n  query          Run a statement session (oneshot, stdin, or shell)\n  clone          Copy a database into a new store and exit\n  info           Print store metadata for a database without opening it\n  pull           Copy a Neo4j/Aura subgraph into a database\n  import         Build a new database from CSV or Parquet files\n  push           Copy a database subgraph into Neo4j/Aura\n  skill          Install, inspect, or remove the embedded agent skill bundle\n  upgrade        Update the relate binary (alias: update)\n  telemetry      Manage anonymous usage metrics (on, off, status)\n  feedback       File a GitHub issue about CLI friction, or manage the agent grant (enable, disable)\n  run            Run an installed extension action into a store the host owns\n  serve          Host the HTTP Query API and MCP surfaces on a database\n  agent-context  Print the compact agent briefing (commands, flags, exit codes)\n  extension      Scaffold, install, check, list, or remove command extensions\n\nOptions:\n  -h, --help    Show this help and exit\n  --version     Show version and license and exit (with --json: one JSON object)\n  -d, --database PATH  Database directory, .rl bundle, or :memory: (default :memory:)\n                       The store to open — never a URL: a remote store is a --load\n                       source\n  --json        Output as JSON (indented on a terminal, compact when piped)\n  --csv         Output as CSV\n  --markdown    Output as Markdown\n  --jsonl       Output as JSON Lines\n  --toon        Output as TOON (one header line, one line per row)\n  --noheader    Disable column headers\n  --mode MODE   Set output mode (table, csv, json, jsonl, envelope, markdown, cypher, toon, speedscope)\n                default: table on a terminal, jsonl when stdout is piped or redirected\n                (toon instead of jsonl when agent mode is on)\n  --format MODE Alias of --mode\n  --pretty      Indent JSON output even when stdout is not a terminal\n  --timings     Append the per-statement timing line to --jsonl output (default off)\n  --param N=V   Bind a Cypher parameter (repeatable; V parsed as JSON scalar, bare words are strings)\n  --fetch-params N=SRC  Fetch a URL or read a file (http, https, file path), parse it as JSON, and bind it as the parameter N (repeatable)\n  --snapshot-format F  Snapshot codec (parquet|json|markdown); empty dir or unbootstrapped vault\n  --markdown-body-properties LIST  Markdown vault body properties (LIST or\n                       Label=LIST; entries separated by ';'; first bare, rest as\n                       ## sections; default: body)\n  --preview NAME[,NAME]  Preview feature opt-in (same grammar as\n                       RELATE_PREVIEW; additive with it and the store's\n                       relate.yaml preview list; see SHOW SETTINGS)\n  --wal-dir DIR        WAL directory (default <DATABASE>/wal)\n  --checkpoint-interval-secs N  Timed checkpoint period; 0 disables\n  --durability-mode MODE  WAL durability (full|everysecond|snapshot; default full,\n                       RELATE_DURABILITY_MODE)\n  --logical-graph-size-limit SIZE  Live graph + index cap (bytes or mb/mib/gb/gib)\n                       Refuses growing writes only; reads and --read-only\n                       opens are not refused\n  --expression-memory-limit SIZE  Per-value expression build cap (bytes, mb/mib/gb/gib, or none)\n                       Default: 256 MiB. Guards against one statement\n                       building a pathological single value; raise it, or\n                       pass none for known bulk pipelines\n  --concurrent-logical-workspace-limit SIZE  Shared logical-workspace pool (bytes or mb/mib/gb/gib)\n                       A positive value turns admission on. Omit, or an\n                       unset RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT,\n                       leaves it off. 0 is rejected\n  --max-traversal-depth N  Largest explicit traversal hop bound (1-2000; default 500)\n                       A query whose explicit hop bound exceeds this fails at\n                       admission with TraversalDepthExceeded. This is a safety\n                       limit, not a database limit: var-length MATCH walks are\n                       stack-safe at any admitted depth; the classic\n                       pattern-predicate walker still recurses per hop, so\n                       raising it towards 2000 on WASM is deliberate.\n                       RELATE_MAX_TRAVERSAL_DEPTH sets the default\n  --safe               Refuse agent-typical dangerous statement shapes; --no-safe\n                       negates it. Refuses a new named node without a label, and\n                       a MATCH read without LIMIT or a reducing aggregate\n                       (collect() does not count). A policy, not a database\n                       limit. RELATE_SAFE_MODE=1/0 sets the default; off\n                       unless asked.\n  --agent-mode         Force agent ergonomics on (the row cap's default and the\n                       toon piped default); pairs with --max-rows.\n                       --no-agent-mode turns them off (the -mode suffix stays\n                       clear of the skill-install harness selector).\n                       Precedence: the flag, then RELATE_AGENT_MODE=1/0,\n                       then harness detection (piped runs only). The explicit\n                       acts print a one-line announcement; detection stays silent\n  --max-rows N         Print at most N rows per statement; 0 = unlimited.\n                       Default: 100 under a detected agent harness with stdout\n                       not a terminal, unlimited otherwise (RELATE_MAX_ROWS)\n  --width N            Wrap the human table to N display columns; the widest\n                       columns shrink and their cells wrap over lines.\n                       Default: the terminal width, else an exported COLUMNS\n                       (both floored at 20), else the natural width\n  --timeout DURATION   Cancel a statement that runs longer (500ms, 10s, 2m;\n                       bare number = seconds; 0 disables). Exit code 7\n  --load SOURCE        Load a store's content from a .rl path, a directory, or an\n                       https URL. With :memory: (the default target) the source is\n                       turned into the in-memory store: a read-only open that releases\n                       the source after the load (nothing is held open or locked, so\n                       it can be deleted or opened writable underneath). With a\n                       --database path the source is cloned there and the store opens\n                       normally (the target must not exist yet). --read-only=live is\n                       refused\n                       An https URL is fetched to a private temp copy — a GitHub blob\n                       or raw link is rewritten to its raw form; a remote folder store\n                       is not supported. Nothing is kept: the memory target releases\n                       the copy after the load, a path target removes it after the\n                       clone\n  --read-only[=FRESH]  Open an existing database without writing or checkpointing.\n                       FRESH is snapshot (default: a frozen snapshot at open) or\n                       live (tail the WAL and follow the writer's commits;\n                       refused for .rl, :memory:, and unbootstrapped vaults).\n                       Attach the value (--read-only=live); once per run.\n                       A native directory can be open beside a writer. A .rl file\n                       opens only while no writer holds it. :memory: rejects writes\n                       and creates nothing\n  --load-csv-dir PATH  Allow local LOAD CSV under this directory (default denied; overrides RELATE_LOAD_CSV_DIR)\n  --load-csv-max-bytes SIZE  Per-file LOAD CSV byte cap, 1 to 64 MiB (bytes, mb/mib/gb/gib; default 8 MiB; overrides RELATE_LOAD_CSV_MAX_BYTES)\n  --load-csv-remote    Allow LOAD CSV to fetch http(s) URLs (default denied; redirects followed, an https URL never downgrades; read under the per-file cap, --load-csv-max-bytes, default 8 MiB)\n  --namespace NAME     Session namespace (neo4j|system|system_ontologies; default neo4j)\n                       system_ontologies is visible only under the\n                       ontology preview opt-in (RELATE_PREVIEW,\n                       --preview, or the store's relate.yaml):\n                       without it the store opens but the session\n                       connect fails with\n                       'Graph not found: system_ontologies' (exit 6) and\n                       SHOW DATABASES lists the two Community Edition\n                       rows; with it the namespace is visible but not\n                       queryable (only the administration commands run\n                       from there)\n  -c, --command Q      One-shot statement or `;`-separated list (same as positional QUERY)\n  --            Treat all following arguments as positional\nOn a TTY, the interactive shell supports readline-style editing (arrow keys, Home/End).\n\n--database is a directory (WAL + snapshot), a .rl bundle, or :memory: (the default).\nWith no QUERY, the interactive shell opens on a terminal; on piped\nor redirected stdin this help is printed. `query` with no STATEMENT reads a script\nfrom stdin, or opens the same shell on a terminal.\n\nExamples:\n  # Run a query and print JSON\n  relate --database ./mydata --json -c \"MATCH (n) RETURN count(n) AS nodes\"\n  # Explore without being able to change anything\n  relate --database ./mydata --read-only --mode envelope -c \"MATCH (n:Person) RETURN n.name LIMIT 5\"\n\nRun 'relate <COMMAND> --help' for details on a command.\n",
         "stderr": "",
         "exit": 0
-      }
+      },
+      "flags": [
+        {
+          "id": "query-classify",
+          "flag": "--classify",
+          "default": "off",
+          "summary": "Classify each statement without executing it: the plan-derived query type (`r`/`w`/`rw`/`s`), the plan tree and the plan-time notifications, rendered like an `EXPLAIN` run. Parameters are bound; nothing runs. The machine modes carry the type as the `queryType` key beside the plan.",
+          "sources": [
+            "relate query --help",
+            "relate 1.6.0 release notes"
+          ]
+        }
+      ]
     },
     {
       "id": "clone",
@@ -300,7 +312,7 @@
     {
       "id": "import",
       "word": "import",
-      "synopsis": "relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--check] [--json] [--pretty] [--max-rows N]",
+      "synopsis": "relate import --database PATH --nodes TAG=FILE[,FILE...] [--nodes ...] [--relationships TYPE=FILE[,FILE...] ...] [--on-error fail|skip] [--null TEXT] [--graph-type] [--check] [--json] [--pretty] [--max-rows N]",
       "feature": null,
       "bundles": [
         "full",
@@ -358,6 +370,16 @@
           "summary": "A CSV cell equal to `TEXT` is a null; an empty cell is always null.",
           "sources": [
             "relate import --help"
+          ]
+        },
+        {
+          "id": "import-graph-type",
+          "flag": "--graph-type",
+          "default": "off",
+          "summary": "Install a graph type derived from the headers: the id column becomes the key, every other property is typed and optional, each relationship type gets a pattern. The store then refuses a mistyped value or a duplicate key; rows are not checked again, so the import costs the same.",
+          "sources": [
+            "relate import --help",
+            "relate 1.6.0 release notes"
           ]
         },
         {
@@ -2391,7 +2413,7 @@
       "value": "PATH",
       "default": "denied",
       "env": "RELATE_LOAD_CSV_DIR",
-      "summary": "Allow local `LOAD CSV` only for regular files under this directory; per-file limit 8 MiB.",
+      "summary": "Allow local `LOAD CSV` only for regular files under this directory; per-file limit 8 MiB (raise it with `--load-csv-max-bytes`).",
       "sources": [
         "docs/api/cli/spec.md"
       ]
@@ -2400,10 +2422,22 @@
       "id": "load-csv-remote",
       "flag": "--load-csv-remote",
       "default": "denied",
-      "summary": "Allow `LOAD CSV` to fetch http and https URLs. Redirects are followed, an https URL never downgrades, and each source is read under the 8 MiB limit; a failed fetch names the reason without echoing the URL.",
+      "summary": "Allow `LOAD CSV` to fetch http and https URLs. Redirects are followed, an https URL never downgrades, and each source is read under the per-file limit (`--load-csv-max-bytes`, 8 MiB by default); a failed fetch names the reason without echoing the URL.",
       "sources": [
         "relate --help",
         "relate 1.5.0 release notes"
+      ]
+    },
+    {
+      "id": "load-csv-max-bytes",
+      "flag": "--load-csv-max-bytes",
+      "value": "SIZE",
+      "default": "8 MiB",
+      "env": "RELATE_LOAD_CSV_MAX_BYTES",
+      "summary": "Per-file `LOAD CSV` byte cap, 1 to 64 MiB (bytes, `mb`/`mib`/`gb`/`gib`). The over-limit refusal names the cap and every way past it.",
+      "sources": [
+        "relate query --help",
+        "relate 1.6.0 release notes"
       ]
     },
     {
@@ -5299,6 +5333,10 @@
         "expected_sha256": "613c8853f52bab0be85b343cd078edc51235257e9aed2de8f907b8c3f1bbe8ca"
       },
       {
+        "command": "relate query --database ./team.rl --classify --mode envelope \"CREATE (:Person {name: 'Zed'})\" | grep -o '\"queryType\":\"[a-z]*\"'",
+        "expected_sha256": "d45b4e31eb98842db1e3584d71c24d920e1ce36dc6e52339a609b714a2ec4a8e"
+      },
+      {
         "command": "relate query --read-only --mode envelope --timeout 100ms \"UNWIND range(1, 20000) AS a UNWIND range(1, 20000) AS b RETURN count(*) AS pairs\"\necho \"exit=$?\"",
         "expected_sha256": "a956106332d504ed4b7b2792bae75474f4ec2695be860aa77652f356937e4856"
       },
@@ -5509,6 +5547,16 @@
       {
         "command": "relate --mode table \"FOR name IN ['Ada', 'Grace', null] RETURN name\"",
         "expected_sha256": "9815b434add812a1daaa31d426549ac5b7cceec7aa524c4d20e62bd45d38541a"
+      }
+    ],
+    "reference/cypher/search.mdx": [
+      {
+        "command": "relate --database ./search.rl \"CREATE (ada:Person {name: 'Ada', role: 'engineer', focus: vector([0.9, 0.1, 0.2], 3, FLOAT32), bio: 'Writes the storage engine in Rust'}),\n       (grace:Person {name: 'Grace', role: 'engineer', focus: vector([0.3, 0.9, 0.1], 3, FLOAT32), bio: 'Keeps the conformance tests green'}),\n       (noor:Person {name: 'Noor', role: 'maintainer', focus: vector([0.2, 0.3, 0.9], 3, FLOAT32), bio: 'Reviews the docs and the tests'}),\n       (relate:Project {name: 'relate', language: 'Rust'}),\n       (tck:Project {name: 'opencypher-tck', language: 'Gherkin'}),\n       (ada)-[:WORKS_ON {since: 2024}]->(relate),\n       (grace)-[:WORKS_ON {since: 2023}]->(relate),\n       (grace)-[:WORKS_ON {since: 2022}]->(tck),\n       (noor)-[:MAINTAINS]->(relate),\n       (ada)-[:KNOWS]->(grace);\nCREATE VECTOR INDEX person_focus FOR (p:Person) ON (p.focus) WITH [p.role]\n  OPTIONS {indexConfig: {\\`vector.dimensions\\`: 3, \\`vector.similarity_function\\`: 'cosine'}};\nCREATE FULLTEXT INDEX person_bio FOR (p:Person) ON EACH [p.bio]\"",
+        "expected_sha256": null
+      },
+      {
+        "command": "RELATE_PREVIEW=hybrid-search relate --database ./search.rl --read-only --mode table \"MATCH (p:Person) SEARCH p IN (COMBINE (VECTOR INDEX person_focus FOR [0.1, 0.9, 0.1] LIMIT 3 WEIGHT 0.7, FULLTEXT INDEX person_bio FOR 'docs tests' LIMIT 3 WEIGHT 0.3) USING WRRF WITH CONSTANT 60 LIMIT 3) SCORE AS score RETURN p.name AS name, score\"",
+        "expected_sha256": "d87e91e78f51d72cd91308cd51e9719ed84c1a36270a7924fd493dc23f984d04"
       }
     ],
     "reference/cypher/types-and-values.mdx": [
