@@ -42,7 +42,7 @@ relate info --database ./team.rl
 layout: .rl bundle
 superblock version: 1
 codec: parquet
-format version: 5
+format version: 9
 checkpoint LSN: 1
 commit timestamp: 1
 total bytes: 36864
@@ -100,7 +100,7 @@ relate --version
 ```
 
 ```text
-Relate v1.5.0
+Relate v1.6.0
 License: Apache 2.0 (binary)
 ```
 
@@ -129,7 +129,7 @@ relate info --database ./team.rl --json
 ```
 
 ```text
-{"layout":"bundle","superblock_version":1,"codec":"parquet","format_version":5,"checkpoint_lsn":1,"commit_ts":1,"total_bytes":36864,"wal_segments":1,"node_count":5,"rel_count":5,"indexes":[],"constraints":[]}
+{"layout":"bundle","superblock_version":1,"codec":"parquet","format_version":9,"checkpoint_lsn":1,"commit_ts":1,"total_bytes":36864,"wal_segments":1,"node_count":5,"rel_count":5,"indexes":[],"constraints":[]}
 ```
 
 Between two releases with the same format, the version stays the same and there is nothing to migrate.

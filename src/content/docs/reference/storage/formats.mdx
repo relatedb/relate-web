@@ -88,7 +88,7 @@ relate info --database ./wide | head -n 3
 ```text
 layout: native directory
 codec: parquet
-format version: 5
+format version: 9
 ```
 
 Releases up to and including 0.1.2 wrote every property in the tagged-JSON column (format version `3`, or `4` with an ontology) unless the store was opened with `--snapshot-format parquet-wide`. relate 1.0.0 reads those files, and the first checkpoint after a writable open, at the latest the one the open writes when it closes, rewrites every data file with typed columns; a `--read-only` open leaves them as they are. relate 0.1.2 reads format version `5` too, so it still opens the store afterwards. `parquet-wide` is no longer a `--snapshot-format` value: it fails with `invalid --snapshot-format: storage error: unknown snapshot format 'parquet-wide' (expected parquet or json or markdown)`.

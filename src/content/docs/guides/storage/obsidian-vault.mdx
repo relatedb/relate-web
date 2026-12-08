@@ -259,8 +259,8 @@ relate --database ./team-vault --read-only --mode envelope "MATCH (n) RETURN lab
   ```
 
   ```text
-  {"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.53269,"parse_ms":0.142281,"plan_ms":0.001532,"execute_ms":0.383408,"lex_parse_ms":0.0026639999999999997,"rewrite_ms":0.002353,"lower_ms":0.002945,"result_generation_ms":0.00011999999999999999},"planCache":"miss"}
-  Error: final checkpoint failed: storage error: markdown vault: node 8 of label Person has no 'name' property; the markdown vault requires a non-null unique 'name' on :Person; pin another property by declaring key: true on the :Person node type in the vault's committed ontology file (ontology.yaml or ontology.json at the vault root, or the file relate.yaml's markdown.ontology names)
+  {"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.5336839999999999,"parse_ms":0.142017,"plan_ms":0.0030139999999999998,"execute_ms":0.383765,"lex_parse_ms":0.002954,"rewrite_ms":0.002414,"lower_ms":0.003825,"result_generation_ms":0.00011},"planCache":"miss"}
+  Error: final checkpoint failed: storage error: markdown vault: node 8 has no 'name' property for the :Person it carries; the markdown vault requires a non-null unique 'name' on every node carrying :Person; pin another property by declaring key: true on the :Person node type in the vault's committed ontology file (ontology.yaml or ontology.json at the vault root, or the file relate.yaml's markdown.ontology names)
   exit=1
   ```
 

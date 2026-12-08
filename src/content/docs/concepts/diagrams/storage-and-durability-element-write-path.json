@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "storage-animator",
-  "hash": "0a36cddb84f5770f35b49fd0df73b327cf0165191844321999c79b0842febf05",
+  "hash": "fc73365434da04ba58116e3d6f676c43d5d006d452eb4dc086974c5f4c3ca22c",
   "inputs": [
     "src/content/docs/_data/cli.json"
   ],
@@ -11,8 +11,8 @@
   "caption": "The write path, what each durability mode can lose in a crash and the parts of one .rl file, as relate documents them",
   "svg": true,
   "svgSha256": {
-    "light": "13b6ee2222d3b05b2db0e7ab6cad4ef2f8c0c1c951f9d776a2c54509ffd621b1",
-    "dark": "b20e84b252d5e9d558038eb5935671311873e8cc0a130021bc84e90d69f9cc83"
+    "light": "600f97f41ee2bd85a3af266d6d48484d0443966bf0dd9eae40772c6577dbf5ca",
+    "dark": "b4fde69302ab1cf7ae8d3b90ec712303413750defa573235d1734fd7fe339712"
   },
   "textSha256": "b9712eb4adcce532da171a9dbd426f04483d9fae1d83586deadcf91bfd37ddc6"
 }

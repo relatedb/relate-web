@@ -180,8 +180,8 @@ wait $server
 ```
 
 ```text
-{"query":"http://127.0.0.1:8842/db/{databaseName}/query/v2","transaction":"http://127.0.0.1:8842/db/{databaseName}/query/v2/tx","neo4j_version":"1.5.0","neo4j_edition":"community","auth_config":{"oidc_providers":[]}}
-{"data":{"fields":["name"],"values":[["Ada"],["Grace"]]},"bookmarks":[],"timings":{"elapsed_ms":0.501633,"parse_ms":0.18239,"plan_ms":0.112126,"execute_ms":0.18545399999999998,"lex_parse_ms":0.042323,"rewrite_ms":0.010003999999999999,"lower_ms":0.057546,"result_generation_ms":0.00051},"planCache":"miss"}
+{"query":"http://127.0.0.1:8842/db/{databaseName}/query/v2","transaction":"http://127.0.0.1:8842/db/{databaseName}/query/v2/tx","neo4j_version":"1.6.0","neo4j_edition":"community","auth_config":{"oidc_providers":[]}}
+{"data":{"fields":["name"],"values":[["Ada"],["Grace"]]},"bookmarks":[],"timings":{"elapsed_ms":0.616506,"parse_ms":0.189281,"plan_ms":0.153525,"execute_ms":0.226858,"lex_parse_ms":0.044697999999999995,"rewrite_ms":0.007331,"lower_ms":0.079842,"result_generation_ms":0.000491},"planCache":"miss"}
 200
 {"errors":[{"code":"42N18","message":"semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance."}]}
 400

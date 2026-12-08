@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "graph-diff",
-  "hash": "9e026f8ee93658810616890994d7a186c3e1df36fbe94adf42ac9632db0e39a4",
+  "hash": "881eda5596a7ea4cbbe0b133f4c10b401fcd4482ea3560bfe91d7abc2ec5dc9b",
   "inputs": [],
   "live": "the diff is drawn in a graph view beside the table of changes, and Compare runs the page's cells again, from the first to the after cell and with any edit you made to them, on a separate in-memory database in your browser, apart from the page's database, then draws the new diff; choosing a row of the table marks its element in the view.",
   "engine": true,
@@ -9,8 +9,8 @@
   "caption": "What changed between cells nimbus and victim, as recorded",
   "svg": true,
   "svgSha256": {
-    "light": "8c45e140aa03e0ecd955ec4513a92f492f29d183fac4a76d4b7ba6ca27c93bf3",
-    "dark": "30f393c81015bda551355011aa5b40144a228b95346f33dab90e0db033079311"
+    "light": "b21c32225ebcadef72b1c9478c51f581ba47f7c1f7ed3cecbab0fee84254b081",
+    "dark": "0cadbb802da3288ae3d33b21173fcd89d87876075de2d3d7096e5e7a419ab1ce"
   },
   "textSha256": "fce1c7737b3e3e81c8cb62a32528ec6940459b4d3a3ed605599b58c5e0b9a732"
 }

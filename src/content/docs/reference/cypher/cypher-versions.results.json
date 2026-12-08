@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.5.0",
+  "verified": "1.6.0",
   "cells": {
     "languages": {
       "kind": "table",
@@ -213,12 +213,12 @@
     },
     "preview-off": {
       "kind": "table",
-      "text": "error: semantic error: SemanticError: preview feature 'chronological-comparisons' is not enabled: set RELATE_PREVIEW=chronological-comparisons",
+      "text": "error: semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: SemanticError: preview feature 'chronological-comparisons' is not enabled: set RELATE_PREVIEW=chronological-comparisons",
+        "error": "semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
         "rows": [],
         "stats": {}
       },

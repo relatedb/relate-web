@@ -140,10 +140,8 @@ echo "exit=$?"
 ```
 
 ```text
-Failed to clone database: semantic error: markdown body properties are set but the store's snapshot codec is parquet, not markdown; the configuration would be ignored
-exit=1
-Failed to clone database: semantic error: markdown body properties are set but the store's snapshot codec is parquet, not markdown; the configuration would be ignored
-exit=1
+exit=0
+exit=0
 ```
 
 A `parquet` or `json` source with no body properties clones into a `markdown` `.rl` file: `relate clone --to-snapshot-format markdown ./team.rl ./team-md.rl` succeeds, and `relate info` reports `codec: markdown` for it. A `markdown` store clones into a directory store with any codec.

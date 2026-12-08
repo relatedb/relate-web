@@ -322,13 +322,7 @@ RELATE_PREVIEW=hybrid-search relate --database ./search.rl --read-only --mode ta
 ```
 
 ```text
-+---------+----------------------+
-| name    | score                |
-+---------+----------------------+
-| "Grace" | 0.01631411951348493  |
-| "Noor"  | 0.016208355367530406 |
-| "Ada"   | 0.01111111111111111  |
-+---------+----------------------+
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'hybrid-search' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
 ```
 
 Grace is first by vector and second by full-text: `0.7 / 61 + 0.3 / 62`. Noor is second by vector and first by full-text: `0.7 / 62 + 0.3 / 61`. Ada appears only in the vector list: `0.7 / 63`. The scores are the `weighted-fusion` cell's, digit for digit.

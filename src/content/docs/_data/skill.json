@@ -1,21 +1,21 @@
 {
   "source": "surfaces/relate-cli/src/skill/bundle",
-  "commit": "2e1b4ad81adb06a7d248f861cfc788a4fb9dfc68",
-  "synced": "2026-12-01",
-  "version": "1.5.0",
+  "commit": "2b535825d8217c709bbf6ce0a199e62317afa9b7",
+  "synced": "2026-12-08",
+  "version": "1.6.0",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "b340f3989337078b65bc6e5b8bb6fdd90012cc75fec8fe8cf1877532f949f5f1",
-      "upstream_sha256": "40976886c3792717e1cc64d143d41c7c7cd8c9146dc410f05b7a2737e2c7c5e5"
+      "sha256": "05e3bb526316f62fa13327a7b22121877589e7d52712846824f02ff8cdd49e36",
+      "upstream_sha256": "1c6aeb58501da7f71ca2e3d0b7c98fa7cb3603f5a0dc69c71a2a31a12a40f127"
     },
     {
       "path": "references/agent-safety.md",
-      "sha256": "44771699e17ff8798b205d70a74661bd034b32d7ba6b95b8ed8bc0c43a4dd6af"
+      "sha256": "b7fabab284b4db8a92d646dfb3b7409b9f2cf6862bade67e4b5fc20d970a852f"
     },
     {
       "path": "references/client-c.md",
-      "sha256": "0aaaedfe9c3b948928cda574faff11cf37bbc0c9dde3380196f69dfc4196b5db"
+      "sha256": "30c386aaf31189eaca8035dccf7e93f5e7d5c2f2a32d183145a6fe3afb5ab4c9"
     },
     {
       "path": "references/client-cli.md",
@@ -23,7 +23,7 @@
     },
     {
       "path": "references/client-dotnet.md",
-      "sha256": "67f9f03c267c0561b94b0323a6321c36aba8ea0bf18a6d084ea2eed49bc3493a"
+      "sha256": "f11c6d1a2ff0bd68e1a075f2d82c5f8574fb46bad9f85f163ab873b84ef85c78"
     },
     {
       "path": "references/client-extensions.md",
@@ -31,35 +31,35 @@
     },
     {
       "path": "references/client-go.md",
-      "sha256": "2b5b3560b894f4fb7dabcfe98d9aa632284d45d3668467600c70e50be255e1d5"
+      "sha256": "2595255e8eb828bfddcbfdca83ddc0f478187a21acdc2f865740491919675db8"
     },
     {
       "path": "references/client-java.md",
-      "sha256": "194dd8c00b2558fcd40632b1fac12e29df81ba405672f148f093da83530f07a1"
+      "sha256": "8db6e4511e59b59f315a7cecc3987af04d7450aea91eded0ed64645520934396"
     },
     {
       "path": "references/client-javascript.md",
-      "sha256": "7bc20694a29658086dd8c6abfedb5f3f51b026c29a9b5f11f5829b9d0afa2834"
+      "sha256": "30657b5024a08b0d396cccec12b9f598bfb7c1e8a9cb948d3ca7c6bb8d0175d3"
     },
     {
       "path": "references/client-python.md",
-      "sha256": "9596dc511079e18e84deef17af723512d14347fc44e77ac405c71fdf2385c038"
+      "sha256": "a31dcbfd93517e874b483611a56a94a5e01b5a41de0edf9c51bbdd746dbfec37"
     },
     {
       "path": "references/client-swift.md",
-      "sha256": "a433a63350ce18aa2db9316b6d49684a46200e86a842a38df9ff9bb378773dcc"
+      "sha256": "d095619ac47cffdf4d1732bd818a6c65eb213607840431ae139e6cd92134f08f"
     },
     {
       "path": "references/client-wasm.md",
-      "sha256": "97e59ef65813dd39bacf39974c34c046317a563f1bab8bbf3e71cdaf6e8c8c55"
+      "sha256": "2876008ebac4821708c29b92a87167834e328e2baacc475399fc54ae3657a32b"
     },
     {
       "path": "references/import.md",
-      "sha256": "6004b507e8df58c64f65f9a0ba329286cd3905d71d073862afa84c3cd6f8d9d8"
+      "sha256": "3af76b8c28365d060c7854daede5d5fb13c42bca6f2d3112b934b9120de91c92"
     },
     {
       "path": "references/operations.md",
-      "sha256": "a483fd9b7e816307c9e075d2ad5b8cb659d3705474654412809784f8d90cced5"
+      "sha256": "1662a8df166ad112e95b810f0bc04422c21cc1216554a98467fe43fd35298ee0"
     },
     {
       "path": "references/pull.md",
@@ -67,7 +67,7 @@
     },
     {
       "path": "references/push.md",
-      "sha256": "6ad3b41c5a5cb9f94265f45ac05d14ccfc0f4525a9a7cf06ff8a344367f9d69d"
+      "sha256": "18f2bf4ae5c542bc51264a60629c6308d97b3b97676e4c88c72d02f70b02f556"
     },
     {
       "path": "references/run-git-to-graph.md",
@@ -79,7 +79,7 @@
     },
     {
       "path": "references/vector.md",
-      "sha256": "3b7218e26176fb067b77a2bb5b0d5f7baa2b861e7e9a273331317f3416d4516e"
+      "sha256": "0d93f981b5a463837f06ababf86763e26f2de32a9360ae1a32ede4db5ca6bd49"
     }
   ],
   "task_skills": [

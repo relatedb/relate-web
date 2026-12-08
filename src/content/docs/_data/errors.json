@@ -1,6 +1,6 @@
 {
   "$schema_note": "Every error an agent can meet, for /docs/reference/errors and explain_error (DOCS-PLAN.md §2, §8 check 3d). `id` is a stable anchor (#<id>); renaming one needs a redirect. `message` is quoted character for character, from the binary where `recorded` holds a run of it (replayed by `npm run docs:cli-check`; see cli.json `recording`), otherwise from upstream; `<name>` marks a variable part and `…` an elision. null means the sources do not say. `verify` marks what the release binary cannot show.",
-  "verified": "1.5.0",
+  "verified": "1.6.0",
   "upstream": {
     "repo": "relatedb/relate",
     "commit": "5e77ee6706821065804a9b77eb66ffd2985d1ac4",
@@ -282,8 +282,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope --logical-graph-size-limit 1mb \"UNWIND range(1, 20000) AS i CREATE (:Item {i: i})\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000\",\"retryable\":false}}\n",
-        "stderr": "capacity exceeded: used=258 limit=1000000\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
+        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\n",
         "exit": 1
       }
     },
@@ -369,9 +369,9 @@
         {
           "command": "relate --database ./s --mode envelope \"RETURN 1 AS ok\"",
           "setup": "relate --database ./s \"CREATE (:Person {name: 'Ada'})\" && perl -0pi -e 's/\"format_version\": 5/\"format_version\": 9/' s/manifest.json",
-          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"storage\",\"message\":\"storage error: unsupported snapshot version 9\",\"retryable\":false}}\n",
-          "stderr": "Failed to open Relate: storage error: unsupported snapshot version 9\n",
-          "exit": 1
+          "stdout": "{\"columns\":[\"ok\"],\"columnTypes\":[\"INTEGER\"],\"rows\":[{\"ok\":1}],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.22802,\"parse_ms\":0.098421,\"plan_ms\":0.050848,\"execute_ms\":0.06687299999999999,\"lex_parse_ms\":0.020180999999999998,\"rewrite_ms\":0.002013,\"lower_ms\":0.035314,\"result_generation_ms\":0.00027},\"planCache\":\"miss\"}\n",
+          "stderr": "",
+          "exit": 0
         }
       ]
     },
@@ -755,7 +755,7 @@
       "recorded": {
         "command": "RELATE_SAFE_MODE=yes relate \"RETURN 1 AS ok\"",
         "stdout": "",
-        "stderr": "Error: invalid RELATE_SAFE_MODE: 'yes' is not 1 or 0\n",
+        "stderr": "Error: invalid RELATE_SAFE_MODE: 'yes' is neither 1 nor 0\n",
         "exit": 2
       }
     },
@@ -831,7 +831,7 @@
       "recorded": {
         "command": "RELATE_LOGICAL_GRAPH_SIZE_LIMIT=lots relate \"RETURN 1 AS ok\"",
         "stdout": "",
-        "stderr": "Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: semantic error: invalid memory limit 'lots'\n",
+        "stderr": "Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: invalid memory limit 'lots'\n",
         "exit": 2
       }
     },
@@ -947,8 +947,8 @@
       "note": "The error object's `message` drops the `Failed to open Relate: ` prefix.",
       "recorded": {
         "command": "RELATE_PREVIEW=telepathy relate --mode envelope \"RETURN 1 AS ok\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"semantic\",\"message\":\"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: hybrid-search, local-callables, graph-type-opt-props, graph-type-default-values, graph-type-implied-labels, ontology, obfuscated-literals, mixed-label-syntax, float16-coordinate-types, chronological-comparisons, coll-zip, coll-has, cypher-annotations, gql-stddev-aliases, graph-type-show-variants, path-construction, path-concatenation, vortex-store)\",\"retryable\":false}}\n",
-        "stderr": "Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: hybrid-search, local-callables, graph-type-opt-props, graph-type-default-values, graph-type-implied-labels, ontology, obfuscated-literals, mixed-label-syntax, float16-coordinate-types, chronological-comparisons, coll-zip, coll-has, cypher-annotations, gql-stddev-aliases, graph-type-show-variants, path-construction, path-concatenation, vortex-store)\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"semantic\",\"message\":\"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)\",\"retryable\":false}}\n",
+        "stderr": "Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)\n",
         "exit": 1
       }
     },
@@ -1154,8 +1154,8 @@
       "recorded": {
         "command": "relate --mode envelope --load-csv-dir ./csv \"LOAD CSV FROM 'file:///big.csv' AS row RETURN count(row) AS n\"",
         "setup": "mkdir csv && head -c 8388609 /dev/zero | tr '\\0' 'a' > csv/big.csv",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"execution\",\"message\":\"LOAD CSV file exceeds byte limit\",\"retryable\":false}}\n",
-        "stderr": "LOAD CSV file exceeds byte limit\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"execution\",\"message\":\"LOAD CSV file exceeds byte limit: the per-file cap is 8 MiB (8388608 bytes); split the file, raise it with --load-csv-max-bytes or RELATE_LOAD_CSV_MAX_BYTES (up to 64 MiB), or build a new store with relate import\",\"retryable\":false}}\n",
+        "stderr": "LOAD CSV file exceeds byte limit: the per-file cap is 8 MiB (8388608 bytes); split the file, raise it with --load-csv-max-bytes or RELATE_LOAD_CSV_MAX_BYTES (up to 64 MiB), or build a new store with relate import\n",
         "exit": 1
       }
     },
@@ -2691,8 +2691,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope --logical-graph-size-limit 1mb \"UNWIND range(1, 20000) AS i CREATE (:Item {i: i})\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000\",\"retryable\":false}}\n",
-        "stderr": "capacity exceeded: used=258 limit=1000000\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
+        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\n",
         "exit": 1
       }
     },
@@ -3812,8 +3812,8 @@
       ],
       "recorded": {
         "command": "RELATE_PREVIEW=ontology relate --mode envelope --param 'ontology=schema: https://example.com/schema.json' 'CALL db.ontology.set($ontology)'",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"argument\",\"message\":\"semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.1.0 ('https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json').\",\"retryable\":false}}\n",
-        "stderr": "semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.1.0 ('https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json').\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"argument\",\"message\":\"semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').\",\"retryable\":false}}\n",
+        "stderr": "semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').\n",
         "exit": 6
       }
     },
@@ -4193,7 +4193,7 @@
       "recorded": {
         "command": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"check\",\"version\":\"0\"}}}' '{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}' '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"write_cypher\",\"arguments\":{\"query\":\"CREATE (:B)\"}}}' | relate serve --mcp stdio --database ./graph.rl --read-only",
         "setup": "relate --database ./graph.rl \"CREATE (:A)\"",
-        "stdout": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"relate-mcp\",\"version\":\"1.5.0\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"unknown tool 'write_cypher'\"}],\"isError\":true}}\n",
+        "stdout": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"relate-mcp\",\"version\":\"1.6.0\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"unknown tool 'write_cypher'\"}],\"isError\":true}}\n",
         "stderr": "serve: opened the store read-only — no writer lease and never creates the store; every write fails\nserve: MCP (stdio) serving on stdin/stdout (auth: none)\nserve: stdin closed, shutting down\n",
         "exit": 0
       }
@@ -5276,5 +5276,5 @@
       "engine-unsupported-administration-command"
     ]
   },
-  "recorded_with": "relate 1.5.0 (2e1b4ad), release build"
+  "recorded_with": "relate 1.6.0 (2b53582), release build"
 }

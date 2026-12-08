@@ -247,8 +247,8 @@ CLAUDECODE=1 relate "EXPLAIN MATCH (p:Persn) RETURN p.name AS name" | tail -6 | 
 ```
 
 ```text
-notifications:
-  [{"code":"Neo.ClientNotification.Statement.UnknownLabelWarning","gql_status":"01N50","severity":"WARNING","category":"UNRECOGNIZED","title":"Unknown label","description":"The label `Persn` does not exist in this database.","remedy":"Check the spelling; the label exists after the first write that creates it, and no index or constraint uses the unknown name."},{"code":"Neo.ClientNotification.Statement.UnknownPropertyKeyWarning","gql_status":"01N52","severity":"WARNING","category":"UNRECOGNIZED","title":"Unknown property key","description":"The property key `name` does not exist in this database.","remedy":"Check the spelling; the key exists after the first write that sets it."}]
+queryType:
+  r
 ```
 
 Each entry has `category`, `code`, `description`, `gql_status`, `remedy`, `severity` and `title`, plus `operator_id` when it concerns one plan operator. The `envelope` mode carries the same list in `notifications`; `json` prints one `{"notifications":[…],"plan":{…},"planCache":…,"timings":{…}}` object; `jsonl` prints one `{"notifications":[…],"plan":{…}}` line, then the timing line with `--timings`; `table` and `markdown` print a `Notifications:` block; `csv` and `cypher` print none. The [errors reference](/docs/reference/errors#notifications) lists every notification.

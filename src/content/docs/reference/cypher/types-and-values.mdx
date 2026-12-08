@@ -322,7 +322,7 @@ relate --mode envelope "RETURN 42 AS int, null AS nothing, localtime('10:15:30')
 ```
 
 ```text
-{"columns":["int","nothing","lt","u","list"],"columnTypes":["INTEGER","ANY","TIME","STRING","LIST"],"rows":[{"int":42,"nothing":null,"lt":"10:15:30","u":"f066ecfc-5151-4121-8a36-b35e00d72918","list":[1,2]}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.515875,"parse_ms":0.11541699999999999,"plan_ms":0.044833000000000005,"execute_ms":0.346709,"lex_parse_ms":0.023542,"rewrite_ms":0.006834,"lower_ms":0.043917,"result_generation_ms":0.0005},"planCache":"miss"}
+{"columns":["int","nothing","lt","u","list"],"columnTypes":["INTEGER","ANY","TIME","UUID","LIST"],"rows":[{"int":42,"nothing":null,"lt":"10:15:30","u":"f066ecfc-5151-4121-8a36-b35e00d72918","list":[1,2]}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.351157,"parse_ms":0.149268,"plan_ms":0.087143,"execute_ms":0.10295699999999999,"lex_parse_ms":0.026059,"rewrite_ms":0.004517,"lower_ms":0.060643,"result_generation_ms":0.00017999999999999998},"planCache":"miss"}
 ```
 
 ## See also

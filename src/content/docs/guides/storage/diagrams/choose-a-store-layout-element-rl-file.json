@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "storage-animator",
-  "hash": "91900177f810e3ffd5e2b5cebe58ef19f10836107a2c10fd306355d663ea8220",
+  "hash": "4b27af99a9a10e45ce06975b6196bec5655a186e0684107e37eb3fb48af199b5",
   "inputs": [
     "src/content/docs/_data/cli.json"
   ],
@@ -11,8 +11,8 @@
   "caption": "The parts of one .rl file, as relate documents it",
   "svg": true,
   "svgSha256": {
-    "light": "920c7ebd05818c54260e5ed76b3b8fe0b03d164e67d611ec4d53a49f7a45c51c",
-    "dark": "fd9c61c5996099bee849f7cba06f856231c00e04b896f52e559e91f27aaba0da"
+    "light": "47c359dfc879fd1406ab3757d02d78bb44bdde149ef40f8530c6e99e41ae099b",
+    "dark": "d94ae6eff0fe2d67704fb24b8053f214179e93e01c32b1eb62964280dbed41d4"
   },
   "textSha256": "7a0769823ff16cf2ddd3989dd21204bf42788bb8b85ca12073ab122ff769430d"
 }
