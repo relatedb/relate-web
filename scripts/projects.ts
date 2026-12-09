@@ -66,8 +66,10 @@ for (const p of community) {
     readmeErrors.push(r.message);
   }
 }
+const failed = new Set(community.filter((p) => read.get(p.fullName)?.status === 'error').map((p) => p.fullName));
 const hasReadme = (p: (typeof community)[number]) => (p.readme ? p.readme.key !== null : known.get(p.fullName)?.key != null);
-const listable = community.filter((p) => p.description || hasReadme(p));
+// A failed read is not evidence of no README: a project the store already has stays listed.
+const listable = community.filter((p) => p.description || hasReadme(p) || (failed.has(p.fullName) && known.has(p.fullName)));
 console.log(`readmes: ${toRead.length} read, ${readmeErrors.length} failed, ${community.length - listable.length} left out for having neither a description nor a README`);
 for (const m of readmeErrors.slice(0, 10)) console.log(`::warning::README: ${m}`);
 

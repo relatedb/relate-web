@@ -206,6 +206,11 @@ test('themes are stored per project, replaced on review, kept under themeOverrid
   applyVerdicts(store, [ok('b/new-mid', ['security'])], '2026-11-28');
   assert.deepEqual(themes()['b/new-mid'], ['media']); // a person's themes win
 
+  // a person's pin on an unthemed project keeps it out of every later review
+  store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themed SET p.themeOverride = true");
+  assert.equal(toReview(store).length, 0);
+  store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themeOverride");
+
   // a project reviewed before themes existed is looked at again, once
   store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themed");
   assert.deepEqual(toReview(store).map((i) => i.fullName), ['a/new-small']);

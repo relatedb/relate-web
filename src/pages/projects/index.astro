@@ -151,7 +151,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
   const box = document.querySelector<HTMLElement>('.projects-spotlight');
   const body = document.getElementById('spotlight-body');
   const pool = [...document.querySelectorAll<HTMLElement>('.projects-in-community li')];
-  if (box && body && pool.length > 1) {
+  if (box && body && pool.length > 0) {
     let current = -1;
     const show = () => {
       let i = Math.floor(Math.random() * pool.length);
@@ -162,8 +162,22 @@ const day = (iso: string) => fmt.format(new Date(iso));
     };
     show();
     box.hidden = false;
+    if (pool.length < 2) document.getElementById('spotlight-next')?.setAttribute('hidden', '');
     document.getElementById('spotlight-next')?.addEventListener('click', show);
   }
+
+  // The empty message: the CSS shows it when one filter alone matches nothing in the scope; a
+  // combination (a language and a theme that never meet) is only known here, from what is visible.
+  const empty = document.querySelector<HTMLElement>('.projects-empty');
+  const root0 = document.querySelector('.projects');
+  const syncEmpty = () => {
+    const scope = (document.querySelector<HTMLInputElement>('input[name="scope"]:checked')?.value) ?? 'community';
+    const list = document.querySelector(`.projects-in-${scope}`);
+    const any = list ? [...list.children].some((li) => (li as HTMLElement).offsetParent !== null) : true;
+    empty?.classList.toggle('is-empty', !any);
+  };
+  root0?.addEventListener('change', syncEmpty);
+  syncEmpty();
 
   // Theme chips filter the page: each becomes a button that sets the Theme select (the filter is
   // CSS on the select, so this is all the script does). Without script they stay plain labels.

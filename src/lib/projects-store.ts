@@ -118,7 +118,7 @@ export function knownReadmes({ conn }: Store): Map<string, { pushedAt: string | 
 /** What the review step must look at: listed projects never reviewed, or changed since their review. */
 export function toReview({ conn }: Store): ReviewItem[] {
   const { rows } = conn.query(
-    `MATCH (p:Project) WHERE p.listed AND coalesce(p.official, false) = false AND (p.reviewedKey IS NULL OR p.reviewedKey <> p.contentKey OR coalesce(p.themed, false) = false OR coalesce(p.reviewedReadmeKey, '') <> coalesce(p.readmeKey, ''))
+    `MATCH (p:Project) WHERE p.listed AND coalesce(p.official, false) = false AND (p.reviewedKey IS NULL OR p.reviewedKey <> p.contentKey OR (coalesce(p.themed, false) = false AND coalesce(p.themeOverride, false) = false) OR coalesce(p.reviewedReadmeKey, '') <> coalesce(p.readmeKey, ''))
      OPTIONAL MATCH (p)-[:TAGGED]->(t:Topic)
      WITH p, collect(t.name) AS topics
      RETURN p.fullName AS fullName, p.description AS description, topics ORDER BY fullName`,
