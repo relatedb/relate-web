@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DESCRIPTION_MAX, select, selectOfficial, type RawRepo } from './projects.ts';
 import { applyVerdicts, fetchedAt, openStore, ranked, toReview, upsert } from './projects-store.ts';
-import { parseVerdicts, review, type Call } from './projects-review.ts';
+import { parseVerdicts, review, SYSTEM, type Call } from './projects-review.ts';
+import { cleanReadme, fetchReadme, fetchReadmes, README_MAX } from './projects-readme.ts';
+import { THEMES } from './projects.ts';
+import { knownReadmes, themeSummary } from './projects-store.ts';
 
 const repo = (over: Partial<RawRepo> & { full_name: string }): RawRepo => ({
   html_url: `https://github.com/${over.full_name}`,
@@ -16,7 +19,7 @@ const repo = (over: Partial<RawRepo> & { full_name: string }): RawRepo => ({
   ...over,
 });
 
-test('select drops forks, archived, private, undescribed and the project’s own repos', () => {
+test('select drops forks, archived, private and the project’s own repos, and keeps the undescribed (their README decides)', () => {
   const kept = select([
     repo({ full_name: 'a/keep' }),
     repo({ full_name: 'a/fork', fork: true }),
@@ -26,7 +29,8 @@ test('select drops forks, archived, private, undescribed and the project’s own
     repo({ full_name: 'a/none', description: null }),
     repo({ full_name: 'RelateDB/site' }),
   ]);
-  assert.deepEqual(kept.map((p) => p.fullName), ['a/keep']);
+  assert.deepEqual(kept.map((p) => p.fullName), ['a/keep', 'a/blank', 'a/none']);
+  assert.equal(kept[2].description, '');
 });
 
 test('select tidies and clips descriptions, lowercases topics and drops duplicates', () => {
@@ -75,19 +79,19 @@ test('a refresh updates in place, unlists what left, keeps hidden and replaces c
 });
 
 const names = (store: ReturnType<typeof openStore>) => ranked(store, 'stars').map((p) => p.fullName).sort();
-const ok = (fullName: string) => ({ fullName, verdict: 'ok' as const, category: null, reason: null });
-const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, category: 'scam' as const, reason: 'crypto spam' });
+const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, category: null, reason: null, themes, summary });
+const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, category: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
 
 test('parseVerdicts keeps well-formed answers for the batch and drops the rest', () => {
-  const batch = [{ fullName: 'a/x', description: 'd', topics: [] }, { fullName: 'a/y', description: 'd', topics: [] }];
+  const batch = [{ fullName: 'a/x', description: 'd', topics: [], readme: '' }, { fullName: 'a/y', description: 'd', topics: [], readme: '' }];
   const reply = 'Here you go:\n[{"fullName":"a/x","verdict":"hide","category":"scam","reason":"  crypto\\n spam "},{"fullName":"a/y","verdict":"maybe"},{"fullName":"z/other","verdict":"ok"},{"fullName":"a/x","verdict":"ok"}]';
-  assert.deepEqual(parseVerdicts(reply, batch), [{ fullName: 'a/x', verdict: 'hide', category: 'scam', reason: 'crypto spam' }]);
+  assert.deepEqual(parseVerdicts(reply, batch), [{ fullName: 'a/x', verdict: 'hide', category: 'scam', reason: 'crypto spam', themes: [], summary: null }]);
   assert.deepEqual(parseVerdicts('no json', batch), []);
   assert.deepEqual(parseVerdicts('[{"fullName":"a/y","verdict":"hide","category":"nonsense"}]', batch)[0].category, 'other');
 });
 
 test('review batches, reports failures and leaves unanswered projects unreviewed', async () => {
-  const items = Array.from({ length: 45 }, (_, i) => ({ fullName: `a/p${i}`, description: 'd', topics: [] }));
+  const items = Array.from({ length: 45 }, (_, i) => ({ fullName: `a/p${i}`, description: 'd', topics: [], readme: '' }));
   let calls = 0;
   const call: Call = async (_system, user) => {
     calls++;
@@ -174,4 +178,105 @@ test('official repositories are ranked apart, never pending, and left out of the
   assert.deepEqual(ranked(store, 'stars', 'official').map((p) => p.fullName), ['relatedb/relate', 'relatedb/web']);
   assert.ok(!ranked(store, 'stars').some((p) => p.fullName.startsWith('relatedb/')));
   assert.ok(!ranked(store, 'activity').some((p) => p.fullName.startsWith('relatedb/')));
+});
+
+test('parseVerdicts keeps only known theme ids, at most two, and none for a hidden project', () => {
+  const batch = [{ fullName: 'a/x', description: 'd', topics: [], readme: '' }, { fullName: 'a/y', description: 'd', topics: [], readme: '' }, { fullName: 'a/z', description: 'd', topics: [], readme: '' }];
+  const reply = JSON.stringify([
+    { fullName: 'a/x', verdict: 'ok', themes: ['compliance', 'nonsense', 'compliance', 'media', 'research'] },
+    { fullName: 'a/y', verdict: 'hide', category: 'scam', reason: 'spam', themes: ['compliance'] },
+    { fullName: 'a/z', verdict: 'ok', themes: 'compliance' },
+  ]);
+  const got = parseVerdicts(reply, batch);
+  assert.deepEqual(got.map((v) => v.themes), [['compliance', 'media'], [], []]);
+});
+
+test('themes are stored per project, replaced on review, kept under themeOverride, and ranked() returns them', () => {
+  const store = openStore(':memory:');
+  upsert(store, fixtures(), '2026-11-27');
+  applyVerdicts(store, [ok('a/old-big', ['research', 'compliance']), ok('a/new-small'), ok('b/new-mid', ['media'])], '2026-11-27');
+  const themes = () => Object.fromEntries(ranked(store, 'stars').map((p) => [p.fullName, p.themes]));
+  assert.deepEqual(themes(), { 'a/old-big': ['compliance', 'research'], 'b/new-mid': ['media'], 'a/new-small': [] });
+  assert.equal(toReview(store).length, 0); // an empty theme set still counts as labelled
+
+  applyVerdicts(store, [ok('a/old-big', ['business'])], '2026-11-28'); // replaced, not added to
+  assert.deepEqual(themes()['a/old-big'], ['business']);
+
+  store.conn.query("MATCH (p:Project {fullName: 'b/new-mid'}) SET p.themeOverride = true");
+  applyVerdicts(store, [ok('b/new-mid', ['security'])], '2026-11-28');
+  assert.deepEqual(themes()['b/new-mid'], ['media']); // a person's themes win
+
+  // a person's pin on an unthemed project keeps it out of every later review
+  store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themed SET p.themeOverride = true");
+  assert.equal(toReview(store).length, 0);
+  store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themeOverride");
+
+  // a project reviewed before themes existed is looked at again, once
+  store.conn.query("MATCH (p:Project {fullName: 'a/new-small'}) REMOVE p.themed");
+  assert.deepEqual(toReview(store).map((i) => i.fullName), ['a/new-small']);
+});
+
+test('cleanReadme keeps what says what a project is for and drops the markup around it', () => {
+  const raw = '# Tripwire\n\n[![CI](https://x/ci.svg)](https://x/ci) ![logo](a.png)\n<p align="center"><img src="b.png"></p>\n<!-- hidden -->\n**A [circuit-breaker](https://x) for AI agents.**\n\n```sh\nnpm i tripwire\n```\n---\nSee https://example.com for more.';
+  assert.equal(cleanReadme(raw), 'Tripwire A circuit-breaker for AI agents. See for more.');
+  assert.equal(cleanReadme('[![a](b)](c)\n![d](e)\n<br>'), '');
+  const long = cleanReadme('word '.repeat(2000));
+  assert.ok(long.length <= README_MAX && !long.endsWith(' '));
+});
+
+test('fetchReadme maps the API to an excerpt, none or an error, and never throws', async () => {
+  const reply = (status: number, body = '') => async () => ({ ok: status >= 200 && status < 300, status, text: async () => body });
+  const ok = await fetchReadme('a/x', {}, reply(200, '# Title\nWhat it does.'));
+  assert.equal(ok.status, 'ok');
+  assert.equal(ok.status === 'ok' && ok.excerpt, 'Title What it does.');
+  assert.equal((await fetchReadme('a/x', {}, reply(404))).status, 'none');
+  assert.equal((await fetchReadme('a/x', {}, reply(200, '![b](c)'))).status, 'none');
+  assert.equal((await fetchReadme('a/x', {}, reply(403))).status, 'error');
+  assert.equal((await fetchReadme('a/x', {}, async () => { throw new Error('offline'); })).status, 'error');
+  const many = await fetchReadmes(['a/1', 'a/2', 'a/3'], {}, reply(200, 'text'), 2);
+  assert.deepEqual([...many.keys()].sort(), ['a/1', 'a/2', 'a/3']);
+});
+
+test('the review prompt files by purpose and asks for a summary; summaries and themes are validated', () => {
+  assert.ok(SYSTEM.includes('Never file it by how it is built'));
+  for (const t of THEMES) assert.ok(SYSTEM.includes(`"${t.id}"`));
+  const batch = [{ fullName: 'a/x', description: '', topics: [], readme: 'r' }];
+  const got = parseVerdicts(JSON.stringify([{ fullName: 'a/x', verdict: 'ok', themes: ['compliance'], summary: '  Checks   what a lot allows.\n' }]), batch);
+  assert.equal(got[0].summary, 'Checks what a lot allows.');
+  assert.equal(parseVerdicts(JSON.stringify([{ fullName: 'a/x', verdict: 'ok', summary: 7 }]), batch)[0].summary, null);
+});
+
+test('a README change gets a project reviewed again but never makes it pending; the summary is kept', () => {
+  const store = openStore(':memory:');
+  upsert(store, fixtures(), '2026-11-27');
+  applyVerdicts(store, fixtures().map((p) => ok(p.fullName, [], `${p.fullName} does things`)), '2026-11-27');
+  assert.equal(toReview(store).length, 0);
+  assert.equal(ranked(store, 'stars')[0].summary, 'a/old-big does things');
+
+  const withReadme = fixtures().map((p) => (p.fullName === 'a/old-big' ? { ...p, readme: { key: 'k1', pushedAt: p.pushedAt } } : p));
+  upsert(store, withReadme, '2026-11-28');
+  assert.ok(names(store).includes('a/old-big')); // still shown while its new review is due
+  assert.deepEqual(toReview(store).map((i) => i.fullName), ['a/old-big']);
+  assert.equal(toReview(store)[0].readme, ''); // the refresh script attaches the excerpt
+  assert.deepEqual(knownReadmes(store).get('a/old-big'), { pushedAt: '2026-01-01T00:00:00Z', key: 'k1' });
+
+  applyVerdicts(store, [ok('a/old-big')], '2026-11-28');
+  assert.equal(toReview(store).length, 0);
+  // a refresh that did not read the README leaves what the store has
+  upsert(store, fixtures(), '2026-11-29');
+  assert.equal(knownReadmes(store).get('a/old-big')?.key, 'k1');
+  assert.equal(toReview(store).length, 0);
+});
+
+test('themeSummary counts shown projects per theme, with a spread sample and the unthemed last', () => {
+  const store = openStore(':memory:');
+  const many = Array.from({ length: 10 }, (_, i) => repo({ full_name: `a/p${String(i).padStart(2, '0')}`, pushed_at: `2026-11-${10 + i}T00:00:00Z` }));
+  upsert(store, select([...many, repo({ full_name: 'b/none' }), repo({ full_name: 'b/hidden' }), repo({ full_name: 'b/pending' })]), '2026-11-27');
+  const themed = (n: string, themes: string[]) => ok(n, themes);
+  applyVerdicts(store, [...many.map((r, i) => themed(r.full_name, i < 7 ? ['software'] : ['media', 'software'])), themed('b/none', []), themed('b/hidden', ['media'])], '2026-11-27');
+  store.conn.query("MATCH (p:Project {fullName: 'b/hidden'}) SET p.hidden = true");
+  const got = themeSummary(store, 3);
+  assert.deepEqual(got.map((t) => [t.id, t.count]), [['software', 10], ['media', 3], [null, 1]]); // hidden and pending ones are not counted
+  assert.deepEqual(got[0].sample, ['a/p00', 'a/p03', 'a/p06']);
+  assert.deepEqual(got[2].sample, ['b/none']);
 });

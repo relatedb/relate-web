@@ -1,11 +1,14 @@
 // Refreshes the projects store, src/data/projects.relate: the GitHub repositories tagged with the
 // `relate` topic (ADR-0076). `npm run projects:refresh`; the Projects refresh workflow runs it
 // daily. Reads GITHUB_TOKEN or GH_TOKEN when set (a higher rate limit); the search needs none.
-// New and changed projects are then screened by a model (ANTHROPIC_API_KEY; without it they stay
+// READMEs are read for community projects new or pushed since the last read (projects-readme.ts); a
+// project with neither a description nor a README is left out. New and changed projects are then screened by a model (ANTHROPIC_API_KEY; without it they stay
 // pending, which keeps a new one off the page).
 import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib/projects.ts';
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
-import { applyVerdicts, hiddenByModel, openStore, toReview, upsert } from '../src/lib/projects-store.ts';
+import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
+import { THEMES } from '../src/lib/projects.ts';
+import { applyVerdicts, hiddenByModel, knownReadmes, openStore, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -41,17 +44,49 @@ for (let page = 1; page <= MAX_PAGES; page++) {
 const ownRepos = selectOfficial(official);
 if (official.length > 0 && ownRepos.length === 0) throw new Error(`the organization lists ${official.length} repositories and the selection kept none: refusing to update the store`);
 
-const projects = [...select(raw), ...ownRepos];
+const store = openStore();
+const community = select(raw);
+
+// READMEs: read for a community project not read yet or pushed since it was. A failed read changes
+// nothing (the stored key stays); a project with neither a description nor a README is left out.
+const known = knownReadmes(store);
+const toRead = community.filter((p) => known.get(p.fullName)?.pushedAt !== p.pushedAt).map((p) => p.fullName);
+const read = await fetchReadmes(toRead, headers);
+const excerpts = new Map<string, string>();
+const readmeErrors: string[] = [];
+for (const p of community) {
+  const r: ReadmeResult | undefined = read.get(p.fullName);
+  if (!r) continue;
+  if (r.status === 'ok') {
+    p.readme = { key: r.key, pushedAt: p.pushedAt };
+    excerpts.set(p.fullName, r.excerpt);
+  } else if (r.status === 'none') {
+    p.readme = { key: null, pushedAt: p.pushedAt };
+  } else {
+    readmeErrors.push(r.message);
+  }
+}
+const failed = new Set(community.filter((p) => read.get(p.fullName)?.status === 'error').map((p) => p.fullName));
+const hasReadme = (p: (typeof community)[number]) => (p.readme ? p.readme.key !== null : known.get(p.fullName)?.key != null);
+// A failed read is not evidence of no README: a project the store already has stays listed.
+const listable = community.filter((p) => p.description || hasReadme(p) || (failed.has(p.fullName) && known.has(p.fullName)));
+console.log(`readmes: ${toRead.length} read, ${readmeErrors.length} failed, ${community.length - listable.length} left out for having neither a description nor a README`);
+for (const m of readmeErrors.slice(0, 10)) console.log(`::warning::README: ${m}`);
+
+const projects = [...listable, ...ownRepos];
 if (raw.length > 0 && projects.length === ownRepos.length) throw new Error(`the search found ${raw.length} repositories and the selection kept none: refusing to update the store`);
 
 const fetchedAt = new Date().toISOString().slice(0, 10);
-const store = openStore();
 upsert(store, projects, fetchedAt);
 console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.length} tagged '${TOPIC}', and ${ownRepos.length} official of ${official.length} in ${OFFICIAL_OWNER} (${fetchedAt})`);
 
 // The guardrails check: only what is new or changed since its last review.
 const summary: string[] = [];
 const items = toReview(store);
+// The excerpt of each project to review: read this run, or read now (never read, or a review that failed before).
+const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && (known.get(n)?.key ?? null) !== null);
+for (const [n, r] of await fetchReadmes(unread, headers)) if (r.status === 'ok') excerpts.set(n, r.excerpt);
+for (const i of items) i.readme = excerpts.get(i.fullName) ?? '';
 const apiKey = process.env.ANTHROPIC_API_KEY;
 if (items.length === 0) {
   console.log('review: nothing new or changed');
@@ -67,6 +102,15 @@ if (items.length === 0) {
   for (const e of result.errors) console.log(`::warning::review call failed: ${e}`);
   summary.push(`- Reviewed ${result.verdicts.length} of ${items.length}; hid ${hidden.length}; ${result.unreviewed.length} left for the next run`);
   for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.category}): ${v.reason}`);
+}
+// The themes the review filed projects under: a table to read before a refresh is merged.
+const themes = themeSummary(store);
+if (themes.length) {
+  const label = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+  const total = themes.reduce((n, t) => n + (t.id ? 0 : t.count), 0);
+  summary.push('', '#### Themes', '', '| Theme | Projects | Sample |', '| --- | ---: | --- |');
+  for (const t of themes) summary.push(`| ${t.id ? (label.get(t.id) ?? t.id) : '_no theme_'} | ${t.count} | ${t.sample.map((n) => `\`${n}\``).join(', ')} |`);
+  console.log(`themes: ${themes.filter((t) => t.id).length} in use, ${total} shown projects with no theme`);
 }
 const all = hiddenByModel(store);
 if (all.length) summary.push(`- ${all.length} project(s) now hidden by the model in total`);

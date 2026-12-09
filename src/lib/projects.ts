@@ -12,6 +12,15 @@ export interface Project {
   pushedAt: string;
   /** The repository's topics, lowercase and sorted (set by `select`; not read back for the page). */
   topics?: string[];
+  /**
+   * The README as the refresh last saw it: the key of its cleaned excerpt (null: no README) and the
+   * push it was read at. Set only when the refresh read it; absent leaves what the store has.
+   */
+  readme?: { key: string | null; pushedAt: string };
+  /** One plain sentence on what the project is for, written by the review from its README; shown when the description is empty. */
+  summary?: string | null;
+  /** Theme ids (see THEMES), at most two, set by the review; empty when none fits. */
+  themes?: string[];
   /** Set for the project's own repositories (the `relatedb` organization), which are listed apart. */
   official?: boolean;
 }
@@ -43,13 +52,44 @@ export const EXCLUDED_OWNERS = [OFFICIAL_OWNER];
  */
 export const PROJECTS_LISTED = true;
 
+/**
+ * The themes a project can be filed under: what it is for, never how it is built or shipped (an
+ * MCP server, a WebAssembly build, an Expo app and a local-first design are properties any project
+ * can have, not purposes). A small fixed list, so a label never drifts between refreshes; the review
+ * model picks up to two per project from it (ids only; the hint is for the model). The list comes
+ * from a discovery pass of December 2026: a model wrote a purpose label for each of 520 projects
+ * from its README and description, and the labels were grouped (340 distinct labels, 275 of them
+ * on one project, so the themes are broad). Adding or changing a theme is a line here; the next
+ * review relabels what is unthemed. When many projects come back with no theme, run the pass again.
+ */
+export const THEMES = [
+  { id: 'software', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
+  { id: 'agent-memory', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
+  { id: 'agent-safety', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
+  { id: 'security', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
+  { id: 'compliance', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
+  { id: 'research', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
+  { id: 'health', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
+  { id: 'business', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
+  { id: 'operations', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
+  { id: 'team-knowledge', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
+  { id: 'education', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
+  { id: 'media', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
+  { id: 'civic', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
+  { id: 'everyday', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
+  { id: 'graph-tools', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
+] as const;
+export const THEME_IDS: readonly string[] = THEMES.map((t) => t.id);
+export const THEMES_MAX = 2;
+
 export const DESCRIPTION_MAX = 200;
 
 const clip = (s: string) => (s.length > DESCRIPTION_MAX ? `${s.slice(0, DESCRIPTION_MAX - 1).trimEnd()}…` : s);
 
 /**
- * The repositories worth listing: not a fork, archived or private, with a description (a small
- * quality bar) and not owned by the project. Names compare case-insensitively, as GitHub's do.
+ * The repositories worth listing: not a fork, archived or private, and not owned by the project.
+ * A description is not required: the README says what a project is for, and a repository with
+ * neither is left out by the refresh once it has looked (scripts/projects.ts). Names compare case-insensitively, as GitHub's do.
  * A repository to leave out by hand is marked `hidden` in the store, not here.
  */
 export function select(raw: RawRepo[]): Project[] {
@@ -59,7 +99,7 @@ export function select(raw: RawRepo[]): Project[] {
   for (const r of raw) {
     const description = (r.description ?? '').replace(/\s+/g, ' ').trim();
     const key = r.full_name.toLowerCase();
-    if (r.fork || r.archived || r.private || !description) continue;
+    if (r.fork || r.archived || r.private) continue;
     if (owners.has(r.owner.login.toLowerCase()) || seen.has(key)) continue;
     seen.add(key);
     out.push({
