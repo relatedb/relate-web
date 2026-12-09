@@ -98,3 +98,19 @@ switch between two server-rendered lists (CSS only, no script).
   screen; the Activity and Stars lists exclude them.
 - Descriptions are third-party text, rendered escaped and clipped to 200 characters.
 - Turning the page on for search is the `PROJECTS_LISTED` flag, with the link to it.
+- **The review reads the README, not only the description.** A description is a line an author may
+  never have written (a sixth of the tagged repositories have none), while the README is where a
+  project says what it is for. The refresh reads each community project's README once, and again
+  after a newer push, keeps its cleaned first two thousand characters as a hash (the text is not
+  stored), and gives the review model that excerpt beside the description and topics. A repository
+  with neither a description nor a README is left out; one with only a README is listed, with the
+  review's one-sentence summary in the description's place. A README change gets a project reviewed
+  again but never takes a shown project off the page.
+- **Projects are filed under themes.** The same call files each shown project under at most two of
+  a small fixed list (`THEMES` in `src/lib/projects.ts`), by what the project is for and never by how
+  it is built or shipped, and stores them as `ABOUT` edges. The page shows them as chips and a theme
+  filter, built from what is in use. A fixed list keeps a label stable between refreshes, where
+  clustering the repositories would rename and reshuffle them; the list itself comes from a
+  discovery pass over every project's description and README, not from the topic tags. A theme that
+  fits nothing is left off, and a person can set a project's themes by hand with `themeOverride`.
+  The first run after this change looks at every project once more.

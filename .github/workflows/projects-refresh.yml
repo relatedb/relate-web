@@ -8,13 +8,20 @@
 # The pull request is opened with RELEASE_PR_TOKEN, so its checks start (with the job's own token
 # they do not: GitHub's rule). The job then waits for the checks and squash-merges the pull
 # request when they pass, so no one merges a refresh by hand; a failing check leaves it open.
-# Without RELEASE_PR_TOKEN the pull request is left for a person.
+# Without RELEASE_PR_TOKEN the pull request is left for a person. A run started by hand can turn
+# the merge off (`gh workflow run projects-refresh.yml -f merge=false`): the pull request is opened,
+# and the run's summary shows what the model hid and how projects fell under the themes.
 name: Projects refresh
 
 on:
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
+    inputs:
+      merge:
+        description: 'Merge the pull request when its checks pass (turn off to read a run, such as the first themed one, before it lands)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -64,7 +71,8 @@ jobs:
             `hidden` on it: `relate query --database src/data/projects.relate "MATCH (p:Project {fullName: 'owner/name'}) SET p.hidden = true"`.
 
       - name: Merge when the checks pass
-        if: steps.cpr.outputs.pull-request-number != ''
+        # A scheduled run always merges; a run started by hand can opt out with `merge: false`.
+        if: steps.cpr.outputs.pull-request-number != '' && (github.event_name != 'workflow_dispatch' || inputs.merge)
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}
           PR: ${{ steps.cpr.outputs.pull-request-number }}
