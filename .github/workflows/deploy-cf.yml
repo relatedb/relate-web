@@ -23,10 +23,16 @@
 name: Deploy to Cloudflare Pages
 
 on:
+  # A change to decision records alone is read by nothing the build runs (ADR-0077), so it does
+  # not deploy: no preview on its pull request and no production redeploy when it merges. A change
+  # that touches anything else beside them still deploys. This workflow is not a required check, so
+  # a filtered run that never reports blocks nothing.
   push:
     branches: [main]
+    paths-ignore: ['docs/adr/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['docs/adr/**']
   # A manual redeploy of main (a transient failure, or the host changed).
   workflow_dispatch:
   # Upstream's release pipelines poke this after attaching install.sh,
