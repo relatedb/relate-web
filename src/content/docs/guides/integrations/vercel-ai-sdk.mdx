@@ -186,7 +186,7 @@ relate --database ./team --read-only --mode envelope "MATCH (p:Person) RETURN co
 | Message | Cause | Remedy |
 | --- | --- | --- |
 | `semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.` (`RelateError`, `gqlStatus` `42N18`) | A write reached the read-only handle | Expected: the guard held. Writes belong on a separate, writable handle that the app owns. |
-| `internal error` (`RelateError`, `stage` `internal`) from `Database.open` | The read-only open found no store at the path, or found a single-file `.rl` store that a writable handle holds | Create the store first, or fix the path. To read beside a writer, use a directory store. |
+| `storage error: read-only open requires an existing database at <path>` or `storage locked: <path>` (`RelateError`, `stage` `internal`) from `Database.open` | The read-only open found no store at the path (`storage error`), or found a single-file `.rl` store that a writable handle holds (`storage locked`) | Create the store first, or fix the path. To read beside a writer, use a directory store. |
 | `TypeError: Do not know how to serialize a BigInt` | A row holds an integer outside ±(2^53 − 1), which the client returns as a `bigint` | Convert `bigint` values before returning them, as the `JSON.stringify` replacer in `readGraph` does. |
 | The tool's answers miss recent writes (no error) | The read-only handle sees the graph as it was when it opened | Open a new read-only handle per request, or on a schedule. |
 

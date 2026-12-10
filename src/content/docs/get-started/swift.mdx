@@ -336,7 +336,7 @@ do {
 }
 ```
 
-Run it with `swift run`. Each statement is durable in `team.rl` when `query(_:_:)` returns, and the store closes when `run()` returns and releases the last reference to it. Run it a second time and it prints `found 3 people` instead of creating the graph again, then the same report. If another process has `team.rl` open for writing, `Database(path:)` throws `.engine` with stage `.internal`, and the program prints `relate error 42000: internal error` and exits with status 1.
+Run it with `swift run`. Each statement is durable in `team.rl` when `query(_:_:)` returns, and the store closes when `run()` returns and releases the last reference to it. Run it a second time and it prints `found 3 people` instead of creating the graph again, then the same report. If another process has `team.rl` open for writing, `Database(path:)` throws `.engine` with stage `.internal`, and the program prints `relate error 42000: storage locked: <path>` and exits with status 1.
 
 To read the file with no chance of changing it, open it read-only: `Database(readOnlyPath: "./team.rl")`. A write then throws `.engine` with GQLSTATUS `42N18`, and a path with no store behind it throws instead of creating a new store.
 

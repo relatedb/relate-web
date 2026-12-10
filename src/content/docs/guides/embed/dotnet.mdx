@@ -84,7 +84,7 @@ catch (RelateException e)
 }
 ```
 
-`Checkpoint()` folds the write-ahead log into a fresh snapshot of the committed state; disposing a durable store does the same, so the call is only needed between writes. A store has one writing open at a time across every process: a second `Open` of a store another process or an undisposed `RelateDatabase` holds throws the same `internal error` as the missing store.
+`Checkpoint()` folds the write-ahead log into a fresh snapshot of the committed state; disposing a durable store does the same, so the call is only needed between writes. A store has one writing open at a time across every process: a second `Open` of a store another process or an undisposed `RelateDatabase` holds throws a `RelateException` with message `storage locked: <path>`; a read-only open of a missing store throws `storage error: read-only open requires an existing database at <path>`.
 
 ## Bind parameters and read typed values
 
@@ -251,7 +251,7 @@ Console.WriteLine($"plan root: {plan.RootElement.GetProperty("root").GetProperty
 | `KeyNotFoundException` | A record has no column of that name; the message lists the columns |
 | `DllNotFoundException`, `BadImageFormatException`, `NotSupportedException` | The engine library is missing, built for another architecture, or speaks another C ABI version |
 
-`RelateException.Stage` is `Compile` (parse or plan), `Runtime` (execution) or `Internal` (the C boundary: a failed open, a locked store), and `IsRetryable` is `true` exactly when running the same work again can succeed. For a storage or internal failure the message is a fixed `internal error`; set `RELATE_FFI_LOG=1` before the process starts to have the engine log the detail to standard error. A failed auto-commit statement leaves the connection usable.
+`RelateException.Stage` is `Compile` (parse or plan), `Runtime` (execution) or `Internal` (the C boundary: a failed open, a locked store), and `IsRetryable` is `true` exactly when running the same work again can succeed. A storage or lock failure carries the engine's own message (`storage locked: <path>`); other internal failures carry the fixed message `internal error`, and `RELATE_FFI_LOG=1`, set before the process starts, has the engine log their detail to standard error. A failed auto-commit statement leaves the connection usable.
 
 ```csharp run name=errors
 using Relate.Net;
@@ -309,7 +309,7 @@ A version means the build found the engine library, the client loaded it, and a 
 | `DllNotFoundException` | The library is not beside the program | Rebuild with `RelateNativeLibraryPath` set, or copy the library into the output folder |
 | `BadImageFormatException` | The library is for another architecture than the process | Use the archive for the process's platform |
 | `NotSupportedException` | The library speaks another C ABI version | Take the library from the same release as the checkout |
-| `RelateException`: `internal error` (`Neo.DatabaseError.General.UnknownError`, stage `Internal`) from `Open` or `OpenReadOnly` | Another process or an undisposed `RelateDatabase` holds the store for writing, or `OpenReadOnly` named a path with no store | Close the other writer, open a directory store read-only beside its writer, or fix the path |
+| `RelateException`: `storage locked: <path>` or `storage error: read-only open requires an existing database at <path>` (`Neo.DatabaseError.General.UnknownError`, stage `Internal`) from `Open` or `OpenReadOnly` | Another process or an undisposed `RelateDatabase` holds the store for writing (`storage locked`), or `OpenReadOnly` named a path with no store | Close the other writer, open a directory store read-only beside its writer, or fix the path |
 | `RelateException`: `semantic error: WriteOnReadOnlyAccessDatabase: …` (`42N18`) | A write or `Checkpoint()` on a database opened with `OpenReadOnly` | Open with `RelateDatabase.Open` for writes |
 | `RelateException`: `semantic error: transaction failed; rollback required` | An earlier statement in the same transaction failed | Dispose or roll back the transaction, then run the work again |
 | `InvalidOperationException`: `A transaction is already open on this connection; …` after a failed `Commit()` | The connection still holds the transaction the failed commit ended (relate 1.2.0) | Dispose the connection and open a new one for the next attempt |

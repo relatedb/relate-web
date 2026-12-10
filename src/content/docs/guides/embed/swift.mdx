@@ -466,7 +466,7 @@ A version means the package resolved its binary target, linked the engine, and r
 
 | Error | Cause | Remedy |
 | --- | --- | --- |
-| `Relate: [Neo.DatabaseError.General.UnknownError] internal error` from `Database(path:)`, `Database(readOnlyPath:)` or `Database(url:readOnly:)` | Another process or a live `Database` in this one holds the store for writing, or a read-only open named a path with no store | Release the other writer, open a directory store read-only beside its writer, or fix the path |
+| `Relate: [Neo.DatabaseError.General.UnknownError] storage locked: <path>` or `… storage error: read-only open requires an existing database at <path>` from `Database(path:)`, `Database(readOnlyPath:)` or `Database(url:readOnly:)` | Another process or a live `Database` in this one holds the store for writing (`storage locked`), or a read-only open named a path with no store | Release the other writer, open a directory store read-only beside its writer, or fix the path |
 | `Relate: [Neo.ClientError.Statement.SemanticError] semantic error: WriteOnReadOnlyAccessDatabase: …` (`42N18`) | A write or `checkpoint()` on a database opened read-only | Open with `Database(path:)` for writes |
 | `Relate invalid parameter: nodes, relationships and paths cannot be passed as parameters; pass their element id or properties` | A `.node`, `.relationship` or `.path` value in `parameters` | Pass `elementId` or the properties |
 | `Relate unexpected result: <column>: expected <type>, found <kind>` | `get(_:as:)`, `scalar(as:)` or `decode(_:)` asked for a type the value does not hold | Ask for the stored type, or for an `Optional` when the value can be `null` |

@@ -77,7 +77,7 @@ public class Database implements AutoCloseable {
 | `checkpoint()` | `void` | Writes a :term[checkpoint]{id=checkpoint}, folding the write-ahead log into a fresh snapshot of committed state; refused on a read-only database |
 | `close()` | `void` | Closes the store; idempotent; required before the same file store opens again in this Java virtual machine (JVM) |
 
-A failed `open` or `openReadOnly` throws `DatabaseException` with message `internal error`, code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `INTERNAL`, whether the store is locked by another writer or missing. An unknown namespace throws `ClientException`: `semantic error: DatabaseNotFound: Graph not found: <name>`.
+A failed `open` or `openReadOnly` throws `DatabaseException` with code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `INTERNAL`, and the engine's message: `storage locked: <path>` when another writer holds the store, `storage error: read-only open requires an existing database at <path>` when a read-only open finds none. An unknown namespace throws `ClientException`: `semantic error: DatabaseNotFound: Graph not found: <name>`.
 
 ## Connection
 

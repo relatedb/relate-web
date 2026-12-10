@@ -529,7 +529,7 @@ A version means cgo found the header and the library, and the program ran a stat
 | `ld: library 'relate_ffi' not found` | The linker has no path to the library | Set `CGO_LDFLAGS="-L<directory> -lrelate_ffi"` |
 | `undefined: relate.Open` | cgo is off (`CGO_ENABLED=0`, or cross-compiling) | Build with `CGO_ENABLED=1` and a C compiler for the target |
 | On macOS, `dyld[<pid>]: Library not loaded: <absolute build path>/librelate_ffi.dylib` when the binary starts | The binary looks for the shared library at the absolute path it was built at, and the library is not there | Set `DYLD_LIBRARY_PATH` to the library's directory, or link the static library |
-| `*relate.Error` `internal error` (`Neo.DatabaseError.General.UnknownError`, `StageInternal`) from `Open` or `OpenReadOnly` | Another process or an unclosed `*Database` holds the store for writing, or `OpenReadOnly` named a path with no store | Close the other writer, open a directory store read-only beside its writer, or fix the path |
+| `*relate.Error` `storage locked: <path>` or `storage error: read-only open requires an existing database at <path>` (`Neo.DatabaseError.General.UnknownError`, `StageInternal`) from `Open` or `OpenReadOnly` | Another process or an unclosed `*Database` holds the store for writing (`storage locked`), or `OpenReadOnly` named a path with no store | Close the other writer, open a directory store read-only beside its writer, or fix the path |
 | `*relate.Error` `semantic error: WriteOnReadOnlyAccessDatabase: …` (`42N18`) | A write or `Checkpoint` on a database opened with `OpenReadOnly` | Open with `relate.Open` for writes |
 
 ## Related
