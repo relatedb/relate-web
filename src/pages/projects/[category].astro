@@ -1,0 +1,79 @@
+---
+// /projects/<category>/ (ADR-0079): a section of the catalogue, here an event selected by topic
+// (ADR-0080). The same browser as /projects/, scoped to the category's topics, and a hero of the
+// event's winners above it when any award is recorded. Each project is on the page once: the hero's
+// are left out of the list. Not linked from the site and not indexed until the category is `listed`.
+import Base from '../../layouts/Base.astro';
+import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
+import { CATEGORIES, THEMES } from '../../lib/projects.ts';
+import { listsFor, winnersOf } from '../../lib/projects-page.ts';
+import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const store = openStore(undefined, { readOnly: true });
+const members = ranked(store, 'stars', 'community', category.topics);
+// A winner is shown whether or not it carries the event's topic: the topic is recommended, not required, of an entry.
+const everyone = ranked(store, 'stars', 'community');
+const winners = category.event ? winnersOf(everyone, category.event) : [];
+const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)));
+const total = members.length;
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const refreshed = fetchedAt(store);
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const day = (iso: string) => fmt.format(new Date(iso));
+---
+<Base
+  title={`${category.label}: projects built with relate`}
+  description={category.description}
+  path={`/projects/${category.id}/`}
+  noindex={!category.listed}
+>
+  <ProjectsBrowser lists={lists} heading={category.label} spotlight={false}>
+    <div slot="hero">
+      {winners.length > 0 && (
+        <section class="projects-hero" aria-label="Winners">
+          <h2>Winners</h2>
+          <ol>
+            {winners.map(({ p, held }) => (
+              <li>
+                <p class="projects-awards" aria-label="Awards">
+                  {held.map((d) => <span class="projects-award" data-rank={d.rank}>{d.title}</span>)}
+                </p>
+                <h3><a href={p.url} rel="noopener">{p.fullName}</a></h3>
+                {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
+                {p.themes && p.themes.length > 0 && (
+                  <p class="projects-themes" aria-label="Themes">
+                    {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
+                  </p>
+                )}
+                <p class="projects-meta">
+                  <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
+                  {p.language && <span>{p.language}</span>}
+                  <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {category.about && (
+        <section class="projects-about" aria-label="About">
+          <h2>About</h2>
+          <p>{category.about.text}</p>
+          <p><a href={category.about.url} rel="noopener">{category.about.linkLabel}</a></p>
+        </section>
+      )}
+    </div>
+    <p slot="foot" class="projects-foot">
+      <span>{total} projects</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      A project is listed here when its repository is tagged{' '}<code>relate</code> and{' '}{category.topics.map((t, i) => <>{i > 0 && (i === category.topics.length - 1 ? ' or ' : ', ')}<code>{t}</code></>)};
+      it is screened automatically and not otherwise reviewed or endorsed, and each is owned by its author.
+      A project that should not be listed can be reported in an{' '}
+      <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
+    </p>
+  </ProjectsBrowser>
+</Base>
