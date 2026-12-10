@@ -12,6 +12,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Store } from './projects-store.ts';
 
+export type Arg = string | number | boolean | null | string[];
+export type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
 export const QUERIES_DIR = join(process.cwd(), 'src', 'lib', 'projects-queries');
 
 export interface Field { name: string; type: string; description: string }
@@ -48,23 +51,48 @@ export function parseQuery(text: string, file: string): Query {
   return query;
 }
 
-export const loadQuery = (name: string): Query => parseQuery(readFileSync(join(QUERIES_DIR, `${name}.cypher`), 'utf8'), `${name}.cypher`);
+const cache = new Map<string, Query>();
+export const loadQuery = (name: string): Query => {
+  let q = cache.get(name);
+  if (!q) cache.set(name, (q = parseQuery(readFileSync(join(QUERIES_DIR, `${name}.cypher`), 'utf8'), `${name}.cypher`)));
+  return q;
+};
 
 export const queryNames = (): string[] => readdirSync(QUERIES_DIR).filter((f) => f.endsWith('.cypher')).map((f) => f.slice(0, -7)).sort();
 
-/** Runs a query with named arguments: every parameter given unless its type ends in `?`, none unknown. A write is one transaction, checkpointed. */
-export function runQuery(store: Store, name: string, args: Record<string, string | number | boolean | null> = {}) {
+const typeOk = (type: string, v: Arg): boolean => {
+  const t = type.replace(/\?$/, '');
+  if (v === null) return type.endsWith('?');
+  return t === 'string[]' ? Array.isArray(v) && v.every((x) => typeof x === 'string') : typeof v === t;
+};
+
+/** The statement run on a connection already in the transaction the caller chose: arguments checked against the header (all given unless the type ends in `?`, none unknown, each of its type). */
+export function exec(conn: Store['conn'], name: string, args: Record<string, Arg | undefined> = {}): Row[] {
   const q = loadQuery(name);
-  for (const p of q.params) if (!(p.name in args) && !p.type.endsWith('?')) throw new Error(`${name}: missing argument ${p.name}`);
   for (const a of Object.keys(args)) if (!q.params.some((p) => p.name === a)) throw new Error(`${name}: unknown argument ${a}`);
-  const bound = Object.fromEntries(q.params.map((p) => [p.name, args[p.name] ?? null]));
-  if (q.mode === 'read') return store.conn.query(q.cypher, bound).rows;
+  const bound: Record<string, Arg> = {};
+  for (const p of q.params) {
+    const v = args[p.name] ?? null;
+    if (v === null && !p.type.endsWith('?')) throw new Error(`${name}: missing argument ${p.name}`);
+    if (!typeOk(p.type, v)) throw new Error(`${name}: argument ${p.name} is not a ${p.type}`);
+    bound[p.name] = v;
+  }
+  return conn.query(q.cypher, bound).rows as Row[];
+}
+
+/** A read, or a single write as one transaction, checkpointed. */
+export function runQuery(store: Store, name: string, args: Record<string, Arg | undefined> = {}): Row[] {
+  return loadQuery(name).mode === 'read' ? exec(store.conn, name, args) : transaction(store, (run) => run(name, args));
+}
+
+/** An ordered list of statements in one transaction, checkpointed when it commits and rolled back when one fails. */
+export function transaction<T>(store: Store, fn: (run: (name: string, args?: Record<string, Arg | undefined>) => Row[]) => T): T {
   store.conn.begin();
   try {
-    const rows = store.conn.query(q.cypher, bound).rows;
+    const out = fn((name, args) => exec(store.conn, name, args));
     store.conn.commit();
     store.db.checkpoint();
-    return rows;
+    return out;
   } catch (e) {
     store.conn.rollback();
     throw e;

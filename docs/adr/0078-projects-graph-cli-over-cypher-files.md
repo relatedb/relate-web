@@ -58,6 +58,13 @@ the particular ones. A discovered project is owned by the refresh: `set` refuses
 fields, and `remove` on one excludes it instead, because the next refresh would bring a deleted one
 back. Only a project added by hand can be deleted outright.
 
+**`add` marks a project `curated`, and `set` takes only what a person owns.** `add <owner/name>` reads the
+repository from GitHub and lists it at once, with `override` set so the review never hides it; the refresh
+unlists what its search no longer finds, but not a `curated` project, and `remove` deletes only that kind.
+`set` takes a summary, a description (a curated project's own; a discovered one's belongs to GitHub) and
+themes, which it pins with `themeOverride` so the review leaves them alone. It names the refresh-owned
+fields when it refuses one. `list` and `show` read the flags and the edges; they never write.
+
 **`exclude <fullName>` is a person's decision to keep a repository out, and the refresh never
 overrides it.** It merges the project, a stub holding only `fullName` when it was never discovered,
 and sets `excluded`, with the reason from `--reason` kept as `excludedReason`; `include` clears both.
@@ -89,8 +96,9 @@ on `graph.json` is resolved by taking the base branch's file and running the com
 
 ## Consequences
 
-- Cypher moves out of `projects-store.ts` and `scripts/projects.ts` into the directory in the same
-  change; the store module keeps connection handling and transactions.
+- Cypher moves out of `projects-store.ts` into the directory in the same change; the store module keeps
+  connection handling and the order of statements, and `src/lib/projects-queries.ts` loads the files and
+  runs a list of them in one transaction.
 - A test runs every query file against a fixture store, so a header that disagrees with its
   parameters, a write marked read, a column that is not in its `@returns`, a second statement in a file,
   or a file with no statement fails CI.
