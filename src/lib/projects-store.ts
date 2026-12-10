@@ -4,7 +4,7 @@
 //
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
-//              reviewedReadmeKey?, themed?, themeOverride?})
+//              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?})
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
 //     -[:TAGGED]->(:Topic {name})
@@ -21,6 +21,10 @@
 // project reviewed again but never makes it `pending`: what is shown was screened on its description
 // and stays shown until the new verdict. `summary` is the review's sentence on what it is for. The review also files a project under themes (projects.ts THEMES);
 // a person who sets the themes by hand sets `themeOverride`, and a review leaves them alone.
+//
+// `excluded` is a person's decision to keep a repository out (ADR-0078, `npm run projects -- exclude`):
+// the refresh does not fetch, read, review or list it, and never clears the flag. A project that was
+// never discovered can be excluded in advance, as a stub holding only `fullName` and the flag.
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -69,8 +73,10 @@ export const contentKey = (p: Pick<Project, 'fullName' | 'description' | 'topics
  * deleted, so its history stays. A new project, and a reviewed one whose text changed, is marked
  * pending. `hidden` and `override` are left alone.
  */
-export function upsert({ db, conn }: Store, listings: Project[], fetchedAt: string): void {
+export function upsert({ db, conn }: Store, all: Project[], fetchedAt: string): void {
   for (const s of SCHEMA) conn.query(s);
+  const out = excludedNames({ db, conn });
+  const listings = all.filter((p) => !out.has(p.fullName.toLowerCase()));
   const known = new Map<string, { reviewedKey: string | null; pending: boolean }>();
   for (const r of conn.query('MATCH (p:Project) RETURN p.fullName AS n, p.reviewedKey AS rk, p.pending AS pending').rows) {
     known.set(r.n as string, { reviewedKey: (r.rk as string | null) ?? null, pending: r.pending === true });
@@ -104,6 +110,11 @@ export function upsert({ db, conn }: Store, listings: Project[], fetchedAt: stri
     throw e;
   }
   db.checkpoint();
+}
+
+/** The repositories a person excluded, lowercased (GitHub's names compare case-insensitively). */
+export function excludedNames({ conn }: Store): Set<string> {
+  return new Set(conn.query('MATCH (p:Project) WHERE coalesce(p.excluded, false) RETURN p.fullName AS n').rows.map((r) => (r.n as string).toLowerCase()));
 }
 
 /** What the store knows of each project's README: the push it was read at and its key (null: none). */

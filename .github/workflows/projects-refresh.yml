@@ -67,8 +67,8 @@ jobs:
           body: |
             The daily refresh of the projects store, `src/data/projects.relate`: repositories tagged
             `relate` on GitHub (ADR-0076). `graph.json` is one line, so read the change with
-            `git diff --word-diff=porcelain` or query the store. To leave a project out, set
-            `hidden` on it: `relate query --database src/data/projects.relate "MATCH (p:Project {fullName: 'owner/name'}) SET p.hidden = true"`.
+            `git diff --word-diff=porcelain` or query the store. To keep a repository out for good:
+            `npm run projects -- exclude owner/name --reason "why"` (ADR-0078).
 
       - name: Merge when the checks pass
         # A scheduled run always merges; a run started by hand can opt out with `merge: false`.
