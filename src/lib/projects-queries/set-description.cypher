@@ -3,4 +3,4 @@
 // @param fullName string The repository as owner/name.
 // @param description string The description.
 // @returns fullName string The name as stored.
-MATCH (p:Project {fullName: $fullName}) WHERE coalesce(p.curated, false) SET p.description = $description RETURN p.fullName AS fullName
+MATCH (p:Project {fullName: $fullName}) WHERE p.source = 'curated' SET p.description = $description RETURN p.fullName AS fullName

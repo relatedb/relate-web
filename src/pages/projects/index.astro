@@ -121,15 +121,18 @@ const day = (iso: string) => fmt.format(new Date(iso));
           <li data-lang={langId(langOf(p.language))} data-themes={(p.themes ?? []).join(' ')} style={`--r-activity:${activity};--r-stars:${stars}`}>
             <h2><a href={p.url} rel="noopener">{p.fullName}</a></h2>
             {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
+            {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
             {p.themes && p.themes.length > 0 && (
               <p class="projects-themes" aria-label="Themes">
                 {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
               </p>
             )}
             <p class="projects-meta">
+              {p.kind && p.kind !== 'app' && <span class="projects-kind" data-kind={p.kind}>{p.kind === 'integration' ? 'Integration' : 'Tool'}</span>}
               <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
               {p.language && <span>{p.language}</span>}
               <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
+              {p.fork && <span>Maintained in <a href={p.fork.url} rel="noopener">{p.fork.fullName}</a></span>}
             </p>
           </li>
         ))}
