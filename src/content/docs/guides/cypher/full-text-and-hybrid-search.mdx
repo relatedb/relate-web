@@ -81,7 +81,7 @@ RETURN q AS query, ids
 | `replay`, `test` | No stemming: `replay` does not match `replays`, nor `test` `tests` |
 | `the` | No stop words: common words are terms like any other |
 | `pull-request` | Punctuation splits words: the query is the two terms `pull` and `request` |
-| `"torn tail"` | No phrase search: a quoted phrase fails with a syntax error, because the analyzer reads it as several words |
+| `"torn tail"` | A quoted phrase matches only where `torn` is directly followed by `tail` |
 
 `WITH ANALYZER 'english'` after the query stems the query's words and drops English stop words, but the indexed text keeps its written form: with it, `replays` searches for `replay` and `tests` for `test`, which no note holds. To match word variants, use a wildcard or a fuzzy term ([Match part of a word, a typo, or an accent](#match-part-of-a-word-a-typo-or-an-accent)), or store a normalized copy of the text in a second indexed property and search that.
 
