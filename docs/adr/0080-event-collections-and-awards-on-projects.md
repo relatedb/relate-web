@@ -53,6 +53,17 @@ themes. A project that holds several is shown once, under its best place. Each p
 page, so the list below leaves out the hero's. With no awards recorded the hero is not rendered, and the
 page ships before the judging and fills in after it.
 
+**A badge is a file for one repository, and the refresh checks who embeds it.** The build writes
+`/badges/<award id>/<owner>/<repo>.svg` and `.json` (a shields.io endpoint) for each award a shown
+project holds, lowercase, with the award id as the first segment, which is reserved for awards. Cached
+for an hour and open to any origin (`_headers`). The address names its repository, so a README that
+embeds a badge can be checked: the refresh scans each README it reads, before images are stripped,
+records the badge addresses found, and reports a claim whose repository is not the embedding one or
+whose award it does not hold. It only reports, in the run summary and as a warning; a person decides,
+since a showcase may quote a badge honestly. It also warns of an award held by a project that is no
+longer shown. A lookalike static image cannot be seen, so the page is the authority and a badge links
+to it. An allowlist for false positives waits for the first one.
+
 ## Alternatives considered
 
 - **A badge as a list of strings on the project.** The least to store. Rejected: nothing validates a

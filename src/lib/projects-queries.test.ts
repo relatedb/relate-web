@@ -1,7 +1,10 @@
 import test from 'node:test';
+import { badgeJson, badgePath, badgeSvg, badgeText } from './badges.ts';
+import { flagClaims, scanBadges } from './projects-badges.ts';
+import { fetchReadme } from './projects-readme.ts';
 import assert from 'node:assert/strict';
 import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.ts';
-import { applyVerdicts, curatedNames, excludedNames, openStore, ranked, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
+import { applyVerdicts, badgeFlags, curatedNames, excludedNames, heldBadges, openStore, ranked, recordBadgeClaims, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
 import { winnersOf } from './projects-page.ts';
 import { select, type Project, type RawRepo } from './projects.ts';
@@ -93,6 +96,7 @@ async function fixture(): Promise<Store> {
   await verb(store, 'add', 'c/added', { kind: 'integration', note: 'Ships a driver.', docs: 'https://example.com/docs' });
   await verb(store, 'add', 'u/framework', { kind: 'integration', fork: 'relatedb/framework' }); // a pair
   await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-first'] });
+  runQuery(store, 'set-badge-claims', { fullName: 'a/shown', claims: ['hackathon-26-first|a/shown'] }); // a held badge, embedded in its own README
   return store;
 }
 
@@ -101,6 +105,8 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'add-themes': { fullName: 'a/plain', themes: ['media'] },
   award: { fullName: 'a/shown', award: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
   awards: {},
+  'badge-claims': {},
+  'set-badge-claims': { fullName: 'a/plain', claims: ['hackathon-26-first|a/plain'] },
   'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, category: null, summary: 'x' },
   'clear-themes': { fullName: 'a/plain' },
   'curated-names': {},
@@ -291,4 +297,51 @@ test('winnersOf places a project by its best award, once, whatever its topics', 
   const w = winnersOf(ranked(store, 'stars'), 'hackathon-26');
   assert.deepEqual(w.map((x) => [x.p.fullName, x.held.map((d) => d.rank)]), [['a/shown', [1, 3]], ['a/plain', [2]]]);
   assert.deepEqual(winnersOf(ranked(store, 'stars'), 'another-event'), []);
+});
+
+test('scanBadges reads plain, encoded and mixed-case badge addresses, once each', () => {
+  const raw = [
+    '[![x](https://relatedb.ai/badges/hackathon-26-first/Acme/Tool.svg)](https://relatedb.ai/projects/hackathon-26/)',
+    '![y](https://img.shields.io/endpoint?url=https%3A%2F%2Frelatedb.ai%2Fbadges%2Fhackathon-26-second%2Facme%2Fother.json)',
+    'https://relatedb.ai/badges/hackathon-26-first/acme/tool.json',
+    'https://relatedb.ai/projects/hackathon-26/',
+  ].join('\n');
+  assert.deepEqual(scanBadges(raw), [
+    { award: 'hackathon-26-first', repo: 'acme/tool' },
+    { award: 'hackathon-26-second', repo: 'acme/other' },
+  ]);
+  assert.deepEqual(scanBadges('100% sure %E0%A4%A'), []); // undecodable text is no error
+});
+
+test('flagClaims reports another repository\'s badge and an award not held, and passes a held one', () => {
+  const claims = [
+    { award: 'hackathon-26-first', repo: 'acme/tool' },
+    { award: 'hackathon-26-second', repo: 'acme/tool' },
+    { award: 'hackathon-26-first', repo: 'x/y' },
+  ];
+  assert.deepEqual(flagClaims('Acme/Tool', claims, ['hackathon-26-first']).map((f) => f.kind), ['unearned', 'someone-elses']);
+});
+
+test('a README of only a badge is none, but its claims are kept; claims round-trip and flag', async () => {
+  const fetchFn = (async () => new Response('[![b](https://relatedb.ai/badges/hackathon-26-first/a/plain.svg)](https://relatedb.ai)')) as unknown as typeof fetch;
+  const r = await fetchReadme('a/plain', {}, fetchFn);
+  assert.equal(r.status, 'none');
+  assert.deepEqual(r.status === 'none' ? r.badges : null, [{ award: 'hackathon-26-first', repo: 'a/plain' }]);
+  const store = await fixture();
+  recordBadgeClaims(store, new Map([['a/plain', ['hackathon-26-first|a/plain', 'hackathon-26-first|a/shown']]]));
+  assert.deepEqual(badgeFlags(store).map((f) => [f.fullName, f.kind]), [['a/plain', 'unearned'], ['a/plain', 'someone-elses']]);
+  recordBadgeClaims(store, new Map([['a/plain', []]])); // the README no longer points at any
+  assert.deepEqual(badgeFlags(store), []);
+});
+
+test('badges: the address is lowercase, the SVG and JSON carry the words, and held badges are those of shown projects', async () => {
+  assert.equal(badgePath('hackathon-26-first', 'Acme/Tool.X'), '/badges/hackathon-26-first/acme/tool.x');
+  const { label, message } = badgeText({ title: 'First place', rank: 1 }, 'Relate Hackathon 2026');
+  assert.equal(message, '1st place');
+  const svg = badgeSvg(label, '<&>', 'gold');
+  assert.match(svg, /aria-label="Relate Hackathon 2026: &lt;&amp;&gt;"/);
+  assert.deepEqual(badgeJson(label, message, 'gold'), { schemaVersion: 1, label, message, color: 'EF9F27', labelColor: '444441' });
+  const store = await fixture();
+  await verb(store, 'award', 'a/hid', { rest: ['hackathon-26-third'] }); // not shown
+  assert.deepEqual(heldBadges(store).map((b) => [b.def.id, b.fullName]), [['hackathon-26-first', 'a/shown']]);
 });

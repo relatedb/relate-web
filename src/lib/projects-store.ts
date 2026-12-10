@@ -42,9 +42,10 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import type { Project } from './projects.ts';
+import { AWARDS, type AwardDef, type Project } from './projects.ts';
 import type { ReviewItem, Verdict } from './projects-review.ts';
 import { exec, runQuery, transaction } from './projects-queries.ts';
+import { flagClaims, type BadgeFlag } from './projects-badges.ts';
 
 type Value = string | number | boolean | null;
 interface Connection { query(cypher: string, params?: Record<string, unknown>): { rows: Record<string, Value>[] }; begin(): void; commit(): unknown; rollback(): void }
@@ -227,4 +228,35 @@ export function themeSummary(store: Store, sample = 3): ThemeCount[] {
   const none = runQuery(store, 'unthemed').map((r) => r.fullName as string);
   if (none.length) out.push({ id: null, count: none.length, sample: spread(none, sample) });
   return out;
+}
+
+/** Records, for each project read this run, the award badges its README points at ('award|owner/repo'); an empty list clears them. */
+export function recordBadgeClaims(store: Store, claims: Map<string, string[]>): void {
+  transaction(store, (run) => {
+    for (const [fullName, list] of claims) run('set-badge-claims', { fullName, claims: list });
+  });
+}
+
+/** The claims that do not hold up (projects-badges.ts), across every project that has any. */
+export function badgeFlags(store: Store): BadgeFlag[] {
+  return runQuery(store, 'badge-claims').flatMap((r) =>
+    flagClaims(
+      r.fullName,
+      (r.claims as string[]).map((c) => ({ award: c.split('|')[0], repo: c.split('|')[1] })),
+      r.awards as string[],
+    ),
+  );
+}
+
+/** The awards held by a project that is not shown any more (renamed, hidden, excluded or gone from the search): nobody sees them. */
+export function unshownAwards(store: Store): { award: string; fullName: string }[] {
+  return runQuery(store, 'awards').filter((r) => !r.shown).map((r) => ({ award: r.award as string, fullName: r.fullName as string }));
+}
+
+/** The badges to publish: one for each award held by a project that is shown, with its definition. */
+export function heldBadges(store: Store): { def: AwardDef; fullName: string }[] {
+  const defs = new Map(AWARDS.map((d) => [d.id, d]));
+  return runQuery(store, 'awards')
+    .filter((r) => r.shown && defs.has(r.award as string))
+    .map((r) => ({ def: defs.get(r.award as string)!, fullName: r.fullName as string }));
 }
