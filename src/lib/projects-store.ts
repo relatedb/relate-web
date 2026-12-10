@@ -33,6 +33,9 @@
 // last push read from GitHub directly (`refreshCurated`); if the search also finds it, the curated record wins.
 // `kind` is integration, tool or app (none: an app), set by a person.
 //
+//   (:Project)-[:AWARDED]->(:Award {id, event, title, rank?})   written by `npm run projects -- award`
+//   only (ADR-0080); the refresh and the review never create, change or remove one.
+//
 // `excluded` is a person's decision to keep a repository out (ADR-0078, `npm run projects -- exclude`):
 // the refresh does not fetch, read, review or list it, and never clears the flag. A project that was
 // never discovered can be excluded in advance, as a stub holding only `fullName` and the flag.
@@ -63,7 +66,7 @@ export function openStore(uri: string = STORE_DIR, options: { readOnly?: boolean
   return { db, conn: db.connect() };
 }
 
-const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-theme'];
+const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-theme', 'schema-award'];
 
 export const contentKey = (p: Pick<Project, 'fullName' | 'description' | 'topics'>): string =>
   createHash('sha256').update(JSON.stringify([p.fullName, p.description, p.topics ?? []])).digest('hex').slice(0, 16);
@@ -162,10 +165,22 @@ export type Ranking = 'activity' | 'stars';
 /** Whose repositories: the community's (the topic search) or the project's own (the organization). */
 export type Scope = 'community' | 'official';
 
-/** The listed, not hidden projects of a scope (the community's by default) in the order of a ranking. */
-export function ranked(store: Store, by: Ranking, scope: Scope = 'community'): Project[] {
+/**
+ * The listed, not hidden projects of a scope (the community's by default) in the order of a ranking.
+ * With `topics`, only those that carry any of them (a category selected by topic, ADR-0080).
+ */
+export function ranked(store: Store, by: Ranking, scope: Scope = 'community', topics?: string[]): Project[] {
   const rows = runQuery(store, `ranked-${by}`, { official: scope === 'official' });
-  return rows.map(({ forkFullName, forkUrl, ...p }) => ({ ...p, themes: ((p.themes as string[] | null) ?? []).slice().sort(), fork: forkFullName ? { fullName: forkFullName, url: forkUrl } : null })) as Project[];
+  const want = topics && new Set(topics.map((t) => t.toLowerCase()));
+  return rows
+    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())))
+    .map(({ forkFullName, forkUrl, ...p }) => ({
+      ...p,
+      themes: ((p.themes as string[] | null) ?? []).slice().sort(),
+      topics: ((p.topics as string[] | null) ?? []).slice().sort(),
+      awards: ((p.awards as string[] | null) ?? []).slice().sort(),
+      fork: forkFullName ? { fullName: forkFullName, url: forkUrl } : null,
+    })) as Project[];
 }
 
 /** The curated repositories, a pair's fork included. */

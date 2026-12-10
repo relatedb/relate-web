@@ -32,12 +32,72 @@ export interface Project {
   docsUrl?: string | null;
   /** For a curated pair: the fork that maintains the integration. `pushedAt` is then the fork's. */
   fork?: { fullName: string; url: string } | null;
+  /** Ids of the awards it holds (AWARDS), set by a person. */
+  awards?: string[];
 }
 
 export const SOURCES = ['discovered', 'official', 'curated'] as const;
 export type Source = (typeof SOURCES)[number];
 export const KINDS = ['integration', 'tool', 'app'] as const;
 export type Kind = (typeof KINDS)[number];
+
+/**
+ * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). It
+ * takes the projects that carry any of its topics (an event, ADR-0080), a theme or a kind; layout,
+ * not data, so it is defined here and not in the graph. `listed` is whether the page is linked from
+ * the site and indexed: off, it is reachable by its address only.
+ */
+export interface Category {
+  id: string;
+  label: string;
+  description: string;
+  /** GitHub topics that put a project in the category, the event's own tag first and then the spellings people use instead. */
+  topics: string[];
+  /** The event whose awards open the page with a hero of winners. */
+  event?: string;
+  /** A short paragraph about the category, with where to read more. */
+  about?: { text: string; url: string; linkLabel: string };
+  listed: boolean;
+}
+
+export const CATEGORIES: Category[] = [
+  {
+    id: 'hackathon-26',
+    label: 'Relate Hackathon 2026',
+    description: 'Projects built for the Relate Hackathon 2026, with its winners.',
+    topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
+    event: 'hackathon-26',
+    about: {
+      text: 'A month-long online event celebrating the launch of Relate by Neo4j at NODES 2026. The challenge, "Context, connected": build a project that shows how connected data helps agents, apps, or people find and use the relationships that matter.',
+      url: 'https://relate.devpost.com',
+      linkLabel: 'The hackathon on Devpost',
+    },
+    listed: false,
+  },
+];
+
+/**
+ * An award a project can hold (ADR-0080): a ranked place (`rank`, held by one project) or a named
+ * award. Which exist is decided with the judging; a typo in the graph must not create one, so the CLI
+ * checks against this list.
+ */
+export interface AwardDef {
+  id: string;
+  event: string;
+  title: string;
+  /** 1 for first place; none for a named award. */
+  rank?: number;
+}
+
+export const AWARDS: AwardDef[] = [
+  { id: 'hackathon-26-first', event: 'hackathon-26', title: 'First place', rank: 1 },
+  { id: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
+  { id: 'hackathon-26-third', event: 'hackathon-26', title: 'Third place', rank: 3 },
+];
+
+/** The awards of one event in the order a hero shows them: places by rank, then the named awards as listed. */
+export const awardsOf = (event: string): AwardDef[] =>
+  AWARDS.filter((a) => a.event === event).sort((x, y) => (x.rank ?? Infinity) - (y.rank ?? Infinity));
 
 /** The fields the GitHub search API returns that the selection reads. */
 export interface RawRepo {

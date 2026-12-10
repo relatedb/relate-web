@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.ts';
 import { applyVerdicts, curatedNames, excludedNames, openStore, ranked, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
+import { winnersOf } from './projects-page.ts';
 import { select, type Project, type RawRepo } from './projects.ts';
 
 const repo = (full_name: string): RawRepo => ({
@@ -91,12 +92,15 @@ async function fixture(): Promise<Store> {
   await verb(store, 'exclude', 'b/out', { reason: 'not a project' });
   await verb(store, 'add', 'c/added', { kind: 'integration', note: 'Ships a driver.', docs: 'https://example.com/docs' });
   await verb(store, 'add', 'u/framework', { kind: 'integration', fork: 'relatedb/framework' }); // a pair
+  await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-first'] });
   return store;
 }
 
 const SAMPLES: Record<string, Record<string, string | number | boolean | string[] | null>> = {
   add: { fullName: 'd/new', url: 'https://github.com/d/new', description: '', stars: 1, pushedAt: '2026-12-01T00:00:00Z', key: 'k', kind: 'tool', note: null, docsUrl: null },
   'add-themes': { fullName: 'a/plain', themes: ['media'] },
+  award: { fullName: 'a/shown', award: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
+  awards: {},
   'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, category: null, summary: 'x' },
   'clear-themes': { fullName: 'a/plain' },
   'curated-names': {},
@@ -120,7 +124,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'refresh-day': {},
   remove: { fullName: 'c/added' },
   'remove-fork': { fullName: 'u/framework' },
-  'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
+  'schema-award': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
   'set-docs': { fullName: 'c/added', docsUrl: null },
   'set-kind': { fullName: 'a/plain', kind: 'tool' },
@@ -131,6 +135,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'theme-counts': {},
   'to-review': {},
   'touch-refresh': { at: '2026-12-02' },
+  unaward: { fullName: 'a/shown', award: 'hackathon-26-first' },
   'unlist-missing': { names: ['a/shown'] },
   unthemed: {},
   'upsert-project': { fullName: 'a/plain', url: 'https://github.com/a/plain', description: 'd', stars: 2, pushedAt: '2026-12-01T00:00:00Z', key: 'k', pending: false, source: 'discovered' },
@@ -244,4 +249,46 @@ test('refreshCurated updates stars, last push and edges from GitHub and leaves a
   const c = runQuery(store, 'show', { fullName: 'c/added' })[0];
   assert.deepEqual([c.stars, c.pushedAt, c.language, c.topics, c.note], [99, '2026-12-09T00:00:00Z', 'Go', ['x'], 'Ships a driver.']);
   assert.deepEqual(curatedNames(store), ['c/added', 'relatedb/framework', 'u/framework']);
+});
+
+test('award gives a project a place or a named award, checks the id, and holds a place once', async () => {
+  const store = await fixture();
+  assert.deepEqual(ranked(store, 'stars').find((p) => p.fullName === 'a/shown')?.awards, ['hackathon-26-first']);
+  await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-first'] }); // repeating changes nothing
+  assert.equal(runQuery(store, 'awards').length, 1);
+  await assert.rejects(verb(store, 'award', 'a/plain', { rest: ['hackathon-26-first'] }), /held by a\/shown/);
+  await assert.rejects(verb(store, 'award', 'a/plain', { rest: ['hackathon-26-nonsense'] }), /the award is one of/);
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-second'] });
+  assert.deepEqual((await verb(store, 'awards')), ['hackathon-26-first  a/shown', 'hackathon-26-second  a/plain']);
+  await verb(store, 'unaward', 'a/shown', { rest: ['hackathon-26-first'] });
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-first'] }); // the place is free again
+});
+
+test('award warns when the project is not shown, and a refresh leaves awards alone', async () => {
+  const store = await fixture();
+  const lines = await verb(store, 'award', 'a/hid', { rest: ['hackathon-26-third'] });
+  assert.match(lines[1], /^warning: a\/hid is not shown/);
+  upsert(store, select([repo('a/shown')]), '2026-11-28'); // a/shown stays, the others leave the search
+  assert.equal(runQuery(store, 'awards').length, 2);
+  assert.deepEqual(ranked(store, 'stars').find((p) => p.fullName === 'a/shown')?.awards, ['hackathon-26-first']);
+});
+
+test('ranked takes a topic scope, matching any of the topics case-insensitively', async () => {
+  const store = openStore(':memory:');
+  const tagged = (n: string, topics: string[]) => ({ ...repo(n), topics });
+  upsert(store, select([tagged('a/x', ['relate', 'relate-neo4j-hackathon']), tagged('a/y', ['relate', 'Hackathon']), tagged('a/z', ['relate'])]), '2026-11-27');
+  applyVerdicts(store, ['a/x', 'a/y', 'a/z'].map((n) => ok(n)), '2026-11-27');
+  const names = (t?: string[]) => ranked(store, 'stars', 'community', t).map((p) => p.fullName).sort();
+  assert.deepEqual(names(), ['a/x', 'a/y', 'a/z']);
+  assert.deepEqual(names(['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon']), ['a/x', 'a/y']);
+  assert.deepEqual(names(['nothing']), []);
+});
+
+test('winnersOf places a project by its best award, once, whatever its topics', async () => {
+  const store = await fixture(); // a/shown holds first place; neither project carries an event topic
+  await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-third'] });
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-second'] });
+  const w = winnersOf(ranked(store, 'stars'), 'hackathon-26');
+  assert.deepEqual(w.map((x) => [x.p.fullName, x.held.map((d) => d.rank)]), [['a/shown', [1, 3]], ['a/plain', [2]]]);
+  assert.deepEqual(winnersOf(ranked(store, 'stars'), 'another-event'), []);
 });

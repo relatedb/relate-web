@@ -1,0 +1,196 @@
+---
+// The browser of a list of projects (ADR-0076): the controls, the lists and the page script, shared
+// by /projects/ and a category's page (ADR-0079). The lists are server-rendered, each project once with its
+// position under both rankings; the ranking switch, the language filter and the theme filter are
+// CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
+// controls (and may turn the spotlight off to use that place for something else) and its own `foot`.
+import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
+import '../styles/projects.css';
+
+interface Item { p: Project; activity: number; stars: number }
+interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean }
+const { lists, heading, spotlight = true } = Astro.props;
+const scopes = lists.map((l) => l.scope);
+const sorts = [
+  { id: 'activity', label: 'Activity' },
+  { id: 'stars', label: 'Stars' },
+] as const;
+const awardOf = new Map(AWARDS.map((a) => [a.id, a]));
+// The languages that appear, most projects first; a project with no language is "Other".
+const langOf = (language: string | null) => language ?? 'Other';
+const counts = new Map<string, number>();
+for (const p of lists.flatMap((l) => l.items).map((i) => i.p)) counts.set(langOf(p.language), (counts.get(langOf(p.language)) ?? 0) + 1);
+const languages = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const langId = (name: string) => `l${languages.findIndex(([n]) => n === name)}`;
+const filterCss = languages
+  .map((_, i) => `.projects:has(#lang option[value="l${i}"]:checked) .projects-list li:not([data-lang="l${i}"]) { display: none; }`)
+  .join('\n');
+// Languages with no project in a scope: choosing one there shows the empty message (CSS only).
+const inScope = (scope: 'community' | 'official') => new Set((lists.find((l) => l.scope.id === scope)?.items ?? []).map(({ p }) => langId(langOf(p.language))));
+const emptyCss = scopes.map((s) => s.id)
+  .flatMap((scope) => languages.map((_, i) => ({ scope, id: `l${i}` })).filter(({ id }) => !inScope(scope).has(id))
+    .map(({ scope, id }) => `.projects:has(#scope-${scope}:checked):has(#lang option[value="${id}"]:checked) .projects-empty { display: block; }`))
+  .join('\n');
+// Themes in use, most projects first (the community's and the official ones together). The
+// filter is a select like the language one; the chips on each project open it from the page script.
+const allItems = lists.flatMap((l) => l.items).map((i) => i.p);
+const themeCounts = new Map<string, number>();
+for (const p of allItems) for (const t of p.themes ?? []) themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
+const themes = THEMES.filter((t) => themeCounts.has(t.id)).sort((a, b) => themeCounts.get(b.id)! - themeCounts.get(a.id)! || a.label.localeCompare(b.label));
+const themeFilterCss = themes.map((t) => `.projects:has(#theme option[value="${t.id}"]:checked) .projects-list li:not([data-themes~="${t.id}"]) { display: none; }`).join('\n');
+const themeEmptyCss = scopes.map((s) => s.id)
+  .flatMap((scope) => themes.filter((t) => !(lists.find((l) => l.scope.id === scope)?.items ?? []).some(({ p }) => p.themes?.includes(t.id)))
+    .map((t) => `.projects:has(#scope-${scope}:checked):has(#theme option[value="${t.id}"]:checked) .projects-empty { display: block; }`))
+  .join('\n');
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const day = (iso: string) => fmt.format(new Date(iso));
+---
+<div class="projects">
+  <header class="projects-head">
+    <h1>{heading}</h1>
+  </header>
+
+  <slot name="hero" />
+
+  {spotlight && (
+    <aside class="projects-spotlight" aria-label="Project spotlight" hidden>
+      <p class="projects-spotlight-head"><span>Spotlight</span> <button type="button" id="spotlight-next">Show another</button></p>
+      <div id="spotlight-body"></div>
+    </aside>
+  )}
+
+  <div class="projects-controls">
+    {lists.length > 1 ? (
+      <fieldset class="projects-switch">
+        <legend>Whose projects</legend>
+        {scopes.map((sc, i) => (
+          <>
+            <input type="radio" name="scope" id={`scope-${sc.id}`} value={sc.id} checked={i === 0} />
+            <label for={`scope-${sc.id}`}>{sc.label}</label>
+          </>
+        ))}
+      </fieldset>
+    ) : (
+      <input type="radio" name="scope" id={`scope-${scopes[0].id}`} value={scopes[0].id} checked hidden />
+    )}
+
+    <fieldset class="projects-switch">
+      <legend>Rank by</legend>
+      {sorts.map((so, i) => (
+        <>
+          <input type="radio" name="rank" id={`rank-${so.id}`} value={so.id} checked={i === 0} />
+          <label for={`rank-${so.id}`}>{so.label}</label>
+        </>
+      ))}
+    </fieldset>
+
+    <label class="projects-lang">
+      <select id="lang" name="lang" aria-label="Language">
+        <option value="" selected>Any Language</option>
+        {languages.map(([name], i) => <option value={`l${i}`}>{name}</option>)}
+      </select>
+    </label>
+
+    {themes.length > 0 && (
+      <label class="projects-lang projects-theme">
+        <select id="theme" name="theme" aria-label="Theme">
+          <option value="" selected>Any Theme</option>
+          {themes.map((t) => <option value={t.id}>{t.label}</option>)}
+        </select>
+      </label>
+    )}
+  </div>
+  <style is:global set:html={[filterCss, emptyCss, themeFilterCss, themeEmptyCss].join('\n')} />
+  <p class="projects-empty" role="status">No projects in this scope match that language or theme. Try the other scope or clear a filter.</p>
+
+  {lists.map((l) => (
+    <ol class={`projects-list projects-in-${l.scope.id}`} aria-label={`${l.scope.label} projects`}>
+      {l.items.map(({ p, activity, stars }) => (
+        <li data-lang={langId(langOf(p.language))} data-themes={(p.themes ?? []).join(' ')} style={`--r-activity:${activity};--r-stars:${stars}`}>
+          <h2><a href={p.url} rel="noopener">{p.fullName}</a></h2>
+          {p.awards && p.awards.length > 0 && (
+            <p class="projects-awards" aria-label="Awards">
+              {p.awards.map((id) => awardOf.get(id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99)).map((a) => <span class="projects-award" data-rank={a!.rank}>{a!.title}</span>)}
+            </p>
+          )}
+          {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
+          {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
+          {p.themes && p.themes.length > 0 && (
+            <p class="projects-themes" aria-label="Themes">
+              {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
+            </p>
+          )}
+          <p class="projects-meta">
+            {p.kind && p.kind !== 'app' && <span class="projects-kind" data-kind={p.kind}>{p.kind === 'integration' ? 'Integration' : 'Tool'}</span>}
+            <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
+            {p.language && <span>{p.language}</span>}
+            <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
+            {p.fork && <span>Maintained in <a href={p.fork.url} rel="noopener">{p.fork.fullName}</a></span>}
+          </p>
+        </li>
+      ))}
+    </ol>
+  ))}
+
+  <slot name="foot" />
+</div>
+
+
+<script>
+  // A random community project pinned above the lists, new on each load (the page is static, so
+  // the pick is made here). Without script the spotlight stays hidden and the lists are unchanged.
+  const box = document.querySelector<HTMLElement>('.projects-spotlight');
+  const body = document.getElementById('spotlight-body');
+  const pool = [...document.querySelectorAll<HTMLElement>('.projects-in-community li')];
+  if (box && body && pool.length > 0) {
+    let current = -1;
+    const show = () => {
+      let i = Math.floor(Math.random() * pool.length);
+      if (i === current) i = (i + 1) % pool.length;
+      current = i;
+      body.replaceChildren(...[...pool[i].children].map((c) => c.cloneNode(true)));
+      body.querySelectorAll('h2').forEach((h) => h.replaceWith(Object.assign(document.createElement('h3'), { innerHTML: h.innerHTML })));
+    };
+    show();
+    box.hidden = false;
+    if (pool.length < 2) document.getElementById('spotlight-next')?.setAttribute('hidden', '');
+    document.getElementById('spotlight-next')?.addEventListener('click', show);
+  }
+
+  // The empty message: the CSS shows it when one filter alone matches nothing in the scope; a
+  // combination (a language and a theme that never meet) is only known here, from what is visible.
+  const empty = document.querySelector<HTMLElement>('.projects-empty');
+  const root0 = document.querySelector('.projects');
+  const syncEmpty = () => {
+    const scope = (document.querySelector<HTMLInputElement>('input[name="scope"]:checked')?.value) ?? 'community';
+    const list = document.querySelector(`.projects-in-${scope}`);
+    const any = list ? [...list.children].some((li) => (li as HTMLElement).offsetParent !== null) : true;
+    empty?.classList.toggle('is-empty', !any);
+  };
+  root0?.addEventListener('change', syncEmpty);
+  syncEmpty();
+
+  // Theme chips filter the page: each becomes a button that sets the Theme select (the filter is
+  // CSS on the select, so this is all the script does). Without script they stay plain labels.
+  const themeSelect = document.getElementById('theme') as HTMLSelectElement | null;
+  if (themeSelect) {
+    const toggle = (chip: HTMLElement) => {
+      themeSelect.value = themeSelect.value === chip.dataset.theme ? '' : (chip.dataset.theme ?? '');
+      themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      themeSelect.scrollIntoView({ block: 'nearest' });
+    };
+    const root = document.querySelector('.projects');
+    root?.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLElement>('.projects-chip');
+      if (chip) toggle(chip);
+    });
+    root?.addEventListener('keydown', (e: Event) => {
+      const k = e as KeyboardEvent;
+      const chip = (e.target as HTMLElement).closest<HTMLElement>('.projects-chip');
+      if (chip && (k.key === 'Enter' || k.key === ' ')) { k.preventDefault(); toggle(chip); }
+    });
+    document.querySelectorAll<HTMLElement>('.projects-chip').forEach((c) => { c.setAttribute('role', 'button'); c.tabIndex = 0; });
+    document.documentElement.classList.add('projects-chips-live');
+  }
+</script>

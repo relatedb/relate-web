@@ -69,8 +69,9 @@ page ships before the judging and fills in after it.
 
 ## Consequences
 
-- A category definition gains `topics`, and the ranked queries gain a topic scope; the sitemap and the
-  landing page link `/projects/hackathon-26/`.
+- A category definition gains `topics` and a `listed` flag, and the ranked queries gain a topic scope. A
+  category page ships unlinked and unindexed (`listed: false`) and is linked from the landing page and
+  the sitemap when a person turns the flag on.
 - The graph gains `Award` nodes and `AWARDED` edges, three query files for the verbs (ADR-0078), and
   checks that the refresh leaves an award on a project that falls out of the search.
 - A test holds that a ranked place is not given twice, that the hero shows each winner once, in order,

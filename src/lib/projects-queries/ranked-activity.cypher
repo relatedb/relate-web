@@ -9,6 +9,8 @@
 // @returns pushedAt string The time of its last push; a pair's is the fork's.
 // @returns summary string? The review's sentence on what it is for.
 // @returns themes string[] Theme ids.
+// @returns topics string[] GitHub topics.
+// @returns awards string[] Ids of the awards it holds.
 // @returns source string 'discovered', 'official' or 'curated'.
 // @returns kind string 'integration', 'tool' or 'app'; a project with none is an app.
 // @returns note string? How a curated project supports relate.
@@ -19,7 +21,11 @@ MATCH (p:Project) WHERE p.listed AND coalesce(p.hidden, false) = false AND coale
 OPTIONAL MATCH (p)-[:WRITTEN_IN]->(l:Language)
 OPTIONAL MATCH (p)-[:ABOUT]->(th:Theme)
 WITH p, l, collect(th.id) AS themes
+OPTIONAL MATCH (p)-[:TAGGED]->(tp:Topic)
+WITH p, l, themes, collect(tp.name) AS topics
+OPTIONAL MATCH (p)-[:AWARDED]->(aw:Award)
+WITH p, l, themes, topics, collect(aw.id) AS awards
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
-RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.summary AS summary, themes,
+RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.summary AS summary, themes, topics, awards,
        coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, f.fullName AS forkFullName, f.url AS forkUrl
 ORDER BY pushedAt DESC, stars DESC, fullName

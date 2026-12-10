@@ -2,7 +2,7 @@
 // file cannot (who owns a field, the GitHub lookup); it holds no Cypher. Each returns the lines to print.
 import { runQuery, transaction } from './projects-queries.ts';
 import { contentKey, type Store } from './projects-store.ts';
-import { KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
+import { AWARDS, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
 
 export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   add <owner/name> --kind integration|tool|app [--note "how it supports relate"] [--docs <url>] [--fork <owner/fork>]
@@ -14,7 +14,10 @@ export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
-  excluded                              list the excluded repositories`;
+  excluded                              list the excluded repositories
+  award <owner/name> <award-id>         give a project an award (a ranked place is held by one project)
+  unaward <owner/name> <award-id>       take it away
+  awards                                list the awards held`;
 
 export interface Args { verb?: string; name?: string; rest: string[]; reason?: string; only?: string; kind?: string; note?: string; docs?: string; fork?: string }
 export interface Deps { lookup(fullName: string): Promise<Project> }
@@ -24,6 +27,8 @@ export class UsageError extends Error {}
 const NAME = /^[\w.-]+\/[\w.-]+$/;
 const ONLY = ['shown', 'hidden', 'pending', 'excluded', 'curated', 'official'];
 const REFRESH_OWNED = 'url, stars, pushedAt, language, topics, and for a discovered project the description';
+
+const awardDef = (id?: string) => AWARDS.find((d) => d.id === id) ?? (() => { throw new UsageError(`the award is one of ${AWARDS.map((d) => d.id).join(', ')}`); })();
 
 const needName = (a: Args): string => {
   if (!a.name || !NAME.test(a.name)) throw new UsageError(`${a.verb} needs a repository as owner/name`);
@@ -128,6 +133,25 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
       const { fullName } = must(store, needName(a));
       runQuery(store, 'include', { fullName });
       return [`included ${fullName}; the next refresh lists and reviews it`];
+    }
+    case 'award': {
+      const cur = must(store, needName(a));
+      const def = awardDef(a.rest[0]);
+      const held = runQuery(store, 'awards').filter((r) => r.award === def.id);
+      if (def.rank !== undefined && held.some((r) => r.fullName !== cur.fullName)) throw new UsageError(`${def.title} of ${def.event} is held by ${held[0].fullName}; unaward it first`);
+      runQuery(store, 'award', { fullName: cur.fullName, award: def.id, event: def.event, title: def.title, rank: def.rank ?? null });
+      const shown = runQuery(store, 'awards').find((r) => r.award === def.id && r.fullName === cur.fullName)?.shown;
+      return [`${cur.fullName}: ${def.title} (${def.event})`, ...(shown ? [] : [`warning: ${cur.fullName} is not shown (hidden, excluded, pending or unlisted), so nobody sees the award`])];
+    }
+    case 'unaward': {
+      const cur = must(store, needName(a));
+      const def = awardDef(a.rest[0]);
+      runQuery(store, 'unaward', { fullName: cur.fullName, award: def.id });
+      return [`${cur.fullName}: ${def.title} (${def.event}) taken away`];
+    }
+    case 'awards': {
+      const rows = runQuery(store, 'awards');
+      return rows.length ? rows.map((r) => `${r.award}  ${r.fullName}${r.shown ? '' : '  (not shown)'}`) : ['no award is held'];
     }
     case 'excluded': {
       const rows = runQuery(store, 'excluded');
