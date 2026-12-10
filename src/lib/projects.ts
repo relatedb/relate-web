@@ -23,7 +23,21 @@ export interface Project {
   themes?: string[];
   /** Set for the project's own repositories (the `relatedb` organization), which are listed apart. */
   official?: boolean;
+  /** Where the project came from (ADR-0079): found by the topic search, the organization's own, or added on purpose. */
+  source?: Source;
+  /** What the project is to relate: software that supports it, software for working with it, or an application built with it. */
+  kind?: Kind;
+  /** For a curated project, one sentence on how it supports relate and where that is documented. */
+  note?: string | null;
+  docsUrl?: string | null;
+  /** For a curated pair: the fork that maintains the integration. `pushedAt` is then the fork's. */
+  fork?: { fullName: string; url: string } | null;
 }
+
+export const SOURCES = ['discovered', 'official', 'curated'] as const;
+export type Source = (typeof SOURCES)[number];
+export const KINDS = ['integration', 'tool', 'app'] as const;
+export type Kind = (typeof KINDS)[number];
 
 /** The fields the GitHub search API returns that the selection reads. */
 export interface RawRepo {

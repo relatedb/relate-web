@@ -8,7 +8,8 @@ import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
 import { THEMES } from '../src/lib/projects.ts';
-import { applyVerdicts, excludedNames, hiddenByModel, knownReadmes, openStore, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
+import { lookupRepo } from '../src/lib/projects-lookup.ts';
+import { applyVerdicts, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, refreshCurated, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -80,6 +81,18 @@ if (raw.length > 0 && projects.length === ownRepos.length) throw new Error(`the 
 
 const fetchedAt = new Date().toISOString().slice(0, 10);
 upsert(store, projects, fetchedAt);
+
+// Curated projects are not found by the search: their stars, last push, language and topics are read
+// from GitHub directly. A lookup that fails (renamed, archived, private) changes nothing and is reported.
+const curatedFound: Awaited<ReturnType<typeof lookupRepo>>[] = [];
+const curatedNamesNow = curatedNames(store);
+for (let i = 0; i < curatedNamesNow.length; i += 8) {
+  const batch = curatedNamesNow.slice(i, i + 8);
+  const results = await Promise.allSettled(batch.map((n) => lookupRepo(n, headers)));
+  results.forEach((r, k) => (r.status === 'fulfilled' ? curatedFound.push({ ...r.value, fullName: batch[k] }) : console.log(`::warning::curated ${batch[k]}: ${(r.reason as Error).message}`)));
+}
+if (curatedFound.length) refreshCurated(store, curatedFound);
+if (curatedNamesNow.length) console.log(`curated: ${curatedFound.length} of ${curatedNamesNow.length} read from GitHub`);
 console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.length} tagged '${TOPIC}', and ${ownRepos.length} official of ${official.length} in ${OFFICIAL_OWNER} (${fetchedAt})`);
 
 // The guardrails check: only what is new or changed since its last review.

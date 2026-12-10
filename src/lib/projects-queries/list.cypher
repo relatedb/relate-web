@@ -6,8 +6,8 @@
 // @returns pending boolean Whether it waits for a review.
 // @returns hidden boolean Whether the review or a person hid it.
 // @returns excluded boolean Whether a person excluded it.
-// @returns curated boolean Whether a person added it.
-// @returns official boolean Whether it belongs to the project's own organization.
+// @returns source string 'discovered', 'official' or 'curated'.
+// @returns kind string 'integration', 'tool' or 'app'.
 MATCH (p:Project)
-RETURN p.fullName AS fullName, p.stars AS stars, coalesce(p.listed, false) AS listed, coalesce(p.pending, false) AS pending, coalesce(p.hidden, false) AS hidden, coalesce(p.excluded, false) AS excluded, coalesce(p.curated, false) AS curated, coalesce(p.official, false) AS official
+RETURN p.fullName AS fullName, p.stars AS stars, coalesce(p.listed, false) AS listed, coalesce(p.pending, false) AS pending, coalesce(p.hidden, false) AS hidden, coalesce(p.excluded, false) AS excluded, coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind
 ORDER BY fullName

@@ -28,18 +28,18 @@ technology or a shipping form still holds.
 
 ## Decision
 
-**The graph has three sources of projects, recorded on each: discovered, curated and official.**
+**The graph has three sources of projects, recorded on each as `source`: discovered, curated and official.**
 Discovered is today's: found by the topic search, screened by the model, owned by the refresh. Official
 is the organization's own repositories. Curated is new: added on purpose by a maintainer with the
 CLI of ADR-0078, because the project documents or ships working support for relate in its public
-repository. A curated entry is not unlisted when the search stops returning it, is not screened by the
-model (a person chose it), and has its stars, last push and language read from GitHub directly. A
+repository. A curated entry is not unlisted when the search stops returning it, is never hidden by the
+model (a person chose it; the review still files it under themes and writes its summary), and has its stars, last push and language read from GitHub directly. A
 curated project that is also tagged `relate` is one project, with the curated record winning.
 
 **A curated entry can be a pair: the upstream repository and the fork that maintains the integration.**
 The upstream says what the project is and how well known it is; the fork is where the relate support
 lives and how current it is. They are two repository records joined by an edge, shown as one entry
-that links both, with the upstream's identity and the fork's last push. The fork is not listed apart.
+that links both, with the upstream's identity and the fork's last push. The fork is not listed apart. `add <upstream> --kind <kind> --fork <fork>` records both.
 Pairs are the one place forks are tracked on purpose: the selection that leaves forks out of the
 discovered and official lists does not apply to a fork that is half of a curated entry.
 

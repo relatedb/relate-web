@@ -58,9 +58,10 @@ the particular ones. A discovered project is owned by the refresh: `set` refuses
 fields, and `remove` on one excludes it instead, because the next refresh would bring a deleted one
 back. Only a project added by hand can be deleted outright.
 
-**`add` marks a project `curated`, and `set` takes only what a person owns.** `add <owner/name>` reads the
-repository from GitHub and lists it at once, with `override` set so the review never hides it; the refresh
-unlists what its search no longer finds, but not a `curated` project, and `remove` deletes only that kind.
+**`add` makes a project `curated`, and `set` takes only what a person owns.** `add <owner/name> --kind <kind>`
+reads the repository from GitHub and lists it at once, with `override` set so the review never hides it; the
+refresh unlists what its search no longer finds, but not a curated project, and `remove` deletes only that
+source (ADR-0079 names the sources, kinds and pairs).
 `set` takes a summary, a description (a curated project's own; a discovered one's belongs to GitHub) and
 themes, which it pins with `themeOverride` so the review leaves them alone. It names the refresh-owned
 fields when it refuses one. `list` and `show` read the flags and the edges; they never write.

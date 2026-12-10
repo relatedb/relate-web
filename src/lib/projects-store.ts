@@ -4,7 +4,9 @@
 //
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
-//              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?})
+//              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?,
+//              source?, kind?, note?, docsUrl?})
+//     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
 //     -[:TAGGED]->(:Topic {name})
@@ -24,6 +26,12 @@
 // project reviewed again but never makes it `pending`: what is shown was screened on its description
 // and stays shown until the new verdict. `summary` is the review's sentence on what it is for. The review also files a project under themes (projects.ts THEMES);
 // a person who sets the themes by hand sets `themeOverride`, and a review leaves them alone.
+//
+// `source` is where a project came from (ADR-0079): `discovered` by the topic search, `official` (the
+// organization's own) or `curated`, added on purpose with `npm run projects -- add`. A curated project is
+// not unlisted when the search stops returning it, is never hidden by the model, and has its stars and
+// last push read from GitHub directly (`refreshCurated`); if the search also finds it, the curated record wins.
+// `kind` is integration, tool or app (none: an app), set by a person.
 //
 // `excluded` is a person's decision to keep a repository out (ADR-0078, `npm run projects -- exclude`):
 // the refresh does not fetch, read, review or list it, and never clears the flag. A project that was
@@ -70,18 +78,19 @@ export const contentKey = (p: Pick<Project, 'fullName' | 'description' | 'topics
 export function upsert(store: Store, all: Project[], fetchedAt: string): void {
   const out = excludedNames(store);
   const listings = all.filter((p) => !out.has(p.fullName.toLowerCase()));
-  const known = new Map<string, { reviewedKey: string | null; pending: boolean }>();
-  for (const r of exec(store.conn, 'known-projects')) known.set(r.fullName, { reviewedKey: r.reviewedKey ?? null, pending: r.pending === true });
+  const known = new Map<string, { reviewedKey: string | null; pending: boolean; source: string | null }>();
+  for (const r of exec(store.conn, 'known-projects')) known.set(r.fullName, { reviewedKey: r.reviewedKey ?? null, pending: r.pending === true, source: r.source ?? null });
   transaction(store, (run) => {
     for (const s of SCHEMA) run(s);
     for (const p of listings) {
       const owner = p.fullName.split('/')[0];
       const key = contentKey(p);
       const was = known.get(p.fullName);
+      if (was?.source === 'curated') continue; // a curated project is one project, and the curated record wins
       // The project's own repositories are not screened by the model.
       const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
       const fullName = p.fullName;
-      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, key, pending, official: p.official === true });
+      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, key, pending, source: p.official ? 'official' : 'discovered' });
       if (p.readme) run('set-readme', { fullName, key: p.readme.key, at: p.readme.pushedAt });
       run('link-owner', { fullName, owner });
       if (p.language) run('link-language', { fullName, language: p.language });
@@ -156,7 +165,27 @@ export type Scope = 'community' | 'official';
 /** The listed, not hidden projects of a scope (the community's by default) in the order of a ranking. */
 export function ranked(store: Store, by: Ranking, scope: Scope = 'community'): Project[] {
   const rows = runQuery(store, `ranked-${by}`, { official: scope === 'official' });
-  return rows.map((p) => ({ ...p, themes: ((p.themes as string[] | null) ?? []).slice().sort() })) as Project[];
+  return rows.map(({ forkFullName, forkUrl, ...p }) => ({ ...p, themes: ((p.themes as string[] | null) ?? []).slice().sort(), fork: forkFullName ? { fullName: forkFullName, url: forkUrl } : null })) as Project[];
+}
+
+/** The curated repositories, a pair's fork included. */
+export function curatedNames(store: Store): string[] {
+  return runQuery(store, 'curated-names').map((r) => r.fullName as string);
+}
+
+/**
+ * Brings the curated projects' stars, last push, language and topics in line with what GitHub says,
+ * in one transaction. Their descriptions, kinds and notes are a person's and stay.
+ */
+export function refreshCurated(store: Store, found: Project[]): void {
+  transaction(store, (run) => {
+    for (const p of found) {
+      const fullName = p.fullName;
+      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt });
+      if (p.language) run('link-language', { fullName, language: p.language });
+      if (p.topics?.length) run('link-topics', { fullName, topics: p.topics });
+    }
+  });
 }
 
 /** The day of the last refresh, or null for a store that has never been refreshed. */

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.ts';
-import { applyVerdicts, excludedNames, openStore, ranked, toReview, upsert, type Store } from './projects-store.ts';
+import { applyVerdicts, curatedNames, excludedNames, openStore, ranked, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
 import { select, type Project, type RawRepo } from './projects.ts';
 
@@ -80,7 +80,7 @@ test('find ignores case, as GitHub’s names do', () => {
 const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, category: null, reason: null, themes, summary });
 const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, category: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
 const found = (fullName: string): Project => ({ fullName, url: `https://github.com/${fullName}`, description: 'A graph thing', stars: 7, language: 'Rust', pushedAt: '2026-12-01T00:00:00Z', topics: ['graph'] });
-const lookup = async (n: string) => found(n);
+const lookup = async (n: string) => ({ ...found(n), pushedAt: n === 'relatedb/framework' ? '2026-12-08T00:00:00Z' : '2026-12-01T00:00:00Z' });
 const verb = (store: Store, verbName: string, name?: string, extra: Partial<Args> = {}) => runVerb(store, { verb: verbName, name, rest: [], ...extra }, { lookup });
 
 /** Shown, model-hidden, shown without a theme, excluded, and added by hand, with the refresh day set. */
@@ -89,15 +89,17 @@ async function fixture(): Promise<Store> {
   upsert(store, select([repo('a/shown'), repo('a/hid'), repo('a/plain'), repo('b/out')]), '2026-11-27');
   applyVerdicts(store, [ok('a/shown', ['software'], 'Does a thing.'), hide('a/hid'), ok('a/plain', [])], '2026-11-27');
   await verb(store, 'exclude', 'b/out', { reason: 'not a project' });
-  await verb(store, 'add', 'c/added');
+  await verb(store, 'add', 'c/added', { kind: 'integration', note: 'Ships a driver.', docs: 'https://example.com/docs' });
+  await verb(store, 'add', 'u/framework', { kind: 'integration', fork: 'relatedb/framework' }); // a pair
   return store;
 }
 
 const SAMPLES: Record<string, Record<string, string | number | boolean | string[] | null>> = {
-  add: { fullName: 'd/new', url: 'https://github.com/d/new', description: '', stars: 1, pushedAt: '2026-12-01T00:00:00Z', key: 'k' },
+  add: { fullName: 'd/new', url: 'https://github.com/d/new', description: '', stars: 1, pushedAt: '2026-12-01T00:00:00Z', key: 'k', kind: 'tool', note: null, docsUrl: null },
   'add-themes': { fullName: 'a/plain', themes: ['media'] },
   'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, category: null, summary: 'x' },
   'clear-themes': { fullName: 'a/plain' },
+  'curated-names': {},
   exclude: { fullName: 'a/plain', reason: null },
   excluded: {},
   find: { fullName: 'A/SHOWN' },
@@ -107,16 +109,22 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'link-language': { fullName: 'a/plain', language: 'Go' },
   'link-owner': { fullName: 'a/plain', owner: 'a' },
   'link-topics': { fullName: 'a/plain', topics: ['x'] },
+  'link-fork': { fullName: 'c/added', fork: 'a/plain' },
   list: {},
   'pin-themes-add': { fullName: 'a/plain', themes: ['media'] },
   'pin-themes-clear': { fullName: 'a/plain' },
   'ranked-activity': { official: false },
   'ranked-stars': { official: false },
   readmes: {},
+  'refresh-curated': { fullName: 'c/added', stars: 9, pushedAt: '2026-12-05T00:00:00Z' },
   'refresh-day': {},
   remove: { fullName: 'c/added' },
+  'remove-fork': { fullName: 'u/framework' },
   'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
+  'set-docs': { fullName: 'c/added', docsUrl: null },
+  'set-kind': { fullName: 'a/plain', kind: 'tool' },
+  'set-note': { fullName: 'c/added', note: null },
   'set-readme': { fullName: 'a/plain', key: null, at: '2026-12-01T00:00:00Z' },
   'set-summary': { fullName: 'a/plain', summary: null },
   show: { fullName: 'a/shown' },
@@ -125,7 +133,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'touch-refresh': { at: '2026-12-02' },
   'unlist-missing': { names: ['a/shown'] },
   unthemed: {},
-  'upsert-project': { fullName: 'a/plain', url: 'https://github.com/a/plain', description: 'd', stars: 2, pushedAt: '2026-12-01T00:00:00Z', key: 'k', pending: false, official: false },
+  'upsert-project': { fullName: 'a/plain', url: 'https://github.com/a/plain', description: 'd', stars: 2, pushedAt: '2026-12-01T00:00:00Z', key: 'k', pending: false, source: 'discovered' },
   'verdict-state': { fullName: 'a/shown' },
 };
 
@@ -149,12 +157,12 @@ test('the refresh leaves an added project listed, and the page never shows an ex
   upsert(store, select([repo('a/shown'), repo('a/hid'), repo('a/plain'), repo('b/out')]), '2026-11-28');
   const listed = runQuery(store, 'list').filter((r) => r.listed).map((r) => r.fullName);
   assert.ok(listed.includes('c/added') && !listed.includes('b/out'));
-  assert.deepEqual(ranked(store, 'stars').map((p) => p.fullName).sort(), ['a/plain', 'a/shown', 'c/added']);
+  assert.deepEqual(ranked(store, 'stars').map((p) => p.fullName).sort(), ['a/plain', 'a/shown', 'c/added', 'u/framework']); // the pair's fork is not listed apart
 });
 
 test('add reads the repository, keeps the stored spelling, and is idempotent', async () => {
   const store = await fixture();
-  await verb(store, 'add', 'C/Added');
+  await verb(store, 'add', 'C/Added', { kind: 'integration' });
   assert.equal(runQuery(store, 'list').filter((r) => String(r.fullName).toLowerCase() === 'c/added').length, 1);
   assert.deepEqual(runQuery(store, 'show', { fullName: 'c/added' })[0].topics, ['graph']);
 });
@@ -189,8 +197,51 @@ test('remove deletes an added project and excludes a discovered one', async () =
 test('list filters by flag and show prints what is set', async () => {
   const store = await fixture();
   assert.deepEqual((await verb(store, 'list', undefined, { only: 'excluded' })), ['b/out  1★  pending  excluded', '1 excluded']);
-  assert.ok((await verb(store, 'list')).includes('c/added  7★  curated'));
+  assert.ok((await verb(store, 'list')).includes('c/added  7★  curated  integration'));
   assert.ok((await verb(store, 'show', 'a/shown')).includes('themes: software'));
   await assert.rejects(verb(store, 'list', undefined, { only: 'nope' }), UsageError);
   await assert.rejects(verb(store, 'frobnicate'), /unknown verb/);
+});
+
+test('add needs a kind, and a curated project carries its kind, note and docs link', async () => {
+  const store = await fixture();
+  await assert.rejects(verb(store, 'add', 'd/new'), /needs --kind/);
+  await assert.rejects(verb(store, 'add', 'd/new', { kind: 'gadget' }), /needs --kind/);
+  const c = ranked(store, 'stars').find((p) => p.fullName === 'c/added');
+  assert.deepEqual([c?.source, c?.kind, c?.note, c?.docsUrl, c?.fork], ['curated', 'integration', 'Ships a driver.', 'https://example.com/docs', null]);
+  assert.equal(ranked(store, 'stars').find((p) => p.fullName === 'a/shown')?.kind, 'app'); // a discovered project is an app
+  await verb(store, 'set', 'c/added', { rest: ['kind=tool', 'note=Reads graphs.', 'docs='] });
+  const after = ranked(store, 'stars').find((p) => p.fullName === 'c/added');
+  assert.deepEqual([after?.kind, after?.note, after?.docsUrl], ['tool', 'Reads graphs.', null]);
+  await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['note=x'] }), /not added on purpose/);
+  await assert.rejects(verb(store, 'set', 'c/added', { rest: ['kind=gadget'] }), /kind is one of/);
+});
+
+test('a pair is one entry: the upstream’s identity, the fork’s last push, and both go together', async () => {
+  const store = await fixture();
+  const pair = ranked(store, 'activity').filter((p) => p.fullName === 'u/framework' || p.fullName === 'relatedb/framework');
+  assert.equal(pair.length, 1);
+  assert.deepEqual([pair[0].fullName, pair[0].pushedAt, pair[0].fork?.fullName], ['u/framework', '2026-12-08T00:00:00Z', 'relatedb/framework']);
+  await verb(store, 'remove', 'u/framework');
+  assert.deepEqual(runQuery(store, 'list').map((r) => r.fullName).filter((n) => String(n).endsWith('/framework')), []); // the fork goes with it
+});
+
+test('a curated project survives a refresh that does not return it, and the curated record wins when the search finds it', async () => {
+  const store = await fixture();
+  runQuery(store, 'set-description', { fullName: 'c/added', description: 'By hand.' });
+  upsert(store, select([repo('a/shown'), repo('c/added'), repo('a/plain')]), '2026-11-28'); // the search finds c/added, not u/framework
+  const by = new Map(runQuery(store, 'list').map((r) => [r.fullName, r]));
+  assert.equal(by.get('u/framework')?.listed, true);
+  assert.equal(by.get('relatedb/framework')?.listed, true);
+  assert.deepEqual([by.get('c/added')?.source, by.get('c/added')?.pending], ['curated', false]);
+  assert.equal(runQuery(store, 'show', { fullName: 'c/added' })[0].description, 'By hand.');
+  assert.equal(toReview(store).some((i) => i.fullName === 'c/added'), true); // still read for themes and a summary
+});
+
+test('refreshCurated updates stars, last push and edges from GitHub and leaves a person’s words alone', async () => {
+  const store = await fixture();
+  refreshCurated(store, [{ ...found('c/added'), stars: 99, pushedAt: '2026-12-09T00:00:00Z', language: 'Go', topics: ['x'] }]);
+  const c = runQuery(store, 'show', { fullName: 'c/added' })[0];
+  assert.deepEqual([c.stars, c.pushedAt, c.language, c.topics, c.note], [99, '2026-12-09T00:00:00Z', 'Go', ['x'], 'Ships a driver.']);
+  assert.deepEqual(curatedNames(store), ['c/added', 'relatedb/framework', 'u/framework']);
 });

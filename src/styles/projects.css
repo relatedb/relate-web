@@ -39,6 +39,8 @@
 .projects-list h2 { margin: 0; font: 500 19px/1.3 var(--font); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .projects-list h2 a { text-decoration: none; }
 .projects-desc { margin: 6px 0 0; color: var(--ink-muted); line-height: 24px; overflow-wrap: anywhere; }
+.projects-note { margin: 6px 0 0; color: var(--ink); line-height: 24px; overflow-wrap: anywhere; }
+.projects-kind { color: var(--ink); font-weight: 500; }
 .projects-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font: 400 13px/18px var(--mono); color: var(--ink-muted); }
 .projects-empty.is-empty { display: block; }
 .projects-empty { display: none; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); }
