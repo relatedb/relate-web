@@ -304,6 +304,7 @@ test('scanBadges reads plain, encoded and mixed-case badge addresses, once each'
     '[![x](https://relatedb.ai/badges/hackathon-26-first/Acme/Tool.svg)](https://relatedb.ai/projects/hackathon-26/)',
     '![y](https://img.shields.io/endpoint?url=https%3A%2F%2Frelatedb.ai%2Fbadges%2Fhackathon-26-second%2Facme%2Fother.json)',
     'https://relatedb.ai/badges/hackathon-26-first/acme/tool.json',
+    'https://relatedb.ai/badges/hackathon-26-first/acme/tool.compact.svg',
     'https://relatedb.ai/projects/hackathon-26/',
   ].join('\n');
   assert.deepEqual(scanBadges(raw), [
@@ -339,6 +340,9 @@ test('badges: the address is lowercase, the SVG and JSON carry the words, and he
   const { label, message } = badgeText({ title: 'First place', rank: 1 }, 'Relate Hackathon 2026');
   assert.equal(message, '1st place');
   const svg = badgeSvg(label, '<&>', 'gold');
+  assert.match(badgeSvg(label, message, 'gold', true, '1st'), /<circle[^>]*>.*>1st</s);
+  assert.doesNotMatch(badgeSvg(label, message, 'gold'), /<circle/);
+  assert.doesNotMatch(svg, /<text[^>]*>Relate Hackathon/); // the glyph stands for the word
   assert.match(svg, /aria-label="Relate Hackathon 2026: &lt;&amp;&gt;"/);
   assert.deepEqual(badgeJson(label, message, 'gold'), { schemaVersion: 1, label, message, color: 'EF9F27', labelColor: '444441' });
   const store = await fixture();
