@@ -8,12 +8,13 @@
 // @param description string Its description, empty when it has none.
 // @param stars number Its stars.
 // @param pushedAt string The time of its last push.
+// @param createdAt string? The time the repository was created.
 // @param key string The hash of the text the review reads.
 // @param kind string 'integration', 'tool' or 'app'.
 // @param note string? One sentence on how it supports relate.
 // @param docsUrl string? Where that support is documented.
 MERGE (p:Project {fullName: $fullName})
-SET p.url = $url, p.description = $description, p.stars = $stars, p.pushedAt = $pushedAt, p.contentKey = $key,
+SET p.url = $url, p.description = $description, p.stars = $stars, p.pushedAt = $pushedAt, p.createdAt = $createdAt, p.contentKey = $key,
     p.listed = true, p.pending = false, p.source = 'curated', p.override = true, p.kind = $kind, p.note = $note, p.docsUrl = $docsUrl,
     p.excluded = false, p.excludedReason = null
 WITH p

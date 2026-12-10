@@ -7,10 +7,10 @@ import { ranked, type Scope, type Store } from './projects-store.ts';
 export interface Item { p: Project; activity: number; stars: number }
 export interface ScopedList { scope: { id: Scope; label: string }; items: Item[] }
 
-export function listsFor(store: Store, scopes: readonly { id: Scope; label: string }[], topics?: string[], leaveOut: Set<string> = new Set()): ScopedList[] {
+export function listsFor(store: Store, scopes: readonly { id: Scope; label: string }[], topics?: string[], leaveOut: Set<string> = new Set(), created?: { from: string; to: string }): ScopedList[] {
   return scopes.map((scope) => {
-    const byActivity = ranked(store, 'activity', scope.id, topics).filter((p) => !leaveOut.has(p.fullName));
-    const starRank = new Map(ranked(store, 'stars', scope.id, topics).filter((p) => !leaveOut.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
+    const byActivity = ranked(store, 'activity', scope.id, topics, created).filter((p) => !leaveOut.has(p.fullName));
+    const starRank = new Map(ranked(store, 'stars', scope.id, topics, created).filter((p) => !leaveOut.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
     return { scope, items: byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 })) };
   });
 }

@@ -290,6 +290,24 @@ test('ranked takes a topic scope, matching any of the topics case-insensitively'
   assert.deepEqual(names(['nothing']), []);
 });
 
+test('ranked takes a creation window that also admits a project without a topic, by UTC day, ends included', async () => {
+  const store = openStore(':memory:');
+  const made = (n: string, created_at?: string, topics = ['relate']) => ({ ...repo(n), topics, created_at });
+  upsert(store, select([
+    made('a/tagged', '2026-09-01T00:00:00Z', ['relate', 'hackathon']),
+    made('a/first-day', '2026-11-11T00:00:00Z'),
+    made('a/last-day', '2026-12-12T23:59:59Z'),
+    made('a/before', '2026-11-10T23:59:59Z'),
+    made('a/after', '2026-12-13T00:00:00Z'),
+    made('a/unknown'),
+  ]), '2026-12-10');
+  applyVerdicts(store, ['a/tagged', 'a/first-day', 'a/last-day', 'a/before', 'a/after', 'a/unknown'].map((n) => ok(n)), '2026-12-10');
+  const window = { from: '2026-11-11', to: '2026-12-12' };
+  const names = (w?: typeof window) => ranked(store, 'stars', 'community', ['hackathon'], w).map((p) => p.fullName).sort();
+  assert.deepEqual(names(), ['a/tagged']);
+  assert.deepEqual(names(window), ['a/first-day', 'a/last-day', 'a/tagged']);
+});
+
 test('winnersOf places a project by its best award, once, whatever its topics', async () => {
   const store = await fixture(); // a/shown holds first place; neither project carries an event topic
   await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-third'] });

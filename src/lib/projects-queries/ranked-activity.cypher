@@ -7,6 +7,7 @@
 // @returns stars number Its stars.
 // @returns language string? Its main language.
 // @returns pushedAt string The time of its last push; a pair's is the fork's.
+// @returns createdAt string? The time the repository was created.
 // @returns summary string? The review's sentence on what it is for.
 // @returns themes string[] Theme ids.
 // @returns topics string[] GitHub topics.
@@ -26,6 +27,6 @@ WITH p, l, themes, collect(tp.name) AS topics
 OPTIONAL MATCH (p)-[:AWARDED]->(aw:Award)
 WITH p, l, themes, topics, collect(aw.id) AS awards
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
-RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.summary AS summary, themes, topics, awards,
+RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.createdAt AS createdAt, p.summary AS summary, themes, topics, awards,
        coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, f.fullName AS forkFullName, f.url AS forkUrl
 ORDER BY pushedAt DESC, stars DESC, fullName

@@ -94,7 +94,7 @@ export function upsert(store: Store, all: Project[], fetchedAt: string): void {
       // The project's own repositories are not screened by the model.
       const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
       const fullName = p.fullName;
-      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, key, pending, source: p.official ? 'official' : 'discovered' });
+      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
       if (p.readme) run('set-readme', { fullName, key: p.readme.key, at: p.readme.pushedAt });
       run('link-owner', { fullName, owner });
       if (p.language) run('link-language', { fullName, language: p.language });
@@ -168,13 +168,16 @@ export type Scope = 'community' | 'official';
 
 /**
  * The listed, not hidden projects of a scope (the community's by default) in the order of a ranking.
- * With `topics`, only those that carry any of them (a category selected by topic, ADR-0080).
+ * With `topics`, only those that carry any of them (a category selected by topic, ADR-0080), or, with
+ * `created`, were created in that window of days.
  */
-export function ranked(store: Store, by: Ranking, scope: Scope = 'community', topics?: string[]): Project[] {
+export function ranked(store: Store, by: Ranking, scope: Scope = 'community', topics?: string[], created?: { from: string; to: string }): Project[] {
   const rows = runQuery(store, `ranked-${by}`, { official: scope === 'official' });
   const want = topics && new Set(topics.map((t) => t.toLowerCase()));
+  // Created within the window's UTC days, both ends included: an ISO timestamp compares with a day as text.
+  const inWindow = (at: unknown) => !!created && typeof at === 'string' && at.slice(0, 10) >= created.from && at.slice(0, 10) <= created.to;
   return rows
-    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())))
+    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())) || inWindow(p.createdAt))
     .map(({ forkFullName, forkUrl, ...p }) => ({
       ...p,
       themes: ((p.themes as string[] | null) ?? []).slice().sort(),
@@ -197,7 +200,7 @@ export function refreshCurated(store: Store, found: Project[]): void {
   transaction(store, (run) => {
     for (const p of found) {
       const fullName = p.fullName;
-      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt });
+      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null });
       if (p.language) run('link-language', { fullName, language: p.language });
       if (p.topics?.length) run('link-topics', { fullName, topics: p.topics });
     }

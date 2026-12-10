@@ -26,7 +26,7 @@ export class UsageError extends Error {}
 
 const NAME = /^[\w.-]+\/[\w.-]+$/;
 const ONLY = ['shown', 'hidden', 'pending', 'excluded', 'curated', 'official'];
-const REFRESH_OWNED = 'url, stars, pushedAt, language, topics, and for a discovered project the description';
+const REFRESH_OWNED = 'url, stars, pushedAt, createdAt, language, topics, and for a discovered project the description';
 
 const awardDef = (id?: string) => AWARDS.find((d) => d.id === id) ?? (() => { throw new UsageError(`the award is one of ${AWARDS.map((d) => d.id).join(', ')}`); })();
 
@@ -50,7 +50,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
       const stored = (n: string) => find(store, n)?.fullName ?? n; // keep the stored spelling: no duplicate by case
       const put = (run: (q: string, args: Record<string, string | number | boolean | null | string[]>) => unknown, r: Project, note: string | null) => {
         const fullName = stored(r.fullName);
-        run('add', { fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, key: contentKey({ ...r, fullName }), kind, note, docsUrl: a.docs ?? null });
+        run('add', { fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, key: contentKey({ ...r, fullName }), kind, note, docsUrl: a.docs ?? null });
         run('link-owner', { fullName, owner: fullName.split('/')[0] });
         if (r.language) run('link-language', { fullName, language: r.language });
         if (r.topics?.length) run('link-topics', { fullName, topics: r.topics });

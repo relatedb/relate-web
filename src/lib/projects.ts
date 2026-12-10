@@ -10,6 +10,8 @@ export interface Project {
   language: string | null;
   /** ISO timestamp of the last push. */
   pushedAt: string;
+  /** ISO timestamp the repository was created at; absent until a refresh has read it. */
+  createdAt?: string;
   /** The repository's topics, lowercase and sorted (set by `select`; not read back for the page). */
   topics?: string[];
   /**
@@ -53,6 +55,11 @@ export interface Category {
   description: string;
   /** GitHub topics that put a project in the category, the event's own tag first and then the spellings people use instead. */
   topics: string[];
+  /**
+   * A window of creation dates (UTC days, both ends included) that also puts a community project in the
+   * category, with or without a topic: an event's entry is not always tagged, but it was made during the event.
+   */
+  created?: { from: string; to: string };
   /** The event whose awards open the page with a hero of winners. */
   event?: string;
   /** A short paragraph about the category, with where to read more. */
@@ -66,6 +73,7 @@ export const CATEGORIES: Category[] = [
     label: 'Relate Hackathon 2026',
     description: 'Projects built for the Relate Hackathon 2026, with its winners.',
     topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
+    created: { from: '2026-11-11', to: '2026-12-12' },
     event: 'hackathon-26',
     about: {
       text: 'A month-long online event celebrating the launch of Relate by Neo4j at NODES 2026. The challenge, "Context, connected": build a project that shows how connected data helps agents, apps, or people find and use the relationships that matter.',
@@ -107,6 +115,7 @@ export interface RawRepo {
   stargazers_count: number;
   language: string | null;
   pushed_at: string;
+  created_at?: string;
   fork: boolean;
   archived: boolean;
   private?: boolean;
@@ -183,6 +192,7 @@ export function select(raw: RawRepo[]): Project[] {
       stars: r.stargazers_count,
       language: r.language,
       pushedAt: r.pushed_at,
+      createdAt: r.created_at,
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
     });
   }

@@ -16,11 +16,11 @@ export function getStaticPaths() {
 
 const { category } = Astro.props;
 const store = openStore(undefined, { readOnly: true });
-const members = ranked(store, 'stars', 'community', category.topics);
+const members = ranked(store, 'stars', 'community', category.topics, category.created);
 // A winner is shown whether or not it carries the event's topic: the topic is recommended, not required, of an entry.
 const everyone = ranked(store, 'stars', 'community');
 const winners = category.event ? winnersOf(everyone, category.event) : [];
-const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)));
+const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)), category.created);
 const total = members.length;
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const refreshed = fetchedAt(store);
