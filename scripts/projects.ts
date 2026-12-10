@@ -9,7 +9,7 @@ import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
 import { THEMES } from '../src/lib/projects.ts';
 import { lookupRepo } from '../src/lib/projects-lookup.ts';
-import { applyVerdicts, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, refreshCurated, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
+import { applyVerdicts, badgeFlags, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, recordBadgeClaims, refreshCurated, themeSummary, toReview, unshownAwards, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -57,9 +57,11 @@ const toRead = community.filter((p) => known.get(p.fullName)?.pushedAt !== p.pus
 const read = await fetchReadmes(toRead, headers);
 const excerpts = new Map<string, string>();
 const readmeErrors: string[] = [];
+const badgeClaims = new Map<string, string[]>(); // the award badges each README read this run points at
 for (const p of community) {
   const r: ReadmeResult | undefined = read.get(p.fullName);
   if (!r) continue;
+  if (r.status !== 'error') badgeClaims.set(p.fullName, (r.badges ?? []).map((c) => `${c.award}|${c.repo}`));
   if (r.status === 'ok') {
     p.readme = { key: r.key, pushedAt: p.pushedAt };
     excerpts.set(p.fullName, r.excerpt);
@@ -82,6 +84,17 @@ if (raw.length > 0 && projects.length === ownRepos.length) throw new Error(`the 
 const fetchedAt = new Date().toISOString().slice(0, 10);
 upsert(store, projects, fetchedAt);
 
+// Award badges (ADR-0080): the claims in the READMEs read this run are recorded, and every claim that
+// does not hold up is reported, with the awards a project holds but nobody can see. Reported only.
+recordBadgeClaims(store, badgeClaims);
+const flags = badgeFlags(store);
+const unseen = unshownAwards(store);
+for (const f of flags) console.log(`::warning::badge ${f.fullName} embeds ${f.award} ${f.kind === 'unearned' ? 'without holding it' : `issued to ${f.repo}`}`);
+for (const u of unseen) console.log(`::warning::award ${u.award} is held by ${u.fullName}, which is not shown`);
+const badgeSummary: string[] = [];
+if (flags.length) badgeSummary.push(`- ${flags.length} award badge claim(s) do not hold up (a person decides what each means):`, ...flags.map((f) => `  - \`${f.fullName}\` embeds \`${f.award}\` ${f.kind === 'unearned' ? 'without holding it' : `issued to \`${f.repo}\``}`));
+if (unseen.length) badgeSummary.push(`- ${unseen.length} award(s) held by a project that is not shown: ${unseen.map((u) => `\`${u.fullName}\` (${u.award})`).join(', ')}`);
+
 // Curated projects are not found by the search: their stars, last push, language and topics are read
 // from GitHub directly. A lookup that fails (renamed, archived, private) changes nothing and is reported.
 const curatedFound: Awaited<ReturnType<typeof lookupRepo>>[] = [];
@@ -96,7 +109,7 @@ if (curatedNamesNow.length) console.log(`curated: ${curatedFound.length} of ${cu
 console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.length} tagged '${TOPIC}', and ${ownRepos.length} official of ${official.length} in ${OFFICIAL_OWNER} (${fetchedAt})`);
 
 // The guardrails check: only what is new or changed since its last review.
-const summary: string[] = [];
+const summary: string[] = [...badgeSummary];
 const items = toReview(store);
 // The excerpt of each project to review: read this run, or read now (never read, or a review that failed before).
 const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && (known.get(n)?.key ?? null) !== null);

@@ -79,3 +79,7 @@
 .projects-hero li { padding: 16px 0 20px; }
 .projects-hero li + li { border-top: 1px solid var(--line); }
 .projects-hero h3 { margin: 8px 0 0; font-size: 18px; line-height: 26px; overflow-wrap: anywhere; }
+
+.projects-embed { margin: 0.4rem 0; font-size: 0.85rem; }
+.projects-embed summary { cursor: pointer; }
+.projects-embed pre { margin: 0.3rem 0 0.6rem; overflow-x: auto; }

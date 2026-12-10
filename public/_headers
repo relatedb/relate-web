@@ -12,3 +12,9 @@
   Link: </llms.txt>; rel="describedby"; type="text/plain"
   Link: </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"
   Link: </docs/>; rel="service-doc"; type="text/html"
+
+# The award badges (ADR-0080) are embedded in other sites' READMEs and read by shields.io.
+/badges/*
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff

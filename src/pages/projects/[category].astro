@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, THEMES } from '../../lib/projects.ts';
+import { badgePath, badgeText, embedMarkdown } from '../../lib/badges.ts';
 import { listsFor, winnersOf } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 
@@ -44,6 +45,15 @@ const day = (iso: string) => fmt.format(new Date(iso));
                   {held.map((d) => <span class="projects-award" data-rank={d.rank}>{d.title}</span>)}
                 </p>
                 <h3><a href={p.url} rel="noopener">{p.fullName}</a></h3>
+                <details class="projects-embed">
+                  <summary>Badge for the README</summary>
+                  {held.map((d) => (
+                    <>
+                      <img src={`${badgePath(d.id, p.fullName)}.svg`} alt={`${badgeText(d, category.label).label}: ${badgeText(d, category.label).message}`} height="20" />
+                      <pre><code>{embedMarkdown(d, category.label, p.fullName, `/projects/${category.id}/`)}</code></pre>
+                    </>
+                  ))}
+                </details>
                 {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
                 {p.themes && p.themes.length > 0 && (
                   <p class="projects-themes" aria-label="Themes">
