@@ -1,0 +1,80 @@
+# ADR-0080: Events are collections selected by topic, and awards are badges on projects
+
+Status: Proposed
+
+Date: 2026-12-10
+
+## Context
+
+`/projects/` is becoming a catalogue with categories (ADR-0079). A category there groups themes and
+kinds: what a project is for and what it is to relate. The relate hackathon is ending, and its page
+needs something neither covers. Its members are the projects a participant tagged for the event, and
+its heart is a set of winners and prizes that people decide. Of the roughly 565 listed projects, about
+455 carry the event's topic, `relate-neo4j-hackathon`. A few dozen more carry a variant, `relate-hackathon`
+or `hackathon`, that a participant may have typed instead.
+
+Membership in an event is a third axis, not a theme (ADR-0076: a theme is a purpose) and not a kind.
+Winning is a fact: it is decided once, by people, and must outlast the event, so it belongs with the
+project in the graph (ADR-0078) and must not be lost when the daily refresh rewrites the rest. The
+page has nowhere to say it, and a hero section of winners needs data to read.
+
+## Decision
+
+**A category may select its members by topic, in addition to themes and kinds.** The category definition
+in code (ADR-0079) gains a list of topics, and a project belongs when it carries any of them. The first
+event is `hackathon-26`, at `/projects/hackathon-26/`, taking `relate-neo4j-hackathon` and the two
+variants. The rule is the topic as the last refresh read it, with no freeze at a deadline: a repository
+tagged later joins, one that drops the tag leaves, and a stray (the generic `hackathon` will catch some)
+is removed with `exclude`. A project must still carry `relate`, since that is how the refresh finds it.
+Later events are a further collection defined the same way.
+
+**An award is a node, and a project holds it by an edge.** `(:Project)-[:AWARDED]->(:Award)`, where an
+award has an `id`, the `event` it belongs to, a `title`, and for a ranked place a `rank`. Both kinds are
+awards: a ranked place (first, second, third) and a named award ("best use of relate"). A project may
+hold several; a named award may go to several projects; a ranked place is held by at most one project in
+an event, and the CLI refuses to give one twice. The definitions (id, event, title, rank, order) are in
+code beside the categories, as the themes are, because the set is small and named by people and a
+typo in a stored label must not create an award. Which awards exist is decided with the judging, and
+each is added by a small change to that list.
+
+**Awards are written by the CLI and never by the refresh.** `award <owner/name> <award-id>` adds the edge,
+`unaward` removes it and `awards` lists them (ADR-0078, an open verb set). The refresh and the review
+never create, change or delete an `AWARDED` edge. Because a verb is idempotent, an award pull request that
+collides with a refresh on `graph.json` is resolved as ADR-0078 says: take the base's file and run the
+commands again. `award` warns when the project is not shown (hidden, excluded or unlisted), since a
+winner nobody can see is a mistake to catch while the person who judged is still there.
+
+**A badge shows wherever the project does.** Every list item and the spotlight carry a project's awards
+as badges, on `/projects/` as on the event's page, so recognition outlasts the event.
+
+**A collection with awards opens with a hero of its winners.** The hero lists ranked places in order of
+rank, then named awards in the order of their definitions, each project with its badges, summary and
+themes. A project that holds several is shown once, under its best place. Each project appears once on the
+page, so the list below leaves out the hero's. With no awards recorded the hero is not rendered, and the
+page ships before the judging and fills in after it.
+
+## Alternatives considered
+
+- **A badge as a list of strings on the project.** The least to store. Rejected: nothing validates a
+  name, there is no title or order to draw from, and the winners of an event cannot be read as a set.
+- **Winners written into the page's code.** No new data. Rejected: a winner is a fact about a project that
+  every list should show, it cannot be applied by the CLI or replayed after a collision, and a code change
+  per award is a worse fit than a command.
+- **The event as a theme or a kind.** Reuses an existing axis. Rejected: ADR-0076 keeps a theme to what a
+  project is for, and an event says nothing about what a project is or does.
+- **Freeze membership at the deadline.** A stable list. Rejected: it needs a second mechanism to
+  snapshot, and the topic with `exclude` already gives a person the last word.
+- **A separate site for the event.** Free design. Rejected: it duplicates the list, filters and refresh
+  this page already has, and the winners' badges would not show in the catalogue.
+
+## Consequences
+
+- A category definition gains `topics`, and the ranked queries gain a topic scope; the sitemap and the
+  landing page link `/projects/hackathon-26/`.
+- The graph gains `Award` nodes and `AWARDED` edges, three query files for the verbs (ADR-0078), and
+  checks that the refresh leaves an award on a project that falls out of the search.
+- A test holds that a ranked place is not given twice, that the hero shows each winner once, in order,
+  and that the list below omits them.
+- Winners are recorded after judging in a small pull request by the maintainers; no data waits on code.
+- Still open: the award names, whether a category other than an event shows a hero, and how a past event
+  appears on the landing page once it is over.
