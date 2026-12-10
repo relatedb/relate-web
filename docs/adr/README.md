@@ -156,3 +156,4 @@ Copy `template.md`.
 | [0076](0076-projects-browser-from-the-github-relate-topic.md) | The projects browser is a relate graph built from the GitHub `relate` topic | Proposed |
 | [0077](0077-ci-runs-only-the-checks-a-change-can-affect.md) | CI runs only the checks a change can affect | Proposed |
 | [0078](0078-projects-graph-cli-over-cypher-files.md) | The projects graph is edited through a project-local CLI over parameterized `.cypher` files | Proposed |
+| [0079](0079-projects-become-a-catalogue-with-categories-and-curated-entries.md) | `/projects/` becomes a catalogue: categories, kinds and curated entries | Proposed |
