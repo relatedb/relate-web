@@ -15,50 +15,80 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
   bronze: { bg: '#F0997B', fg: '#4A1B0C' },
   named: { bg: '#534AB7', fg: '#FFFFFF' },
 };
-const LABEL = { bg: '#444441', fg: '#F1EFE8' };
 
 export const toneOf = (a: Pick<AwardDef, 'rank'>): Tone => (a.rank === 1 ? 'gold' : a.rank === 2 ? 'silver' : a.rank === 3 ? 'bronze' : 'named');
 
 /** The words of a badge: what it is for, and what was won. A ranked place reads as "1st place". */
-export function badgeText(a: Pick<AwardDef, 'title' | 'rank'>, event: string): { label: string; message: string } {
+export function badgeText(a: Pick<AwardDef, 'title' | 'rank'>, event: string): { label: string; message: string; short?: string } {
   const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-  return { label: event, message: a.rank ? `${ord(a.rank)} place` : a.title };
+  return { label: event, message: a.rank ? `${ord(a.rank)} place` : a.title, short: a.rank ? ord(a.rank) : undefined };
 }
 
 /** `/badges/<award>/<owner>/<repo>` without the extension, lowercase: a static host's paths are case-sensitive. */
 export const badgePath = (awardId: string, fullName: string): string => `/badges/${awardId}/${fullName.toLowerCase()}`;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Verdana at 11px, a little over: the text is fitted to this width, so a browser with another font still fits.
-const width = (s: string) => Math.ceil(s.length * 6.6);
+// Sans-serif at 12px, a little over: the text is fitted to this width, so a browser with another font still fits.
+const width = (s: string) => Math.ceil(s.length * 6.7);
 
-/** The flat badge as SVG. */
-export function badgeSvg(label: string, message: string, tone: Tone): string {
+// The Relate glyph (public/favicon.svg), 292 x 239, drawn 15 wide in the event's node.
+const GLYPH =
+  'M150.094 0C228.424 0 291.934 63.6447 291.934 142.142V229.849C291.934 234.903 287.837 239 282.783 239H198.854C193.8 239 189.703 234.903 189.703 229.849V142.142C189.703 120.259 171.93 102.449 150.094 102.449V0Z' +
+  'M141.84 0C63.5093 0 0 63.6447 0 142.142L0 229.849C0 234.903 4.09702 239 9.15095 239H93.0801C98.134 239 102.231 234.903 102.231 229.849V142.142C102.231 120.259 120.003 102.449 141.84 102.449V0Z';
+const GLYPH_W = 15;
+const GLYPH_SCALE = GLYPH_W / 292;
+
+// Colours switch with the reader's scheme, as GitHub applies prefers-color-scheme to an image: the
+// event's node is the brand blue on light and its light tint on dark.
+const STYLE =
+  '.a{fill:#0A6190}.g{fill:#fff}.e{fill:#fff}.l{stroke:#5F5E5A}.h{fill:#5F5E5A}' +
+  '@media (prefers-color-scheme:dark){.a{fill:#8FE3E8}.g{fill:#0E2A31}.e{fill:#0E2A31}.l{stroke:#B4B2A9}.h{fill:#B4B2A9}}';
+const EDGE = 28; // the edge from one node to the next, head included: as long as the rank circle is wide, in both forms
+const HEAD = 7; // the head is 7 long and 14 tall, so its point is a right angle
+
+/** What the event's node says: the glyph stands for "Relate". */
+export const eventWords = (label: string): string => label.replace(/^Relate\s+/i, '');
+
+/**
+ * The badge as SVG, in the shape of the Cypher pattern `(Relate Hackathon 2026)-->(1st place)`: the
+ * event's node, a short edge, the award's node. `compact` makes the award a circle holding only the
+ * rank ("1st"); a named award has no short form and stays a pill.
+ */
+export function badgeSvg(label: string, message: string, tone: Tone, compact = false, short?: string): string {
   const t = TONES[tone];
-  const lw = width(label) + 12;
-  const rw = width(message) + 12;
-  const total = lw + rw;
-  const text = (s: string, x: number, w: number, fill: string) =>
-    `<text x="${x}" y="14" fill="${fill}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${esc(s)}</text>`;
+  const words = eventWords(label);
+  const n1 = 12 + GLYPH_W + 6 + width(words) + 12;
+  const x2 = n1 + EDGE; // the edge ends where the award's node starts
+  const round = compact && short;
+  const w2 = round ? 28 : width(message) + 24;
+  const total = x2 + w2 + 1;
+  const full = esc(`${label}: ${message}`);
+  const text = (s: string, x: number, w: number, cls: string, fill?: string) =>
+    `<text x="${x}" y="18" ${fill ? `fill="${fill}"` : `class="${cls}"`} textLength="${w}" lengthAdjust="spacingAndGlyphs">${esc(s)}</text>`;
+  const award = round
+    ? `<circle cx="${x2 + 14}" cy="14" r="14" fill="${t.bg}"/><text x="${x2 + 14}" y="18" text-anchor="middle" fill="${t.fg}">${esc(short)}</text>`
+    : `<rect x="${x2}" y="1" width="${w2}" height="26" rx="13" fill="${t.bg}"/>${text(message, x2 + 12, w2 - 24, '', t.fg)}`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="20" role="img" aria-label="${esc(`${label}: ${message}`)}">` +
-    `<title>${esc(`${label}: ${message}`)}</title>` +
-    `<clipPath id="r"><rect width="${total}" height="20" rx="3"/></clipPath>` +
-    `<g clip-path="url(#r)"><rect width="${lw}" height="20" fill="${LABEL.bg}"/><rect x="${lw}" width="${rw}" height="20" fill="${t.bg}"/></g>` +
-    `<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" font-weight="600">` +
-    text(label, 6, lw - 12, LABEL.fg) +
-    text(message, lw + 6, rw - 12, t.fg) +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="28" role="img" aria-label="${full}">` +
+    `<title>${full}</title><style>${STYLE}</style>` +
+    `<rect class="a" x="1" y="1" width="${n1 - 1}" height="26" rx="13"/>` +
+    `<path class="g" transform="translate(12,${(28 - 239 * GLYPH_SCALE) / 2}) scale(${GLYPH_SCALE})" d="${GLYPH}"/>` +
+    `<line class="l" x1="${n1}" y1="14" x2="${x2 - HEAD + 1}" y2="14" stroke-width="1.5"/>` +
+    `<polygon class="h" points="${x2 - HEAD},${14 - HEAD} ${x2},14 ${x2 - HEAD},${14 + HEAD}"/>` +
+    `<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" font-weight="600">` +
+    text(words, 12 + GLYPH_W + 6, width(words), 'e') +
+    award +
     `</g></svg>\n`
   );
 }
 
 /** The endpoint JSON shields.io reads: https://shields.io/badges/endpoint-badge */
 export function badgeJson(label: string, message: string, tone: Tone) {
-  return { schemaVersion: 1, label, message, color: TONES[tone].bg.slice(1), labelColor: LABEL.bg.slice(1) };
+  return { schemaVersion: 1, label, message, color: TONES[tone].bg.slice(1), labelColor: '444441' };
 }
 
 /** The Markdown a winner pastes into a README: the image, linking to the page where winners are listed. */
-export const embedMarkdown = (a: Pick<AwardDef, 'id' | 'title' | 'rank'>, event: string, fullName: string, page: string): string => {
+export const embedMarkdown = (a: Pick<AwardDef, 'id' | 'title' | 'rank'>, event: string, fullName: string, page: string, compact = false): string => {
   const { label, message } = badgeText(a, event);
-  return `[![${label}: ${message}](${BADGE_ORIGIN}${badgePath(a.id, fullName)}.svg)](${BADGE_ORIGIN}${page})`;
+  return `[![${label}: ${message}](${BADGE_ORIGIN}${badgePath(a.id, fullName)}${compact ? '.compact' : ''}.svg)](${BADGE_ORIGIN}${page})`;
 };

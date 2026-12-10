@@ -6,7 +6,7 @@
 
 export interface BadgeClaim { award: string; repo: string }
 
-const URL_RE = /relatedb\.ai\/badges\/([a-z0-9-]+)\/([a-z0-9._-]+)\/([a-z0-9._-]+?)\.(?:svg|json)/gi;
+const URL_RE = /relatedb\.ai\/badges\/([a-z0-9-]+)\/([a-z0-9._-]+)\/([a-z0-9._-]+?)(?:\.compact)?\.(?:svg|json)/gi;
 
 /** The badges a README points at, lowercased and once each. Reads the raw text and its URL-decoded form: an endpoint badge carries our address encoded inside shields.io's. */
 export function scanBadges(raw: string): BadgeClaim[] {

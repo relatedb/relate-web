@@ -83,3 +83,5 @@
 .projects-embed { margin: 0.4rem 0; font-size: 0.85rem; }
 .projects-embed summary { cursor: pointer; }
 .projects-embed pre { margin: 0.3rem 0 0.6rem; overflow-x: auto; }
+
+.projects-embed-img { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.4rem 0 0; }

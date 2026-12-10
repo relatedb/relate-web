@@ -49,8 +49,12 @@ const day = (iso: string) => fmt.format(new Date(iso));
                   <summary>Badge for the README</summary>
                   {held.map((d) => (
                     <>
-                      <img src={`${badgePath(d.id, p.fullName)}.svg`} alt={`${badgeText(d, category.label).label}: ${badgeText(d, category.label).message}`} height="20" />
+                      <p class="projects-embed-img">
+                        <img src={`${badgePath(d.id, p.fullName)}.svg`} alt={`${badgeText(d, category.label).label}: ${badgeText(d, category.label).message}`} height="28" />
+                        <img src={`${badgePath(d.id, p.fullName)}.compact.svg`} alt="" height="28" />
+                      </p>
                       <pre><code>{embedMarkdown(d, category.label, p.fullName, `/projects/${category.id}/`)}</code></pre>
+                      <pre><code>{embedMarkdown(d, category.label, p.fullName, `/projects/${category.id}/`, true)}</code></pre>
                     </>
                   ))}
                 </details>
