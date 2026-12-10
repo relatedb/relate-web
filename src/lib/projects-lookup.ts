@@ -11,6 +11,7 @@ interface Repo {
   stargazers_count: number;
   language: string | null;
   pushed_at: string;
+  created_at?: string;
   archived: boolean;
   private?: boolean;
   topics?: string[];
@@ -31,6 +32,7 @@ export async function lookupRepo(fullName: string, headers: Record<string, strin
     stars: r.stargazers_count,
     language: r.language,
     pushedAt: r.pushed_at,
+    createdAt: r.created_at,
     topics: (r.topics ?? []).map((t) => t.toLowerCase()),
   };
 }
