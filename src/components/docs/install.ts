@@ -64,6 +64,13 @@ export type Piece = { tabs: Tab[] } | { blocks: Block[] } | { label: string; blo
 const REPO = 'https://github.com/relatedb/relate';
 const RELEASES = `${REPO}/releases`;
 export const INSTALL_COMMAND = 'curl -sSfL https://relatedb.ai/install.sh | bash';
+/**
+ * The same install in steps an agent (or a person) can approve one at a time (ADR-0082): the script is saved
+ * to a file, read, then run from the file, which also silences install.sh's "ran from a pipe" notice.
+ */
+export const INSTALL_SCRIPT_PATH = '"${TMPDIR:-/tmp}/relate-install.sh"';
+export const INSTALL_DOWNLOAD_COMMAND = `curl -sSfL https://relatedb.ai/install.sh -o ${INSTALL_SCRIPT_PATH}`;
+export const INSTALL_RUN_COMMAND = `bash ${INSTALL_SCRIPT_PATH}`;
 export const PATH_LINE = 'export PATH="$HOME/.local/bin:$PATH"';
 /** The release signing key, byte-identical to distribution/release-signing-key.pub and the copy pinned in install.sh. */
 export const SIGNING_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgv/GHY5mtv/HopH/J/T7KrTT7eOVFEG2ueT4iRKwbK relate-release';
@@ -239,6 +246,9 @@ function packageTab(v: string): Tab {
 }
 
 /** The page an agent can read for the steps of the setup prompt, and the docs index. */
+/** The page whose Pinned binary steps install a release by hand, for when the installer cannot run. */
+const PINNED_STEPS_URL = 'https://relatedb.ai/docs/get-started/agent-quickstart.md';
+
 export const SETUP_REFERENCES = ['https://relatedb.ai/docs/get-started/agent-quickstart.md', 'https://relatedb.ai/docs/llms.txt'] as const;
 
 /**
@@ -253,10 +263,14 @@ export const SETUP_REFERENCES = ['https://relatedb.ai/docs/get-started/agent-qui
 export function setupPrompt(): string {
   return [
     'Set up relate, the embedded Cypher graph database (relatedb.ai), for me.',
-    `1. Install the CLI with \`${INSTALL_COMMAND}\`, which verifies the release signature and SHA-256 before installing the binary. ` +
-      `On Windows outside WSL, where \`install.sh\` does not run, run \`${WINDOWS_INSTALL_COMMAND_ANY_SHELL}\` instead, which makes the same checks. ` +
+    '1. Install the CLI in separate steps, so each can be reviewed and approved. Never pipe a download into a shell:\n' +
+      `   a. Save the installer with \`${INSTALL_DOWNLOAD_COMMAND}\`.\n` +
+      '   b. Read it. It is a POSIX shell script that verifies the release signature and SHA-256 before installing, and writes only the binary to `~/.local/bin` (the skill step below adds the skill under your agent\'s own directory). Tell me in a sentence what it does.\n' +
+      `   c. Run it with \`${INSTALL_RUN_COMMAND}\`, then delete the file.\n` +
+      `   On Windows outside WSL, where \`install.sh\` does not run, run \`${WINDOWS_INSTALL_COMMAND_ANY_SHELL}\` instead, which makes the same checks; it fetches and runs in one command, so tell me that first. ` +
       `Stop and report any installation failure. If \`relate\` is not found afterwards, run \`${PATH_LINE}\`; on Windows, open a new shell. ` +
-      'Check that `relate --version` runs and report the installed version; additional license text is normal.',
+      'Check that `relate --version` runs and report the installed version; additional license text is normal.\n' +
+      `   If a permission prompt or safety check refuses any step, do not retry it another way or work around it. Say which step was refused and why, and offer these in order: (i) I run \`${INSTALL_COMMAND}\` myself in a terminal (in Claude Code, type \`!\` before the command); (ii) the manual steps that check the signature and SHA-256 by hand, at ${PINNED_STEPS_URL}.`,
     `2. Install the relate skill for your agent with \`relate skill install --agent <name>\` (one of ${SKILL_AGENTS.join(', ')}). ` +
       'Read the installed SKILL.md, then run `relate agent-context` for the command reference of the installed version.',
     '3. Use ./graph.rl. If it already exists, inspect its schema and ask whether I want to query its existing data or import more. ' +

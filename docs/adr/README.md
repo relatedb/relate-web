@@ -159,3 +159,4 @@ Copy `template.md`.
 | [0079](0079-projects-become-a-catalogue-with-categories-and-curated-entries.md) | `/projects/` becomes a catalogue: categories, kinds and curated entries | Proposed |
 | [0080](0080-event-collections-and-awards-on-projects.md) | Events are collections selected by topic, and awards are badges on projects | Proposed |
 | [0081](0081-event-categories-also-admit-projects-created-in-the-event-window.md) | Event categories also admit projects created in the event's window | Proposed |
+| [0082](0082-setup-prompt-installs-in-reviewable-steps.md) | The setup prompt installs in reviewable steps and says what to do when one is refused | Proposed |

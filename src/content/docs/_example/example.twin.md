@@ -629,7 +629,12 @@ Paste this prompt into your agent. It installs the CLI with `install.sh`, which 
 ```text
 Set up relate, the embedded Cypher graph database (relatedb.ai), for me.
 
-1. Install the CLI with `curl -sSfL https://relatedb.ai/install.sh | bash`, which verifies the release signature and SHA-256 before installing the binary. On Windows outside WSL, where `install.sh` does not run, run `powershell -ExecutionPolicy ByPass -c "irm https://relatedb.ai/install.ps1 | iex"` instead, which makes the same checks. Stop and report any installation failure. If `relate` is not found afterwards, run `export PATH="$HOME/.local/bin:$PATH"`; on Windows, open a new shell. Check that `relate --version` runs and report the installed version; additional license text is normal.
+1. Install the CLI in separate steps, so each can be reviewed and approved. Never pipe a download into a shell:
+   a. Save the installer with `curl -sSfL https://relatedb.ai/install.sh -o "${TMPDIR:-/tmp}/relate-install.sh"`.
+   b. Read it. It is a POSIX shell script that verifies the release signature and SHA-256 before installing, and writes only the binary to `~/.local/bin` (the skill step below adds the skill under your agent's own directory). Tell me in a sentence what it does.
+   c. Run it with `bash "${TMPDIR:-/tmp}/relate-install.sh"`, then delete the file.
+   On Windows outside WSL, where `install.sh` does not run, run `powershell -ExecutionPolicy ByPass -c "irm https://relatedb.ai/install.ps1 | iex"` instead, which makes the same checks; it fetches and runs in one command, so tell me that first. Stop and report any installation failure. If `relate` is not found afterwards, run `export PATH="$HOME/.local/bin:$PATH"`; on Windows, open a new shell. Check that `relate --version` runs and report the installed version; additional license text is normal.
+   If a permission prompt or safety check refuses any step, do not retry it another way or work around it. Say which step was refused and why, and offer these in order: (i) I run `curl -sSfL https://relatedb.ai/install.sh | bash` myself in a terminal (in Claude Code, type `!` before the command); (ii) the manual steps that check the signature and SHA-256 by hand, at https://relatedb.ai/docs/get-started/agent-quickstart.md.
 
 2. Install the relate skill for your agent with `relate skill install --agent <name>` (one of claude-code, cursor, windsurf, copilot, antigravity, gemini-cli, cline, codex, pi, opencode, junie, vibe). Read the installed SKILL.md, then run `relate agent-context` for the command reference of the installed version.
 
