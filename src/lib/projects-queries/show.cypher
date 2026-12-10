@@ -1,0 +1,24 @@
+// name: show :read
+// One project's fields and edges.
+// @param fullName string The repository as owner/name.
+// @returns fullName string The name as stored.
+// @returns url string? Its GitHub address.
+// @returns description string? Its description.
+// @returns summary string? The review's sentence on what it is for.
+// @returns stars number? Its stars.
+// @returns pushedAt string? The time of its last push.
+// @returns language string? Its main language.
+// @returns themes string[] Theme ids.
+// @returns topics string[] GitHub topics.
+// @returns excluded boolean Whether a person excluded it.
+// @returns excludedReason string? Why it is excluded.
+// @returns hidden boolean Whether the review or a person hid it.
+// @returns hiddenReason string? Why it was hidden.
+// @returns curated boolean Whether a person added it.
+MATCH (p:Project {fullName: $fullName})
+OPTIONAL MATCH (p)-[:WRITTEN_IN]->(l:Language)
+OPTIONAL MATCH (p)-[:ABOUT]->(th:Theme)
+OPTIONAL MATCH (p)-[:TAGGED]->(tp:Topic)
+WITH p, l, collect(DISTINCT th.id) AS themes, collect(DISTINCT tp.name) AS topics
+RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.summary AS summary, p.stars AS stars, p.pushedAt AS pushedAt, l.name AS language, themes, topics,
+       coalesce(p.excluded, false) AS excluded, p.excludedReason AS excludedReason, coalesce(p.hidden, false) AS hidden, p.hiddenReason AS hiddenReason, coalesce(p.curated, false) AS curated

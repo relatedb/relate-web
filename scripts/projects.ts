@@ -8,7 +8,7 @@ import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
 import { THEMES } from '../src/lib/projects.ts';
-import { applyVerdicts, hiddenByModel, knownReadmes, openStore, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
+import { applyVerdicts, excludedNames, hiddenByModel, knownReadmes, openStore, themeSummary, toReview, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -45,7 +45,9 @@ const ownRepos = selectOfficial(official);
 if (official.length > 0 && ownRepos.length === 0) throw new Error(`the organization lists ${official.length} repositories and the selection kept none: refusing to update the store`);
 
 const store = openStore();
-const community = select(raw);
+const excluded = excludedNames(store);
+const community = select(raw).filter((p) => !excluded.has(p.fullName.toLowerCase()));
+if (excluded.size) console.log(`excluded: ${excluded.size} repositories kept out by hand`);
 
 // READMEs: read for a community project not read yet or pushed since it was. A failed read changes
 // nothing (the stored key stays); a project with neither a description nor a README is left out.

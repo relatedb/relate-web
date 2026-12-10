@@ -52,12 +52,27 @@ a new entry, and the rules below.
 **The verbs start with the classic four and are an open set.** `add` creates a project (idempotent: a
 merge on `fullName`), `list` and `show` read, `set` updates the fields a person owns, and `remove`
 deletes. `set` is deliberately general; more particular verbs sit on top of it where an operation has
-a meaning of its own, such as `hide` and `unhide` (which keep the `override` rules of ADR-0076) or a
-verb that pins a project's themes. A new verb is one more query file with its header and, when it needs
+a meaning of its own, such as `exclude` and `include` (below) or a verb that pins a project's themes. A new verb is one more query file with its header and, when it needs
 one, a line of argument handling; no verb is privileged, and the general ones stay available beside
 the particular ones. A discovered project is owned by the refresh: `set` refuses its refresh-owned
-fields, and `remove` on one hides it instead, because the next refresh would bring a deleted one back.
-Only a project added by hand can be deleted outright.
+fields, and `remove` on one excludes it instead, because the next refresh would bring a deleted one
+back. Only a project added by hand can be deleted outright.
+
+**`add` marks a project `curated`, and `set` takes only what a person owns.** `add <owner/name>` reads the
+repository from GitHub and lists it at once, with `override` set so the review never hides it; the refresh
+unlists what its search no longer finds, but not a `curated` project, and `remove` deletes only that kind.
+`set` takes a summary, a description (a curated project's own; a discovered one's belongs to GitHub) and
+themes, which it pins with `themeOverride` so the review leaves them alone. It names the refresh-owned
+fields when it refuses one. `list` and `show` read the flags and the edges; they never write.
+
+**`exclude <fullName>` is a person's decision to keep a repository out, and the refresh never
+overrides it.** It merges the project, a stub holding only `fullName` when it was never discovered,
+and sets `excluded`, with the reason from `--reason` kept as `excludedReason`; `include` clears both.
+It is not `hidden`, which is the review's verdict on a project's content and may change with it. The
+refresh does not fetch, read, review or list an excluded repository, which is also what stops the next
+discovery from adding it back, and the stored reason is the committed record of why it is absent.
+Hiding by hand is replaced by it: there are no `hide` or `unhide` verbs. The first use is
+`relatedb/.github`, the organization's profile repository.
 
 **Every change to the store goes through the engine, never by editing `graph.json`.** The refresh and
 the CLI are the only writers. A command is idempotent, so a pull request that collides with a refresh
@@ -81,8 +96,9 @@ on `graph.json` is resolved by taking the base branch's file and running the com
 
 ## Consequences
 
-- Cypher moves out of `projects-store.ts` and `scripts/projects.ts` into the directory in the same
-  change; the store module keeps connection handling and transactions.
+- Cypher moves out of `projects-store.ts` into the directory in the same change; the store module keeps
+  connection handling and the order of statements, and `src/lib/projects-queries.ts` loads the files and
+  runs a list of them in one transaction.
 - A test runs every query file against a fixture store, so a header that disagrees with its
   parameters, a write marked read, a column that is not in its `@returns`, a second statement in a file,
   or a file with no statement fails CI.
