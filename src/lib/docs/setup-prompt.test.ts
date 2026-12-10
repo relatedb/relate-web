@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { agentsMd, INSTALL_COMMAND, pieces, SETUP_REFERENCES, setupPrompt, SKILL_AGENTS, tabs } from '../../components/docs/install.ts';
+import { agentsMd, INSTALL_COMMAND, INSTALL_DOWNLOAD_COMMAND, INSTALL_RUN_COMMAND, pieces, SETUP_REFERENCES, setupPrompt, SKILL_AGENTS, tabs } from '../../components/docs/install.ts';
 import { engine, ROOT } from './content.ts';
 import { landingTwin } from './landing.ts';
 
@@ -20,15 +20,29 @@ const SURFACES = ['src/components/Hero.astro', 'src/components/Quickstart.astro'
 
 test('the setup prompt installs the CLI, then the skill, then asks for the data', () => {
   const p = setupPrompt();
-  const cli = p.indexOf(INSTALL_COMMAND);
+  const cli = p.indexOf(INSTALL_DOWNLOAD_COMMAND);
   const skill = p.indexOf('relate skill install --agent');
   const data = p.indexOf('ask me what data to load');
-  assert.ok(cli >= 0, 'the prompt has the install.sh command');
+  assert.ok(cli >= 0, 'the prompt saves install.sh to a file');
   assert.ok(skill > cli, 'the skill is installed after the CLI');
   assert.ok(data > skill, 'the agent asks for the data after the setup');
   assert.match(p, /relate --version/);
   assert.match(p, /relate agent-context/);
   assert.match(p, /Stop and report any installation failure/);
+});
+
+test('the setup prompt installs in steps (save, read, run the file), never piping, with fallbacks when a step is refused (ADR-0082)', () => {
+  const p = setupPrompt();
+  const save = p.indexOf(INSTALL_DOWNLOAD_COMMAND);
+  const read = p.indexOf('b. Read it');
+  const run = p.indexOf(INSTALL_RUN_COMMAND);
+  assert.ok(save >= 0 && read > save && run > read, 'save, then read, then run');
+  assert.match(p, /Never pipe a download into a shell/);
+  // The one-line pipe appears once, as the fallback the user runs, after the refusal rule.
+  assert.equal(p.split(INSTALL_COMMAND).length - 1, 1, 'the pipe is named once');
+  assert.ok(p.indexOf(INSTALL_COMMAND) > p.indexOf('refuses any step'), 'only as a fallback');
+  assert.match(p, /do not retry it another way or work around it/);
+  assert.match(p, /agent-quickstart\.md/, 'the manual steps are the last fallback');
 });
 
 test('the setup prompt protects an existing store and keeps writes to the requested change', () => {
