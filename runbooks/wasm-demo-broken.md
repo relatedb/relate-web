@@ -40,7 +40,7 @@ The cookbook runs steps in a module worker (`src/scripts/cookbook/worker.ts`).
 ## Refresh the WASM from upstream
 
 ```bash
-cd <upstream relate checkout> && bash scripts/build-wasm.sh --mode release     # toolchain 1.88.0, target wasm32-unknown-unknown
+cd <upstream relate checkout> && bash scripts/build-wasm.sh --mode size     # toolchain 1.88.0, target wasm32-unknown-unknown
 # copy surfaces/relate-wasm/pkg/{relate.js,relate.d.ts,relate_bg.wasm,relate_bg.wasm.d.ts,opfs.js,trap.js,snippets} into public/wasm/
 npm run cookbook:check && npm run docs:check
 ```
