@@ -19,7 +19,8 @@ from the rest. ADR-0063 expected this, and noted that a platform could replace t
 Cookiebot replaces the site's own banner. Its script loads with the page on every indexable
 build, shows the banner, stores the choice in its own cookie, and sets the standard consent
 signals. The site joins the organisation's existing Cookiebot domain group, so the banner's
-text, its regions and its cookie declaration are the ones managed there.
+text, its regions and its cookie declaration are the ones managed there. The site's stylesheet
+draws the banner with the design tokens, with both buttons at equal weight as before.
 
 The rule from ADR-0063 that matters stays: the tag container is requested only after
 consent. The loader waits for Cookiebot to report the visitor's consent and loads the
@@ -46,7 +47,8 @@ banner. A preview build loads neither script, and the playground is unchanged.
 - Whether a visitor is asked first or told and allowed to opt out follows the domain group's
   per-region settings, not this repository. Where the group implies consent, the container
   loads without a click, which ADR-0063's banner never did.
-- The banner's look and wording come from the domain group and are not themed by this site.
+- The banner's wording and markup come from the domain group's template. The site's styles
+  sit on top of it, so a change to that template can break the banner's look here.
 - The domain must be listed in the domain group before release, or no banner shows and the
   container never loads.
 - Choices made in the old banner are not carried over; visitors are asked again.
