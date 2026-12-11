@@ -15,7 +15,6 @@ import Community from '../components/Community.astro';
 import Cta from '../components/Cta.astro';
 import SeoHead from '../components/SeoHead.astro';
 import Gtm from '../components/Gtm.astro';
-import ConsentBanner from '../components/ConsentBanner.astro';
 import engine from '../content/docs/_data/engine.json';
 import { HOME_DESCRIPTION, HOME_TITLE } from '../lib/home/content.ts';
 import { homeGraph } from '../lib/seo.ts';
@@ -38,7 +37,6 @@ const description = HOME_DESCRIPTION;
     <Gtm />
   </head>
   <body>
-    <ConsentBanner />
     <Header />
     <main id="main">
       <Hero />
