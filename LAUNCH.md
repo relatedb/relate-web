@@ -16,7 +16,7 @@ cypherlite-era redo) and should not be extended.
 - Local preview: launch config `relate-web` (port 8765, `npm run dev`).
 - Site is being migrated to Astro (branch `astro-migration`); later: evaluate the relate + Astro beta integration (separate repo).
 - `public/wasm/` is a copy of upstream `surfaces/relate-wasm/pkg/` (built with
-  `scripts/build-wasm.sh --mode release`). Re-copy after upstream changes.
+  `scripts/build-wasm.sh --mode size`). Re-copy after upstream changes.
 
 ## Published names (as of v1.0.0)
 
