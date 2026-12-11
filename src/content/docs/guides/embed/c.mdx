@@ -510,7 +510,7 @@ int main(void) {
 
 So after every `RELATE_OK` from `relate_query_params`, test `relate_result_is_error` before reading cells. Set each `error_json` out-param to `NULL` before the call: it is written only on failure. Passing `NULL` as the out-param drops the detail, and the status alone reports the failure. Branch on `code`, `gql_status` and `retryable`, never on `message`.
 
-Storage, I/O and internal failures carry the fixed message `internal error`, so no file path crosses the ABI. Setting `RELATE_FFI_LOG=1` in the program's environment logs the original message to its stderr, such as `ffi internal error: storage locked: <path>` for the locked store in the third case.
+Storage and lock failures carry the engine's own message and the kind `StorageError`: `storage locked: <path>` for a store another writer holds, and `storage error: read-only open requires an existing database at <path>` (or `storage error: database not found: <path>` for a missing `.rl` file) for a read-only open of a missing store. The code, GQL status and stage stay `Neo.DatabaseError.General.UnknownError`, `42000` and `internal`. Other internal failures and caught panics still carry the fixed message `internal error`; setting `RELATE_FFI_LOG=1` in the program's environment logs the original message of those to its stderr, prefixed `ffi internal error: `.
 
 ## Follow the ownership rules
 
@@ -535,7 +535,7 @@ Run the `open` program, or your own, against a fresh directory. It prints `ABI v
 | Symptom | Cause | Remedy |
 | --- | --- | --- |
 | Cells read as `NULL` after a `RELATE_OK` | The statement failed, and the error rode the result. | Test `relate_result_is_error(r)` and read `relate_result_error_json(r)`. |
-| `{"code":"Neo.DatabaseError.General.UnknownError","gql_status":"42000","stage":"internal","retryable":false,"message":"internal error"}` from `relate_database_open` | A storage failure, most often another writable open of the same store. | Set `RELATE_FFI_LOG=1` to see the original message on stderr; close the other handle, or open with `relate_database_open_read_only`. |
+| `{"code":"Neo.DatabaseError.General.UnknownError","gql_status":"42000","stage":"internal","retryable":false,"kind":"StorageError","message":"storage locked: <path>"}` from `relate_database_open` | Another writable open, in this process or another, holds the store. | Close the other handle, or open with `relate_database_open_read_only`. A `storage error: read-only open requires an existing database at <path>` from `relate_database_open_read_only` means the path holds no store: create it first or fix the path. |
 | `semantic error: ParameterMissing: Expected parameter(s): <names>` in an error result | The statement names a `$parameter` the builder does not hold. | Put every named value; a bound null counts. |
 | `null out pointer` from `relate_conn_commit` | `bookmark_out` was `NULL`; the transaction did not commit. | Pass the address of a `char *` and free the bookmark afterwards. |
 | The loader cannot find `librelate_ffi` when the program starts | The shared library is not on the runtime search path; on macOS, `dyld` names the absolute path the release library was built at. | Link with `-Wl,-rpath,<dir>` (on macOS, after `install_name_tool -id @rpath/librelate_ffi.dylib <dir>/librelate_ffi.dylib`), or add `<dir>` to `LD_LIBRARY_PATH` on Linux or `DYLD_LIBRARY_PATH` on macOS. |
