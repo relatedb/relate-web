@@ -13,12 +13,17 @@
    the signed `extensions.json` pair to an extension release
    (`relate-extensions-<name>-<X.Y.Z>`). Signing happens upstream only.
 2. Upstream sends `repository_dispatch` `relate-release` to this repo with
-   `{"kind": "cli"|"extension", "tag": "..."}`, using `RELATE_WEB_DISPATCH_TOKEN`.
+   `{"kind": "cli"|"extension", "tag": "..."}` (and `"announce": true` for a
+   core release from `release.yml`, omitted on manual backfills), using
+   `RELATE_WEB_DISPATCH_TOKEN`.
 3. `deploy-cf.yml` runs on it. Before the build they run
    `scripts/fetch-discovery.sh`, which pulls the newest release's files
    (newest by publish date, never by the poke's tag), checks them and writes
    them into `public/`. The deploy then publishes `dist/`. No pull request, no
-   review: a release is never held up by the website.
+   review: a release is never held up by the website. When `kind == 'cli'` and
+   `announce == true`, the post-deploy `announce` job then dispatches
+   `relatedb/relate`'s `slack-announce.yml` with `RELATE_ANNOUNCE_TOKEN`
+   (ADR-0083; skips with a notice when unset).
 4. Separately, a `cli` poke also runs `engine-release.yml`, which opens a
    reviewed pull request for the docs, WASM and skill refresh. It does not gate
    the files above.

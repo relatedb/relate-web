@@ -31,6 +31,7 @@ no Cloudflare secret and uploads `dist/`; the `deploy` job installs with
 | `Sanity check` | An expected file is missing from `dist/` (`index.html`, `wasm/relate.js`, `wasm/relate_bg.wasm`, `playground/index.html`, `install.sh`, `releases.json`, `extensions.json`). | `ls dist`; usually a build or fetch problem upstream of this step. |
 | `Deploy to Cloudflare Pages` | Bad or missing token, or the project does not exist. A bundling error naming a package means the Pages Functions now need one whose install script must run, which the deploy job does not allow. | Check `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; the project is `relate-web` (`npx wrangler pages project create relate-web --production-branch main`). For a bundling error, keep `functions/` to dependencies that work without install scripts. |
 | `Comment the preview URL on the pull request` (Cloudflare, pull requests) | The `comment` job could not write the comment: GitHub API error, or the repository's workflow permissions forbid write scopes. The preview itself deployed. | The URLs are in the `deploy` job's summary. Re-run the failed job; check Settings > Actions > General > Workflow permissions allows jobs to ask for write. If no comment and the job was skipped, `Record deployment URLs` warned that wrangler's output had no `pages.dev` URL. |
+| `Dispatch Slack release announcement` (`announce`, `relate-release` with `announce: true`) | Malformed `client_payload.tag`, bad/expired `RELATE_ANNOUNCE_TOKEN`, or `slack-announce.yml` is missing on `relatedb/relate`'s `main` (ADR-0083). The site itself deployed. | Check `RELATE_ANNOUNCE_TOKEN` (fine-grained PAT on `relatedb/relate`, `Actions: Read and write` only) and re-run the failed job, or invoke `gh workflow run slack-announce.yml -R relatedb/relate -f version=X.Y.Z`. |
 
 ## Not red, but nothing changed
 
@@ -39,8 +40,10 @@ no Cloudflare secret and uploads `dist/`; the `deploy` job installs with
 - A pull request from a fork never deploys a preview: GitHub gives fork runs
   no secrets and both jobs skip them (ADR-0059). Push the branch to this
   repository to get a preview.
-- A newer push cancels an in-progress deploy (`cancel-in-progress`). Look
-  at the newest run, not the first.
+- A newer push on a pull request cancels an in-progress preview deploy
+  (`cancel-in-progress` is true for pull requests only; `main` and
+  `relate-release` deploys queue cleanly per ADR-0083). Look at the newest run,
+  not the first.
 - The browser or CDN is holding the old page: `curl -sI <url> | grep -i 'etag\|last-modified\|age'`
   and compare with a hard refresh.
 - `gh run list` shows no run: the workflow did not trigger. Check the branch
