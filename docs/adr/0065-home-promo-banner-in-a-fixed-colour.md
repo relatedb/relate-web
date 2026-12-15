@@ -78,3 +78,7 @@ action.
   are confirmed by hand; the `LAUNCH.md` item names them.
 - The event's name is capitalised as the campaign's own name inside the banner's sentence,
   which is the one home-page exception to `relate` in lowercase.
+
+## Later references
+
+- 2026-12-15: entries closed on December 11, so the banner no longer invites a submission. It now asks who will win the prize, says the judging is under way, asks for GitHub stars on the entries, and links to the event's entries at `/projects/hackathon-26/` (ADR-0080), and comes down when the winners are announced rather than at the deadline.
