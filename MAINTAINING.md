@@ -42,7 +42,7 @@ Page structure, top to bottom:
 - `install.sh` is owned by the release pipeline, not by site edits.
 - `wasm/` (`relate.js`, `relate.d.ts`, `relate_bg.wasm`,
   `relate_bg.wasm.d.ts`) is owned by the build pipeline. To refresh
-  it, run `bash scripts/build-wasm.sh --mode release` on `main` and copy
+  it, run `bash scripts/build-wasm.sh --mode size` on `main` and copy
   the four files out of `crates/relate-wasm/pkg/` into `wasm/`. Never
   hand-edit these files.
 - The `#console` live console stays. It is a scenario workbench with
