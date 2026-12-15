@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Flex } from '@neo4j-ndl/react';
 
 import { engine, EnginePoisonedError, type ScriptRun } from './lib/engine';
+import { readCypherFile, type CypherFilePicker } from './lib/cypher-file';
 import { resultHasGraph } from './lib/extract-graph';
 import { PREVIEW_QUERY, SEED_DISPLAY_SCRIPT, SEED_PARAMS, SEED_SCRIPT } from './lib/seed';
 import { canRunQuery } from './lib/query-eligibility';
@@ -39,6 +40,11 @@ export function App() {
   // the query that last ran, so it stays highlighted and editable (placeholder
   // text in CodeMirror is never highlighted); the prompt clears after a submit.
   const [query, setQuery] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const fileGeneration = useRef(0);
+  const [fileRevision, setFileRevision] = useState(0);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [openingFile, setOpeningFile] = useState(false);
   const [cliDraft, setCliDraft] = useState('');
   const [run, setRun] = useState<ScriptRun | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +73,7 @@ export function App() {
     setRun(null);
     setElapsed(null);
     setError(null);
+    setFileError(null);
     setParams(null);
     setLoadedRecipe(null);
     setQuery('');
@@ -207,6 +214,38 @@ export function App() {
     }
   }, [afterDatabaseReset]);
 
+  const filePicker: CypherFilePicker = {
+    onOpen: () => fileInput.current?.click(),
+    disabled: !engineReady || running || seeding || resetting || openingFile,
+    error: fileError,
+  };
+
+  const openCypherFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || filePicker.disabled) return;
+    const generation = ++fileGeneration.current;
+    setOpeningFile(true);
+    setFileError(null);
+    try {
+      const text = await readCypherFile(file);
+      setQuery(text);
+      setFileRevision(generation);
+      setParams(null);
+      setRun(null);
+      setElapsed(null);
+      setError(null);
+      setTab('graph');
+      setDialog(null);
+      setMobileTab('query');
+    } catch (error) {
+      setFileError((error as Error).message);
+    } finally {
+      setOpeningFile(false);
+    }
+  };
+
   if (loadError) {
     return (
       <FullScreenBanner
@@ -229,6 +268,7 @@ export function App() {
   }
 
   const runFromSchema = (q: string) => {
+    if (openingFile) return;
     echoInput(q);
     void runQuery(q, null);
     if (isMobile) setMobileTab('query');
@@ -262,22 +302,27 @@ export function App() {
   // A recipe step runs with its own parameter file, which also becomes the
   // editor's, so running it again (or an edit of it) from the editor works.
   const runSample = (s: Sample) => {
+    if (openingFile) return;
     const q = templates.labeled(s.label, s.query);
     const recipe = loadedRecipe;
     if (!recipe) {
       runFromSchema(q);
       return;
     }
+    const generation = fileGeneration.current;
     void (async () => {
       let text: string | null = null;
       if (s.paramsPath) {
         try {
           text = await recipeParams(recipe, s.paramsPath);
         } catch (e) {
-          setError(`Could not load ${s.paramsPath}: ${(e as Error).message}`);
+          if (generation === fileGeneration.current) {
+            setError(`Could not load ${s.paramsPath}: ${(e as Error).message}`);
+          }
           return;
         }
       }
+      if (generation !== fileGeneration.current) return;
       setParams(text === null ? null : { text, label: `${recipe.title} · ${s.paramsPath}` });
       echoInput(q);
       if (isMobile) setMobileTab('query');
@@ -308,11 +353,13 @@ export function App() {
   const workspace = (
     <QueryWorkspace
       query={query}
+      filePicker={filePicker}
+      fileRevision={fileRevision}
       onQueryChange={setQuery}
       history={editorHistory}
       onRun={runWithParams}
       paramsNote={params ? { label: params.label, onClear: () => setParams(null) } : null}
-      engineReady={engineReady}
+      engineReady={engineReady && !openingFile}
       running={running}
       tab={tab}
       onTabChange={setTab}
@@ -324,7 +371,7 @@ export function App() {
   const cliSidebar = (
     <CliSidebar
       history={cliHistory}
-      engineReady={engineReady}
+      engineReady={engineReady && !openingFile}
       running={running}
       draft={cliDraft}
       onDraftChange={setCliDraft}
@@ -343,6 +390,7 @@ export function App() {
       className="n-h-full n-w-full n-bg-neutral-bg-default n-text-neutral-text-default"
       style={{ overflow: 'hidden', gap: 0 }}
     >
+      <input ref={fileInput} type="file" accept=".cypher" hidden onChange={(event) => void openCypherFile(event)} />
       <Flex
         flexDirection="column"
         gap="2"
@@ -350,7 +398,7 @@ export function App() {
         style={{ overflow: 'hidden' }}
       >
         <Header
-          engineReady={engineReady}
+          engineReady={engineReady && !openingFile}
           resetting={resetting}
           onReset={() => void resetDatabase()}
         />
@@ -400,7 +448,8 @@ export function App() {
         seedScript={SEED_DISPLAY_SCRIPT}
         onRunSeed={() => void runSeed()}
         isRunning={seeding}
-        canRun={engineReady}
+        canRun={engineReady && !openingFile}
+        filePicker={filePicker}
       />
     </Flex>
   );
