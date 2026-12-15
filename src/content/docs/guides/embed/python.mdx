@@ -32,7 +32,7 @@ pip install relate-db
 | --- | --- | --- |
 | `relate.connect(":memory:")` | An in-memory store | The default; gone when the connection closes |
 | `relate.connect("./team")` | A directory store | Created when missing; another process may read it with `read_only=True` while you write |
-| `relate.connect("./team.rl")` | A :term[single-file store]{id=single-file-store} | Created when missing; opens only while no other process writes it |
+| `relate.connect("./team.rl")` | A :term[single-file store]{id=single-file-store} | Created when missing; one writer or multiple `read_only=True` readers at a time (never both) |
 | `relate.connect(path, read_only=True)` | An existing store, read-only | Loads once and refuses writes; a missing store is an error, never created |
 | `relate.connect(path, namespace="system")` | The same store, another namespace | `neo4j` (default) or `system`; `system_ontologies` only under `RELATE_PREVIEW=ontology` |
 
