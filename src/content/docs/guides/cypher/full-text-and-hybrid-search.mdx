@@ -83,11 +83,11 @@ RETURN q AS query, ids
 | `pull-request` | Punctuation splits words: the query is the two terms `pull` and `request` |
 | `"torn tail"` | A quoted phrase matches only where `torn` is directly followed by `tail` |
 
-`WITH ANALYZER 'english'` after the query stems the query's words and drops English stop words, but the indexed text keeps its written form: with it, `replays` searches for `replay` and `tests` for `test`, which no note holds. To match word variants, use a wildcard or a fuzzy term ([Match part of a word, a typo, or an accent](#match-part-of-a-word-a-typo-or-an-accent)), or store a normalized copy of the text in a second indexed property and search that.
+To stem English text and drop English stop words in both stored text and queries, create the index with `` `fulltext.analyzer`: 'english' ``. Passing `WITH ANALYZER 'english'` on a query overrides the query side only, so on the default `note_text` index, `replays` searches for `replay` and `tests` for `test`, which the unstemmed stored text does not hold. To match word variants on a default index, use a wildcard or a fuzzy term ([Match part of a word, a typo, or an accent](#match-part-of-a-word-a-typo-or-an-accent)).
 
 ## Combine words with operators
 
-The words of a query are alternatives: any note holding one of them matches. `AND`, `OR` and `NOT`, written in capitals, are operators, and parentheses group them. `wal AND tests` matches only `n6`, and `wal NOT tests` only `n1`. A lowercase `and` is one more term. `&&` and `||` work as `AND` and `OR`; `+`, `-` and `!` before a word change nothing. `text:wal` matches `wal` in the `text` property only, which matters for an index over several properties. The [search reference](/docs/reference/cypher/search#full-text-matching) lists every rule.
+The words of a query are alternatives: any note holding one of them matches. `AND`, `OR` and `NOT`, written in capitals, are operators: `wal AND tests` matches only `n6`, and `wal NOT tests` only `n1`. A lowercase `and` is one more term. `&&` and `||` work as `AND` and `OR`. Grouping parentheses (`(wal OR tests) AND cut`) and `+`, `-` or `!` clause modifiers before a word are not supported and fail with a syntax error; escape them with `\` (such as `\(` or `\-word`) or wrap the term in quotes (`"-word"`) when searching literal text. `text:wal` matches `wal` in the `text` property only, which matters for an index over several properties. The [search reference](/docs/reference/cypher/search#full-text-matching) lists every rule.
 
 ## Match part of a word, a typo, or an accent
 
@@ -237,8 +237,8 @@ Two `ONLINE` indexes and three fused rows mean both searches serve the statement
 | ``syntax error: parse error: expected LIMIT, got ")" (RightParen)`` | The search has no `LIMIT`. | Add `LIMIT <k>` inside the parentheses. |
 | `syntax error: UndefinedVariable: variable 'score' not defined` | The query reads `score` without `SCORE AS`. | Add `SCORE AS score` after the closing parenthesis. |
 | `IndexDoesNotExist: <name>` or `WrongIndexType: <name>` | The index name is misspelled, or names a vector index after `FULLTEXT INDEX`. | Check the name and type in `SHOW INDEXES`. |
-| No rows for a word the text holds in another form | The index has no stemming, and folds accents only with the `standard-folding` analyzer; `WITH ANALYZER 'english'` stems the query's words only. | Search with a wildcard (`test*`) or a fuzzy term (`replay~`), or for the form the text holds. |
-| ``syntax error: Invalid fulltext query term '<term>': a `^` boost needs a non-negative number``, or `… a fuzzy distance of 1 or more must be a whole number` | A `^` or `~` in the query string that is not a boost or a fuzzy suffix, often from text a person typed. | Remove the character from the string before searching, or write the suffix as `^2` or `~1`. |
+| No rows for a word the text holds in another form | The default index has no stemming (`fulltext.analyzer`: `'english'` stems both stored text and queries; `'standard-folding'` folds accents in both; `WITH ANALYZER` changes the query side only). | Create the index with `'english'` or `'standard-folding'`, or search with a wildcard (`test*`) or a fuzzy term (`replay~`). |
+| ``syntax error: Invalid fulltext query …: unexpected `(` ``, ``a `-` clause modifier is not supported``, or a `^` / `~` suffix error | Unescaped Lucene syntax characters (`(`, `)`, `+`, `-`, `!`, `[`, `]`, `{`, `}`, `/`, `:`, `^`, `~`) in user text. | Escape the character with `\` (for example `\(` or `\-word`), quote the term (`"-word"`), or write a valid suffix such as `^2` or `~1`. |
 | A query with `and` or `not` returns more notes, not fewer | Lowercase `and` and `not` are terms, and a query's terms are alternatives. | Write the operators in capitals: `wal AND tests`. |
 
 ## Related
