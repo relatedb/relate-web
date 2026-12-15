@@ -62,7 +62,7 @@ func (c *Connection) Close()
 | `Checkpoint()` | Writes a :term[checkpoint]{id=checkpoint}, folding the write-ahead log into a fresh snapshot of committed state; refused on a read-only database |
 | `Close()` | Frees the native handle. A second `Close()` does nothing; any other call on the closed database returns `ErrClosed` |
 
-A failed `Open` or `OpenReadOnly` returns a `*Error` with message `internal error`, code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `internal`, whether the store is locked by another writer or missing. An unknown namespace returns `semantic error: DatabaseNotFound: Graph not found: <name>`.
+A failed `Open` or `OpenReadOnly` returns a `*Error` with code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `internal`, and the engine's message: `storage locked: <path>` when another writer holds the store, `storage error: read-only open requires an existing database at <path>` when a read-only open finds none. An unknown namespace returns `semantic error: DatabaseNotFound: Graph not found: <name>`.
 
 `Close` on a `*Database` or a `*Connection` frees the native handle and keeps no closed state: a second `Close`, or any later call on the value, uses freed memory. The package sets no finalizers, so a handle never closed keeps its store open, and a `.rl` store locked, until the process exits.
 

@@ -556,7 +556,7 @@ int main(void) {
 }
 ```
 
-Each statement is durable in `team.rl` when `relate_query_params()` returns. Run it a second time and it prints `found 3 people` instead of creating the graph again, then the same report. If another process has `team.rl` open for writing, the open fails: the program prints `open failed:` and the error JSON, whose message is the fixed `internal error`, since no file path crosses the ABI, and exits with status 1.
+Each statement is durable in `team.rl` when `relate_query_params()` returns. Run it a second time and it prints `found 3 people` instead of creating the graph again, then the same report. If another process has `team.rl` open for writing, the open fails: the program prints `open failed:` and the error JSON, whose message is `storage locked: <path>`, and exits with status 1.
 
 To read the file with no chance of changing it, open it with `relate_database_open_read_only()` instead. A write then comes back as an error result with GQLSTATUS `42N18`, and a path with no store behind it is an error instead of a new store.
 

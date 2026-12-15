@@ -52,7 +52,7 @@ Every failure carries one JSON object, delivered with the call that failed. Ther
 | `gql_status` | string | The five-character GQLSTATUS code |
 | `stage` | string | `compile` (rejected before any work), `runtime` (found while executing) or `internal` (not the statement's fault: a storage, I/O or engine failure, a `NULL` or poisoned handle, a refused argument) |
 | `retryable` | boolean | `true` only when running the same work again can succeed, such as after a write-write conflict |
-| `message` | string | The engine's message for a `compile` or `runtime` failure; the boundary's own text for a refused argument or handle; the fixed `internal error` for storage, I/O, lock and engine-internal failures and caught panics |
+| `message` | string | The engine's message for a `compile` or `runtime` failure; the boundary's own text for a refused argument or handle; the engine's own message for storage and lock failures (`storage locked: <path>`, `storage error: …`, kind `StorageError`); the fixed `internal error` for other engine-internal failures and caught panics |
 
 | Failure | Status | Where the shape is | Owner |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ Every failure carries one JSON object, delivered with the call that failed. Ther
 | A value accessor refuses | `NULL`, `-1` or `RELATE_ERROR` | None: the accessor's result is the whole report | — |
 | `relate_database_close(NULL)`, `relate_disconnect(NULL)` | `RELATE_ERROR` | None | — |
 
-An `error_json` out-param is written only on failure; `NULL` in its place drops the detail, and the status alone reports the failure. The classification comes from the engine's one table, the same one the CLI, the clients, Bolt, and HTTP use. With `RELATE_FFI_LOG=1` set in the environment (read once per process), the original message of an internal failure goes to the host's stderr, prefixed `ffi internal error: `.
+An `error_json` out-param is written only on failure; `NULL` in its place drops the detail, and the status alone reports the failure. The classification comes from the engine's one table, the same one the CLI, the clients, Bolt, and HTTP use. With `RELATE_FFI_LOG=1` set in the environment (read once per process), the original message of an internal failure that carries the fixed `internal error` goes to the host's stderr, prefixed `ffi internal error: `.
 
 ## Lifecycle
 

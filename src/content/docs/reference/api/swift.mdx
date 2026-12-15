@@ -107,7 +107,7 @@ public final class Connection {
 
 [Managed asynchronous access](#managed-asynchronous-access) lists `read`, `write` and `checkpointInBackground()`; [Tracing and commits](#tracing-and-commits), [Live values](#live-values) and [Store provisioning](#store-provisioning) list the other members.
 
-A `Database` closes its :term[store]{id=store} when its last reference is released; there is no `close()`. Every `Connection` from `connect()` keeps its `database`, so the store outlives the `Database` object while such a connection lives. A failed open throws `.engine` with message `internal error`, code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `.internal`, whether the store is locked by another writer or missing.
+A `Database` closes its :term[store]{id=store} when its last reference is released; there is no `close()`. Every `Connection` from `connect()` keeps its `database`, so the store outlives the `Database` object while such a connection lives. A failed open throws `.engine` with code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `.internal`, and the engine's message: `storage locked: <path>` when another writer holds the store, `storage error: read-only open requires an existing database at <path>` when a read-only open finds none.
 
 The `system_ontologies` namespace exists only when the process that opens the store has `RELATE_PREVIEW=ontology` set. Without it, `connect(namespace: .systemOntologies)` throws `.engine` with code `Neo.ClientError.Database.DatabaseNotFound` and message `semantic error: DatabaseNotFound: Graph not found: system_ontologies`.
 

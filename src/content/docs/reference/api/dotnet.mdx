@@ -91,7 +91,7 @@ public sealed class RelateTransaction : IDisposable, IAsyncDisposable
 | `Dispose()`, `DisposeAsync()` | — | Disposes every connection of the database, then closes the store; idempotent |
 | `NativeAbiVersion` | `int` | The C ABI version of the loaded library, checked to be 2 |
 
-A failed `Open` or `OpenReadOnly` throws `RelateException` with message `internal error`, code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `Internal`, whether the store is locked by another writer or missing. An unknown namespace throws `RelateException`: `semantic error: DatabaseNotFound: Graph not found: <name>`, GQLSTATUS `42N00`.
+A failed `Open` or `OpenReadOnly` throws `RelateException` with code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `Internal`, and the engine's message: `storage locked: <path>` when another writer holds the store, `storage error: read-only open requires an existing database at <path>` when a read-only open finds none. An unknown namespace throws `RelateException`: `semantic error: DatabaseNotFound: Graph not found: <name>`, GQLSTATUS `42N00`.
 
 ## RelateConnection
 
@@ -205,7 +205,7 @@ A `ulong` greater than `long.MaxValue` throws `ArgumentOutOfRangeException`. A `
 | `Stage` | `Compile` (parse or plan), `Runtime` (execution) or `Internal` (the C boundary) |
 | `IsRetryable` | `true` exactly when running the same work again can succeed: a write-write :term[conflict]{id=conflict}, `Neo.TransientError.Transaction.Outdated` |
 
-A write on a read-only database throws with code `Neo.ClientError.Statement.SemanticError` and GQLSTATUS `42N18`. For a storage or internal failure the message is a fixed `internal error`; `RELATE_FFI_LOG=1`, set before the process starts, logs the detail to standard error. The [errors reference](/docs/reference/errors) lists the engine's messages.
+A write on a read-only database throws with code `Neo.ClientError.Statement.SemanticError` and GQLSTATUS `42N18`. A storage or lock failure carries the engine's own message; other internal failures carry the fixed `internal error`, and `RELATE_FFI_LOG=1`, set before the process starts, logs their detail to standard error. The [errors reference](/docs/reference/errors) lists the engine's messages.
 
 ## Notifications, plans and bookmarks
 
