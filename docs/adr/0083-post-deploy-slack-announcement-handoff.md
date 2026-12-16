@@ -1,6 +1,6 @@
 # ADR-0083: Dispatch upstream Slack release announcements after Cloudflare Pages deploys
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-15
 
