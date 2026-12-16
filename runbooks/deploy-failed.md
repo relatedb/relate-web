@@ -40,10 +40,10 @@ no Cloudflare secret and uploads `dist/`; the `deploy` job installs with
 - A pull request from a fork never deploys a preview: GitHub gives fork runs
   no secrets and both jobs skip them (ADR-0059). Push the branch to this
   repository to get a preview.
-- A newer push on a pull request cancels an in-progress preview deploy
-  (`cancel-in-progress` is true for pull requests only; `main` and
-  `relate-release` deploys queue cleanly per ADR-0083). Look at the newest run,
-  not the first.
+- A newer push on the same branch or pull request queues behind an in-progress
+  deploy (`queue: max` per ADR-0083) rather than cancelling it, so `relate-release`
+  dispatches are never evicted. Look at the newest completed run, not an
+  earlier queued one.
 - The browser or CDN is holding the old page: `curl -sI <url> | grep -i 'etag\|last-modified\|age'`
   and compare with a hard refresh.
 - `gh run list` shows no run: the workflow did not trigger. Check the branch

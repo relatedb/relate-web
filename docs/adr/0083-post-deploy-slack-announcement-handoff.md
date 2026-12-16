@@ -23,8 +23,9 @@ ADR-0465) so the site deploy can trigger it once the discovery files are live.
 Two constraints apply here. First, `deploy-cf.yml` enforces strict secret
 isolation across jobs (ADR-0059): `CLOUDFLARE_API_TOKEN` stays in `deploy` and
 `RELATE_UPSTREAM_TOKEN` stays read-only. Second, `deploy-cf.yml` cancelled
-in-progress runs in the same concurrency group (`cf-pages-<ref>`), so a push to
-`main` arriving during a `relate-release` deploy would cancel the dispatch run
+in-progress runs and used GitHub's default single pending concurrency slot
+(`cf-pages-<ref>`), so a push to `main` arriving while a `relate-release`
+deploy was running or waiting in the pending slot would cancel the dispatch run
 and redeploy without its `client_payload`, silently dropping the announcement.
 
 ## Decision
@@ -32,8 +33,12 @@ and redeploy without its `client_payload`, silently dropping the announcement.
 1. **Post-deploy `announce` job in `deploy-cf.yml`.** A fourth job, `announce`,
    runs after `build` and `deploy` only on `repository_dispatch` runs whose
    `client_payload` has `kind == 'cli'` and `announce == true` when Cloudflare
-   is configured. Manual backfills and extension pokes omit `announce: true`
-   and never trigger Slack posts.
+   is configured and discovery files were actually fetched
+   (`needs.build.outputs.discovery_fetched == 'true'`). Announcement-bearing
+   dispatches always run `scripts/fetch-discovery.sh` (using `github.token`
+   when `RELATE_UPSTREAM_TOKEN` is unset) so a release is never announced while
+   the site still serves checked-in seed files. Manual backfills and extension
+   pokes omit `announce: true` and never trigger Slack posts.
 2. **Strict secret and runner isolation (ADR-0059).** `announce` has empty
    `GITHUB_TOKEN` permissions, no checkout and no dependency code. It authenticates
    only with a dedicated secret, `RELATE_ANNOUNCE_TOKEN` — a fine-grained PAT
@@ -46,11 +51,12 @@ and redeploy without its `client_payload`, silently dropping the announcement.
    validates the bare semver against `^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$`,
    and dispatches `relatedb/relate`'s `slack-announce.yml` on `main` with that
    `version` input. Any malformed tag or non-204 GitHub API response fails the job.
-4. **Queue production deploys instead of cancelling them.** `deploy-cf.yml` sets
-   `cancel-in-progress` to true only on `pull_request` runs. Pushes to `main`,
-   manual redeploys and `relate-release` dispatches queue behind in-flight runs
-   so a concurrent push cannot cancel a release dispatch and drop its
-   announcement.
+4. **Multi-pending FIFO queuing instead of cancellation (`queue: max`).**
+   `deploy-cf.yml` replaces `cancel-in-progress` with `queue: max` (up to 100
+   pending runs per `cf-pages-<ref>` group; GitHub Actions forbids combining
+   `queue: max` with `cancel-in-progress: true`). Pushes to `main`, manual
+   redeploys and `relate-release` dispatches queue in order so concurrent pushes
+   cannot cancel or evict a release dispatch and drop its announcement.
 
 ## Alternatives considered
 
@@ -77,9 +83,11 @@ and redeploy without its `client_payload`, silently dropping the announcement.
 
 - Slack release announcements and upstream's `self-update-smoke` run only after
   Cloudflare Pages has deployed the updated discovery files.
-- A push to `main` during an in-flight release deploy waits in the concurrency
-  queue rather than cancelling the release deploy and losing the announcement;
-  pull request previews still cancel superseded runs.
+- A push to `main` during or ahead of a release deploy waits in the
+  `queue: max` FIFO queue rather than cancelling or evicting the release
+  dispatch and losing the announcement; rapid pushes to the same pull request
+  likewise queue behind its in-progress preview deploy rather than cancelling
+  it.
 - Operators provision one new repository secret (`RELATE_ANNOUNCE_TOKEN`) in
   `relatedb/relate-web`; until it is set, release deploys stay green and log a
   notice.

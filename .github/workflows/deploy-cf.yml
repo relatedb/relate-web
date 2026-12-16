@@ -49,7 +49,7 @@ on:
 
 concurrency:
   group: cf-pages-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: max
 
 # The jobs ask for what they need; nothing else gets a scope.
 permissions: {}
@@ -68,6 +68,7 @@ jobs:
     outputs:
       configured: ${{ steps.cf.outputs.configured }}
       sha: ${{ steps.sha.outputs.sha }}
+      discovery_fetched: ${{ steps.discovery.outputs.fetched }}
     steps:
       # Secrets can't be used in a job-level `if`, so detect them here and gate the rest.
       # Until Cloudflare is set up, the run skips (green) instead of failing.
@@ -110,21 +111,24 @@ jobs:
       # previews keep the seed copies. It runs before `npm ci`, so the upstream
       # token is gone before any dependency's install script runs.
       - name: Fetch release-discovery files
+        id: discovery
         if: steps.cf.outputs.configured == 'true' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN || github.token }}
           HAS_UPSTREAM_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN != '' }}
           REQUIRED: ${{ vars.RELATE_DISCOVERY_REQUIRED }}
+          ANNOUNCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.kind == 'cli' && github.event.client_payload.announce == true }}
         run: |
           # Without the upstream token the fetch is skipped and the seed copies deploy,
-          # unless the repository variable RELATE_DISCOVERY_REQUIRED=true makes a missing
-          # token fail the deploy. The repository is public, so the job's own token could
-          # read the releases too; the skip predates that.
-          if [ "$HAS_UPSTREAM_TOKEN" != true ] && [ "$REQUIRED" != true ]; then
+          # unless RELATE_DISCOVERY_REQUIRED=true or this run will announce a release.
+          # The upstream repository is public, so the job's own token reads releases too.
+          if [ "$HAS_UPSTREAM_TOKEN" != true ] && [ "$REQUIRED" != true ] && [ "$ANNOUNCE" != true ]; then
             echo "::notice::RELATE_UPSTREAM_TOKEN is not set: using the checked-in release-discovery files"
+            echo "fetched=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           bash scripts/fetch-discovery.sh
+          echo "fetched=true" >> "$GITHUB_OUTPUT"
 
       - run: npm ci
         if: steps.cf.outputs.configured == 'true'
@@ -296,7 +300,8 @@ jobs:
       github.event_name == 'repository_dispatch' &&
       github.event.client_payload.kind == 'cli' &&
       github.event.client_payload.announce == true &&
-      needs.build.outputs.configured == 'true'
+      needs.build.outputs.configured == 'true' &&
+      needs.build.outputs.discovery_fetched == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

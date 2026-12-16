@@ -23,6 +23,7 @@ interface WorkflowJob {
 interface Workflow {
   concurrency?: {
     group?: string;
+    queue?: string;
     'cancel-in-progress'?: string | boolean;
   };
   jobs?: Record<string, WorkflowJob>;
@@ -32,6 +33,8 @@ const WORKFLOW_PATH = join(import.meta.dirname, '..', '..', '..', '.github', 'wo
 const workflowText = readFileSync(WORKFLOW_PATH, 'utf8');
 const workflow = parse(workflowText) as Workflow;
 
+const buildJob = workflow.jobs?.build;
+const discoveryStep = buildJob?.steps?.find((s) => s.name === 'Fetch release-discovery files');
 const announceJob = workflow.jobs?.announce;
 const announceStep = announceJob?.steps?.find((s) => s.name === 'Dispatch Slack release announcement');
 
@@ -120,9 +123,61 @@ fi
   }
 }
 
-test('deploy-cf.yml concurrency cancels only pull_request runs', () => {
+test('deploy-cf.yml concurrency uses queue: max without cancel-in-progress', () => {
   assert.equal(workflow.concurrency?.group, 'cf-pages-${{ github.ref }}');
-  assert.equal(workflow.concurrency?.['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
+  assert.equal(workflow.concurrency?.queue, 'max');
+  assert.equal(workflow.concurrency?.['cancel-in-progress'], undefined);
+});
+
+test('deploy-cf.yml requires discovery fetching for announcement-bearing dispatches', () => {
+  assert.ok(discoveryStep?.run, 'discovery step must have a run script');
+  assert.equal(
+    discoveryStep.env?.ANNOUNCE,
+    "${{ github.event_name == 'repository_dispatch' && github.event.client_payload.kind == 'cli' && github.event.client_payload.announce == true }}",
+  );
+
+  const runDiscovery = (env: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-cf-discovery-'));
+    const scriptsDir = join(dir, 'scripts');
+    const outFile = join(dir, 'github-output.txt');
+    const markerFile = join(dir, 'fetched.marker');
+    execFileSync('mkdir', ['-p', scriptsDir]);
+    writeFileSync(outFile, '');
+    writeFileSync(
+      join(scriptsDir, 'fetch-discovery.sh'),
+      `#!/usr/bin/env bash\nprintf '%s' "\${GH_TOKEN:-}" > ${JSON.stringify(markerFile)}\n`,
+    );
+    try {
+      const stdout = execFileSync('bash', ['-euo', 'pipefail', '-c', discoveryStep.run!], {
+        cwd: dir,
+        env: {
+          PATH: process.env.PATH ?? '',
+          GITHUB_OUTPUT: outFile,
+          GH_TOKEN: 'fallback-github-token',
+          ...env,
+        },
+        encoding: 'utf8',
+      });
+      const outputs = readFileSync(outFile, 'utf8');
+      let fetchedToken: string | null = null;
+      try {
+        fetchedToken = readFileSync(markerFile, 'utf8');
+      } catch {
+        fetchedToken = null;
+      }
+      return { stdout, outputs, fetchedToken };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  const skipped = runDiscovery({ HAS_UPSTREAM_TOKEN: 'false', REQUIRED: '', ANNOUNCE: 'false' });
+  assert.equal(skipped.fetchedToken, null);
+  assert.match(skipped.outputs, /^fetched=false$/m);
+
+  const announced = runDiscovery({ HAS_UPSTREAM_TOKEN: 'false', REQUIRED: '', ANNOUNCE: 'true' });
+  assert.equal(announced.fetchedToken, 'fallback-github-token');
+  assert.match(announced.outputs, /^fetched=true$/m);
 });
 
 test('deploy-cf.yml announce job enforces gating and ADR-0059 secret isolation', () => {
@@ -135,6 +190,7 @@ test('deploy-cf.yml announce job enforces gating and ADR-0059 secret isolation',
   assert.match(gate, /github\.event\.client_payload\.kind == 'cli'/);
   assert.match(gate, /github\.event\.client_payload\.announce == true/);
   assert.match(gate, /needs\.build\.outputs\.configured == 'true'/);
+  assert.match(gate, /needs\.build\.outputs\.discovery_fetched == 'true'/);
 
   const steps = announceJob.steps ?? [];
   assert.equal(steps.length, 1);
