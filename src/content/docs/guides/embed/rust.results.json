@@ -44,8 +44,8 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.6.0",
-      "source_sha256": "afb82ee6fc8796acc0f4d4aa2662c4943859736f086d65a4030dacce94e08a07"
+      "verified": "1.7.0",
+      "source_sha256": "5bae1b605c6b1a1cd1881448ed2f91802f23d8a10d3ad9b50f7abf9b5630b288"
     },
     "errors": {
       "kind": "text",
