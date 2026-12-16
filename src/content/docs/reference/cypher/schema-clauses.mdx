@@ -61,9 +61,10 @@ A new store has no indexes. A :term[point index]{id=point-index} narrows distanc
 | --- | --- |
 | No name | relate generates one; `SHOW INDEXES` reports it |
 | `IF NOT EXISTS` | No error and no change when an index of that name exists, even with another definition |
-| A name another index uses | `semantic error: IndexAlreadyExists` |
+| A name another index uses, with another definition | `semantic error: IndexWithNameAlreadyExists` |
 | A name a constraint uses | `semantic error: There already exists a constraint called '<name>'.` |
-| The same kind, entity and properties under another name, or a constraint already owning that index | `semantic error: EquivalentSchemaRuleAlreadyExists` |
+| The same name, kind, entity and properties | `semantic error: EquivalentSchemaRuleAlreadyExists` |
+| The same kind, entity and properties under another name, or a constraint already owning that index | `semantic error: IndexAlreadyExists` |
 | More than one property on a text or point index | `syntax error: InvalidArguments: this index type requires one property` |
 | `OPTIONS {…}` | One key is accepted, `indexConfig`, whose settings depend on the index kind; any other key, `indexProvider` included, fails with `syntax error: InvalidIndexOption` |
 | `CREATE BTREE INDEX` | `syntax error: parse error: UnsupportedIndexType: BTREE indexes were removed; use RANGE, POINT, TEXT, FULLTEXT, LOOKUP, or VECTOR` |
@@ -103,10 +104,11 @@ Every store lists two lookup indexes before any `CREATE INDEX`: `index_460996c0`
 | --- | --- |
 | No name | relate generates one, such as `constraint_unique_Person_name` |
 | `IF NOT EXISTS` | No error and no change when a constraint of that name exists |
-| A name another constraint uses | `semantic error: ConstraintAlreadyExists` |
+| A name another constraint uses, with another rule | `semantic error: ConstraintWithNameAlreadyExists` |
 | A name an index uses | `semantic error: DuplicatedIndexName` |
-| The same rule under another name | `semantic error: EquivalentConstraintAlreadyExists` |
-| A uniqueness or key constraint on the label and properties of an existing range index | `semantic error: AlreadyExists: there already exists an index (:<Label> {<property>, …}). A constraint cannot be created until the index has been dropped.` A text index on the same property does not block it |
+| The same name and rule | `semantic error: EquivalentSchemaRuleAlreadyExists` |
+| The same rule under another name | `semantic error: ConstraintAlreadyExists` |
+| A uniqueness or key constraint on the label and properties of an existing range index | `semantic error: IndexAlreadyExists: there already exists an index (:<Label> {<property>, …}). A constraint cannot be created until the index has been dropped.` A text index on the same property does not block it |
 | More than one property in `IS ::` or `IS TYPED` | `syntax error: InvalidConstraintSyntax: only single property IS TYPED constraints are supported` |
 | Existing data breaks the rule | The `CREATE CONSTRAINT` creates nothing and fails with the [violation message](#constraint-violations) after a `ConstraintCreationFailed:` prefix: ``semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `<name>` uniqueness`` |
 | A uniqueness constraint and a missing property | Allowed: uniqueness applies to entities that have the property |
