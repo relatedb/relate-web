@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "graph-type": {
       "kind": "table",
@@ -322,12 +322,12 @@
     },
     "duplicate-key": {
       "kind": "table",
-      "text": "error: semantic error: ConstraintValidationFailed: `constraint_bda177ce` uniqueness",
+      "text": "error: semantic error: ConstraintValidationFailed: `constraint_bda177ce` uniqueness (label `Person`, properties `name`)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: ConstraintValidationFailed: `constraint_bda177ce` uniqueness",
+        "error": "semantic error: ConstraintValidationFailed: `constraint_bda177ce` uniqueness (label `Person`, properties `name`)",
         "rows": [],
         "stats": {}
       },
@@ -348,12 +348,12 @@
     },
     "wrong-endpoints": {
       "kind": "table",
-      "text": "error: ConstraintValidationFailed: endpoint label presence verification failed: expected Person",
+      "text": "error: ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type WORKS_ON (relationship id 9; the node has labels Project)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "ConstraintValidationFailed: endpoint label presence verification failed: expected Person",
+        "error": "ConstraintValidationFailed: endpoint label presence verification failed: expected Person on the start node of relationship type WORKS_ON (relationship id 9; the node has labels Project)",
         "rows": [],
         "stats": {}
       },
@@ -361,12 +361,12 @@
     },
     "wrong-type": {
       "kind": "table",
-      "text": "error: semantic error: ConstraintValidationFailed: `constraint_819770c5` property type",
+      "text": "error: semantic error: ConstraintValidationFailed: Node(11) with label `Person` required the property `role` to be of type `STRING`, but was of type `INTEGER` (constraint `constraint_819770c5`)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: ConstraintValidationFailed: `constraint_819770c5` property type",
+        "error": "semantic error: ConstraintValidationFailed: Node(11) with label `Person` required the property `role` to be of type `STRING`, but was of type `INTEGER` (constraint `constraint_819770c5`)",
         "rows": [],
         "stats": {}
       },
@@ -445,8 +445,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 8,
         "columns": [],
         "error": "syntax error: parse error: expected a pattern\n  CREATE NODE TABLE Person(name STRING PRIMARY KEY, role STRING)\n         ^",
+        "line": 1,
+        "offset": 7,
         "rows": [],
         "stats": {}
       },
@@ -458,8 +461,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 39,
         "columns": [],
         "error": "syntax error: InvalidRelationshipPattern: parse error: expected RightBracket, got \"SHORTEST\" (Identifier)\n  MATCH p = (a:Person {name: 'Ada'})-[* SHORTEST 1..5]-(b:Project {name: 'opencypher-tck'})\n                                        ^",
+        "line": 1,
+        "offset": 38,
         "rows": [],
         "stats": {}
       },
@@ -471,8 +477,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 20,
         "columns": [],
         "error": "syntax error: parse error: expected RightParen, got \"AS\" (AS)\n  RETURN CAST('2024' AS INT64) AS year\n                     ^",
+        "line": 1,
+        "offset": 19,
         "rows": [],
         "stats": {}
       },
@@ -484,8 +493,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 41,
         "columns": [],
         "error": "syntax error: UnknownFunction: unknown function label()",
+        "line": 1,
+        "offset": 40,
         "rows": [],
         "stats": {}
       },

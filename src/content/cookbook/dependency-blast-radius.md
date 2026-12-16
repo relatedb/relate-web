@@ -434,8 +434,8 @@ ORDER BY version
 ```table
 | version                 | roots                       |
 |-------------------------|-----------------------------|
-| "NPM/ms@2.1.3"          | ["express", "jsonwebtoken"] |
-| "NPM/safe-buffer@5.2.1" | ["express", "jsonwebtoken"] |
+| "NPM/ms@2.1.3"          | ["jsonwebtoken", "express"] |
+| "NPM/safe-buffer@5.2.1" | ["jsonwebtoken", "express"] |
 2 rows
 ```
 

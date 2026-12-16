@@ -222,10 +222,10 @@ Three `ONLINE` indexes besides the two lookup indexes, one of them owned by `pro
 | ``semantic error: ConstraintValidationFailed: `<name>` requires properties`` | A write leaves out a required or key property. | Set the property in the same write. |
 | ``semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `<name>` requires properties``, or the same prefix before `uniqueness` or `property type` | A `CREATE CONSTRAINT` whose rule the existing data already breaks. | Fix the existing data first, then create the constraint. |
 | ``semantic error: ConstraintValidationFailed: `<name>` property type`` | A value of another type than the constraint names. | Convert the value, such as `toInteger(row.since)`. |
-| `semantic error: IndexAlreadyExists` or `semantic error: ConstraintAlreadyExists` | The name is taken. | Add `IF NOT EXISTS`, or check `SHOW INDEXES` and `SHOW CONSTRAINTS`. |
-| `semantic error: EquivalentSchemaRuleAlreadyExists` | An index on the same label and properties exists under another name, such as a constraint's own index. | Keep the existing one. |
-| `semantic error: EquivalentConstraintAlreadyExists` | A constraint with the same rule exists under another name. | Keep the existing one. |
-| `semantic error: AlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.` | A uniqueness constraint over properties that a range index already covers. | Drop the index, then create the constraint, which brings its own. |
+| `semantic error: IndexWithNameAlreadyExists` or `semantic error: ConstraintWithNameAlreadyExists` | The name is taken by a rule with another definition. | Choose another name, or check `SHOW INDEXES` and `SHOW CONSTRAINTS`. |
+| `semantic error: EquivalentSchemaRuleAlreadyExists` | The same name, label and properties already exist. | Keep the existing one, or add `IF NOT EXISTS`. |
+| `semantic error: IndexAlreadyExists` or `semantic error: ConstraintAlreadyExists` | An index or constraint on the same label and properties exists under another name, such as a constraint's own index. | Keep the existing one, or add `IF NOT EXISTS`. |
+| `semantic error: IndexAlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.` | A uniqueness constraint over properties that a range index already covers. | Drop the index, then create the constraint, which brings its own. |
 | `Unable to drop 'project_name': the index belongs to a constraint.` (exit code 1) | `DROP INDEX` on a constraint's index. | Drop the constraint. |
 | ``semantic error: NoSuchIndex: `<name>` `` or `semantic error: ConstraintNotFound` | The name does not exist. | Add `IF EXISTS`, or check the name with `SHOW`. |
 

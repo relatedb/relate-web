@@ -86,7 +86,7 @@ public sealed class RelateTransaction : IDisposable, IAsyncDisposable
 | `OpenInMemory()` | `RelateDatabase` | A fresh in-memory store; the same as `Open(RelateDatabase.InMemory)` |
 | `OpenReadOnly(location)` | `RelateDatabase` | Loads an existing store once; refuses writes and checkpoints; a missing store is an error |
 | `OpenAsync(location, token)` | `Task<RelateDatabase>` | `Open` on a thread-pool thread; the token applies before it starts |
-| `Connect(namespace)` | `RelateConnection` | A connection in `neo4j` (the default) or `system`, matched case-insensitively. `system_ontologies` exists only with `RELATE_PREVIEW=ontology` set before the open |
+| `Connect(namespace)` | `RelateConnection` | A connection in `neo4j` (the default) or `system`, matched case-insensitively. `system_ontologies` is hidden since 1.7.0 |
 | `Checkpoint()`, `CheckpointAsync(token)` | — | Writes a :term[checkpoint]{id=checkpoint}, folding the write-ahead log into a fresh snapshot; nothing for an in-memory store; refused on a read-only database |
 | `Dispose()`, `DisposeAsync()` | — | Disposes every connection of the database, then closes the store; idempotent |
 | `NativeAbiVersion` | `int` | The C ABI version of the loaded library, checked to be 2 |

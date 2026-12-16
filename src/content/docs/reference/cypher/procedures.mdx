@@ -88,6 +88,8 @@ The query procedures search a :term[vector index]{id=vector-index} or a full-tex
 | `db.index.fulltext.queryRelationships(indexName :: STRING, query :: STRING) :: (relationship :: RELATIONSHIP, score :: FLOAT)` | `relationship`, `score` | The same over a relationship full-text index |
 | `db.index.fulltext.listAvailableAnalyzers() :: (analyzer :: STRING, description :: STRING, stopwords :: LIST<STRING>)` | `analyzer`, `description`, `stopwords` | 45 rows, one per analyzer name that `fulltext.analyzer` and `WITH ANALYZER` accept. `description` echoes Neo4j's catalogue text for compatibility, while only `english`, `standard-folding` and `cjk` differ from the default `standard-no-stop-words` tokenizer (every other listed name does no stemming or stop-word filtering). `stopwords` holds the 33 English stop words for `english` and is empty for every other name. Up to and including relate 1.0.2, a `CALL` failed with `ProcedureNotFound` |
 | `db.awaitIndexes(timeOutSeconds = 300 :: INTEGER)` | — | Returns at once with no rows; `SHOW INDEXES` reports every index `ONLINE` |
+| `db.awaitIndex(indexName :: STRING, timeOutSeconds = 300 :: INTEGER)` | — | As `db.awaitIndexes` for one index; a name that is no index fails with `semantic error: NoSuchIndex` (runs since 1.7.0) |
+| `db.index.fulltext.awaitEventuallyConsistentIndexRefresh()` | — | Returns at once with no rows (runs since 1.7.0) |
 
 ```cypher run name=create-indexes
 CREATE VECTOR INDEX person_focus FOR (p:Person) ON (p.focus)
@@ -135,6 +137,7 @@ RETURN p.name AS name, round(score, 4) AS score
 | `dbms.info() :: (id :: STRING, name :: STRING, creationDate :: STRING)` | `id`, `name`, `creationDate` | `relate`, `system`, `1970-01-01T00:00:00Z` |
 | `dbms.components() :: (name :: STRING, versions :: LIST<STRING>, edition :: STRING)` | `name`, `versions`, `edition` | Three rows: `Neo4j Kernel`, `Cypher` (`["5", "25"]`) and `Relate`, whose `versions` holds the relate version |
 | `db.ping() :: (success :: BOOLEAN)` | `success` | `true` |
+| `db.checkpoint() :: (success :: BOOLEAN, message :: STRING)` | `success`, `message` | Writes a checkpoint; `true`, `Checkpoint completed` (runs since 1.7.0) |
 | `dbms.listCapabilities() :: (name :: STRING, description :: STRING, value :: ANY)` | `name`, `description`, `value` | Four rows on what this engine can do: `cypher.version` (`"25"`), `fulltext.index` (`true`), `vector.index` (`true`) and `pattern.engine`, the pattern-matching engine in force for the store (`"auto"`) |
 | `dbms.showCurrentUser() :: (username :: STRING, roles :: LIST<STRING>, flags :: LIST<STRING>)` | `username`, `roles`, `flags` | `relate`, `["admin"]`, `[]`; relate has no users |
 | `dbms.listConfig() :: (name :: STRING, description :: STRING, value :: STRING, dynamic :: BOOLEAN, defaultValue :: STRING, startupValue :: STRING, explicitlySet :: BOOLEAN, validValues :: STRING)` | Those eight | Nine fixed settings for Neo4j tools, such as `browser.post_connect_cmd` and `server.metrics.prefix` (`relate`) |
@@ -197,7 +200,7 @@ RELATE_PREVIEW=ontology relate --database ./team.rl --read-only --mode jsonl "CA
 ```
 
 ```text
-{"ontology":"---\nschema: \"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json\"\nversion: \"1\"\nid: team\nnodes:\n  Person:\n    labels:\n      identifier: Person\n    properties:\n      name:\n        type: STRING\n    constraints:\n      exists_Person_name:\n        type: EXISTS\n        properties:\n          - name\n        name: name_Person_exists"}
+{"ontology":"---\nschema: \"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json\"\nversion: \"1\"\nid: team\nnodes:\n  Person:\n    labels:\n      identifier: Person\n    properties:\n      name:\n        type: STRING\n    constraints:\n      exists_Person_name:\n        type: EXISTS\n        properties:\n          - name\n        name: name_Person_exists"}
 ```
 
 `db.ontology.apply` writes the graph type, which `SHOW CURRENT GRAPH TYPE` then prints:
@@ -216,18 +219,20 @@ relate --database ./team.rl --read-only --mode jsonl "SHOW CURRENT GRAPH TYPE"
 
 ## Catalog-only entries
 
-`SHOW PROCEDURES` lists these 8 names so that tools built for Neo4j find the rows they expect. None of them runs: each `CALL` fails with `syntax error: ProcedureNotFound: <name>`.
+`SHOW PROCEDURES` lists these 5 names so that tools built for Neo4j find the rows they expect. None of them runs: each `CALL` fails with `syntax error: ProcedureNotFound: <name>`.
 
 | Group | Names |
 | --- | --- |
-| Indexes and tokens | `db.awaitIndex`, `db.index.fulltext.awaitEventuallyConsistentIndexRefresh`, `db.prepareForReplanning`, `db.createProperty`, `db.createRelationshipType` |
-| Database operations | `db.checkpoint`, `db.clearQueryCaches`, `db.listLocks` |
+| Indexes and tokens | `db.prepareForReplanning`, `db.createProperty`, `db.createRelationshipType` |
+| Database operations | `db.clearQueryCaches`, `db.listLocks` |
 
 Releases up to and including 0.1.2 listed 57 more catalog entries, for change data capture, server configuration and connections, clustering and routing, fleet management, usage statistics, index resampling and the vector-property setters. Later releases list only what an embedded engine can answer, and a `CALL` to one of those names fails the same way.
 
 ```cypher run name=catalog-only expect=error
-CALL db.checkpoint()
+CALL db.clearQueryCaches()
 ```
+
+`db.awaitIndex`, `db.checkpoint` and `db.index.fulltext.awaitEventuallyConsistentIndexRefresh` were catalog-only before 1.7.0; they run now and are listed under [index procedures](#index-procedures) and [database and server information](#database-and-server-information).
 
 ## See also
 

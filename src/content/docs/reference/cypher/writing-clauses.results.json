@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -99,8 +99,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 31,
         "columns": [],
         "error": "syntax error: RequiresDirectedRelationship: CREATE relationships must have a direction",
+        "line": 1,
+        "offset": 30,
         "rows": [],
         "stats": {}
       },

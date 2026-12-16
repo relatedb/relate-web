@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "catalog": {
       "kind": "table",
-      "text": "| name                          | category | signature                                                                                                                                                                |\n|-------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|\n| \"vector\"                      | \"Scalar\" | \"vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32]) :: VECTOR\" |\n| \"vector.similarity.cosine\"    | \"Vector\" | \"vector.similarity.cosine(a :: VECTOR | LIST<INTEGER | FLOAT>, b :: VECTOR | LIST<INTEGER | FLOAT>) :: FLOAT\"                                                            |\n| \"vector.similarity.euclidean\" | \"Vector\" | \"vector.similarity.euclidean(a :: VECTOR | LIST<INTEGER | FLOAT>, b :: VECTOR | LIST<INTEGER | FLOAT>) :: FLOAT\"                                                         |\n| \"vector_dimension_count\"      | \"Vector\" | \"vector_dimension_count(input :: VECTOR) :: INTEGER\"                                                                                                                     |\n| \"vector_distance\"             | \"Vector\" | \"vector_distance(vector1 :: VECTOR, vector2 :: VECTOR, coordinateType :: [EUCLIDEAN, EUCLIDEAN_SQUARED, MANHATTAN, COSINE, DOT, HAMMING]) :: FLOAT\"                      |\n| \"vector_norm\"                 | \"Vector\" | \"vector_norm(vector :: VECTOR, vectorDistanceMetric :: [EUCLIDEAN, MANHATTAN]) :: FLOAT\"                                                                                 |\n6 rows",
+      "text": "| name                          | category | signature                                                                                                                                                                                             |\n|-------------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|\n| \"vector\"                      | \"Scalar\" | \"vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType = FLOAT16 :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32, FLOAT16, BFLOAT16]) :: VECTOR\" |\n| \"vector.similarity.cosine\"    | \"Vector\" | \"vector.similarity.cosine(a :: VECTOR | LIST<INTEGER | FLOAT>, b :: VECTOR | LIST<INTEGER | FLOAT>) :: FLOAT\"                                                                                         |\n| \"vector.similarity.euclidean\" | \"Vector\" | \"vector.similarity.euclidean(a :: VECTOR | LIST<INTEGER | FLOAT>, b :: VECTOR | LIST<INTEGER | FLOAT>) :: FLOAT\"                                                                                      |\n| \"vector_dimension_count\"      | \"Vector\" | \"vector_dimension_count(input :: VECTOR) :: INTEGER\"                                                                                                                                                  |\n| \"vector_distance\"             | \"Vector\" | \"vector_distance(vector1 :: VECTOR, vector2 :: VECTOR, coordinateType :: [EUCLIDEAN, EUCLIDEAN_SQUARED, MANHATTAN, COSINE, DOT, HAMMING]) :: FLOAT\"                                                   |\n| \"vector_norm\"                 | \"Vector\" | \"vector_norm(vector :: VECTOR, vectorDistanceMetric :: [EUCLIDEAN, MANHATTAN]) :: FLOAT\"                                                                                                              |\n6 rows",
       "table": {
         "columns": [
           "name",
@@ -15,7 +15,7 @@
           [
             "\"vector\"",
             "\"Scalar\"",
-            "\"vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32]) :: VECTOR\""
+            "\"vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType = FLOAT16 :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32, FLOAT16, BFLOAT16]) :: VECTOR\""
           ],
           [
             "\"vector.similarity.cosine\"",
@@ -70,7 +70,7 @@
           {
             "name": "vector",
             "category": "Scalar",
-            "signature": "vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32]) :: VECTOR"
+            "signature": "vector(vectorValue :: STRING | LIST<INTEGER | FLOAT>, dimension :: INTEGER, coordinateType = FLOAT16 :: [INTEGER64, INTEGER32, INTEGER16, INTEGER8, FLOAT64, FLOAT32, FLOAT16, BFLOAT16]) :: VECTOR"
           },
           {
             "name": "vector.similarity.cosine",

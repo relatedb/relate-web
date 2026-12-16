@@ -131,7 +131,11 @@ relate query --database ./team.rl --mode table --fetch-params people=people.json
 ```
 
 ```text
+Notifications:
+INFORMATION 00NA0 Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists: note: successful completion - index or constraint already exists. The command 'CREATE CONSTRAINT person_id IF NOT EXISTS FOR (e:Person) REQUIRE (e.id) IS UNIQUE' has no effect. The index or constraint specified by 'CONSTRAINT person_id FOR (e:Person) REQUIRE (e.id) IS UNIQUE' already exists. Remedy: Drop the existing index or constraint first, or use a different name or schema.
 note: write statement 1 of 6 changed nothing; the graph is unchanged
+Notifications:
+INFORMATION 00NA0 Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists: note: successful completion - index or constraint already exists. The command 'CREATE CONSTRAINT project_id IF NOT EXISTS FOR (e:Project) REQUIRE (e.id) IS UNIQUE' has no effect. The index or constraint specified by 'CONSTRAINT project_id FOR (e:Project) REQUIRE (e.id) IS UNIQUE' already exists. Remedy: Drop the existing index or constraint first, or use a different name or schema.
 note: write statement 2 of 6 changed nothing; the graph is unchanged
 +--------+
 | people |

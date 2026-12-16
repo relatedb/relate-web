@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "timeline",
-  "hash": "32424071c7319e03ed94237b6796d5c7474ad73e901e2ea4e170251948fb1b64",
+  "hash": "38303abf42cb995378af2a9c34e897135b7b1815362a5ac75ef2509f3a1875d3",
   "inputs": [],
   "live": "the drawing reads its rows again from each run of the statement it draws on the page's database in your browser, so an edit to the statement or its parameters redraws it; Tab reaches the marks and the arrow keys move along a lane and between lanes, each mark read out with its values; where the page names an as-of statement, a time slider runs that statement again with the time as its parameter and lights up the rows it returns.",
   "engine": true,
@@ -9,8 +9,8 @@
   "caption": "The session step's rows on a time axis, as recorded",
   "svg": true,
   "svgSha256": {
-    "light": "6f8101aaec8d674eddae1cfd855dfa1239a2ecbe05ebde3ada7ccbfa612d2772",
-    "dark": "0775b4f0e2af2e6166d2324e2f96a48a75f0dd1cb39743abce83cb9c3bc7d714"
+    "light": "ccf3b898d6891476cce95855e5a02421c2ae0917bad2f4a4774ce42321935a22",
+    "dark": "1bcd41cb30430d0c135ae535c94ceaa62fb3fd74339b03c888a91150d27618c4"
   },
   "textSha256": "50fa9723e10e9ca2186b844265fefe2bcecd509527619cafe3fad9a7d863b27d"
 }

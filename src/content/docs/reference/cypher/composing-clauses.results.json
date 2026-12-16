@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -516,8 +516,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 59,
         "columns": [],
         "error": "syntax error: parse error: A COLLECT subquery must end with a single return column\n  RETURN COLLECT { MATCH (p:Person) RETURN p.name, p.role } AS pairs\n                                                            ^",
+        "line": 1,
+        "offset": 58,
         "rows": [],
         "stats": {}
       },

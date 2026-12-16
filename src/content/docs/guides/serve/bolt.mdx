@@ -62,7 +62,7 @@ Per driver, from relate's compatibility notes as of relate 1.2.0 and the runs fo
 
 ## Connect from a driver
 
-The driver reads the credential from the token file and runs a :term[statement]{id=statement} with a :term[parameter]{id=parameter}. `database_` names the namespace; `neo4j` is the default, and `system` is the other; `system_ontologies` exists only when the server runs with `RELATE_PREVIEW=ontology`.
+The driver reads the credential from the token file and runs a :term[statement]{id=statement} with a :term[parameter]{id=parameter}. `database_` names the namespace; `neo4j` is the default, and `system` is the other.
 
 ```python title="team.py"
 from pathlib import Path
@@ -188,7 +188,7 @@ wait $server
 ```
 
 ```text
-{"query":"http://127.0.0.1:8842/db/{databaseName}/query/v2","transaction":"http://127.0.0.1:8842/db/{databaseName}/query/v2/tx","neo4j_version":"1.6.0","neo4j_edition":"community","auth_config":{"oidc_providers":[]},"bolt_direct":"bolt://127.0.0.1:8843"}
+{"query":"http://127.0.0.1:8842/db/{databaseName}/query/v2","transaction":"http://127.0.0.1:8842/db/{databaseName}/query/v2/tx","neo4j_version":"1.7.0","neo4j_edition":"community","auth_config":{"oidc_providers":[]},"bolt_direct":"bolt://127.0.0.1:8843"}
 Bolt 5.4 agreed
 ```
 

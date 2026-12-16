@@ -377,7 +377,7 @@ RETURN answer
 ```
 
 ```table
-error: semantic error: ConstraintValidationFailed: `entity_key` uniqueness
+error: semantic error: ConstraintValidationFailed: `entity_key` uniqueness (label `Entity`, properties `key`)
 ```
 
 ```json data=failed-6
@@ -604,7 +604,7 @@ RETURN answer
 ```
 
 ```table
-error: semantic error: ConstraintValidationFailed: `call_key` uniqueness
+error: semantic error: ConstraintValidationFailed: `call_key` uniqueness (label `ToolCall`, properties `session`, `seq`)
 ```
 
 The other half of the NODE KEY: a `ToolCall` without a `seq` is refused too.
@@ -628,7 +628,7 @@ CREATE (s)-[:HAS_CALL {ts: datetime('2026-03-02T09:13:00Z')}]->
 ```
 
 ```table
-error: semantic error: ConstraintValidationFailed: `has_call_ts` property type
+error: semantic error: ConstraintValidationFailed: Relationship(57) with type `HAS_CALL` required the property `ts` to be of type `INTEGER`, but was of type `ZONED DATETIME` (constraint `has_call_ts`)
 ```
 
 None of the three left anything behind: the audits below still count twelve

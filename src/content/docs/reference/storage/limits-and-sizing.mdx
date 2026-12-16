@@ -35,7 +35,7 @@ Units are case-insensitive and may follow the number with or without a space. An
 | Live graph and index size, in logical bytes (not process memory) | Unlimited | `--logical-graph-size-limit`, `RELATE_LOGICAL_GRAPH_SIZE_LIMIT` | A size; `0` is unlimited | [`capacity exceeded: used=… limit=…`](/docs/reference/errors#engine-graph-size-cap), exit code 1 |
 | One value an expression builds: a list, string or map from `range`, concatenation, `collect`, a comprehension or an `UNWIND` | 256 MiB | `--expression-memory-limit`, `RELATE_EXPRESSION_MEMORY_LIMIT` | A size; `none` or `0` turns the limit off | [`This statement tried to build a single value of <size>. …`](/docs/reference/errors#engine-expression-memory-cap), exit code 1 |
 | Workspace shared by the statements running at once | Off | `--concurrent-logical-workspace-limit`, `RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT` | A positive size; `0` is a usage error | `resource limit exceeded: concurrent-logical-workspace-limit limit=<bytes>`, exit code 1 |
-| Explicit upper bound of a variable-length path (`*1..N`, `{1,N}`) | 500 hops | `--max-traversal-depth`, `RELATE_MAX_TRAVERSAL_DEPTH` | 1 to 2000 | [`syntax error: TraversalDepthExceeded: …`](/docs/reference/errors#engine-traversal-depth-exceeded), exit code 6 |
+| Explicit upper bound of a variable-length path (`*1..N`, `{1,N}`) | 500 hops | `--max-traversal-depth`, `RELATE_MAX_TRAVERSAL_DEPTH` | 1 to 10000 | [`syntax error: TraversalDepthExceeded: …`](/docs/reference/errors#engine-traversal-depth-exceeded), exit code 6 |
 
 The graph size limit refuses only writes that grow the graph, when they reach the WAL. `DELETE` and a `SET` that shrinks a value still run, and opening a store and replaying its WAL always succeed, even over the limit.
 
@@ -57,7 +57,7 @@ These limits have no flag or environment variable.
 | One file read by `LOAD CSV` | 8 MiB (8,388,608 bytes) | [`LOAD CSV file exceeds byte limit`](/docs/reference/errors#cli-load-csv-byte-limit), exit code 1 |
 | A store downloaded by `--load <url>` | 1 GiB, and 300 seconds | A message containing `the remote database exceeded the 1 GiB cap` |
 | One source fetched by `--fetch-params` | 64 MiB, and 60 seconds | A message containing `source exceeded the 64 MiB cap` |
-| Graphs in a store | 2 fixed namespaces, `neo4j` and `system`, and a third, `system_ontologies`, only under `RELATE_PREVIEW=ontology`; a statement runs against one | [`semantic error: DatabaseNotFound: Graph not found: <name>`](/docs/reference/errors#engine-database-not-found), exit code 6 |
+| Graphs in a store | 2 fixed namespaces, `neo4j` and `system`; a statement runs against one | [`semantic error: DatabaseNotFound: Graph not found: <name>`](/docs/reference/errors#engine-database-not-found), exit code 6 |
 
 Every property value is subject to two limits on this page: the expression limit while a statement builds it, and the 64 MiB WAL record limit when it is committed, together with everything else in the same commit. A commit over 64 MiB is refused whole; splitting the write into smaller transactions clears it.
 
@@ -113,10 +113,10 @@ relate --mode envelope --logical-graph-size-limit 1mib "UNWIND range(1, 20000) A
 The output alternates stderr and stdout:
 
 ```text
-capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)","retryable":false}}
-capacity exceeded: used=258 limit=1048576 requested=4985045 (raise --logical-graph-size-limit)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1048576 requested=4985045 (raise --logical-graph-size-limit)","retryable":false}}
+capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)","retryable":false}}
+capacity exceeded: used=258 limit=1048576 requested=4665045 (raise --logical-graph-size-limit)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"capacity","message":"capacity exceeded: used=258 limit=1048576 requested=4665045 (raise --logical-graph-size-limit)","retryable":false}}
 ```
 
 `kb` is not a unit:

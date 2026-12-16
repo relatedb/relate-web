@@ -105,17 +105,17 @@ ALTER DATABASE neo4j SET DEFAULT LANGUAGE CYPHER 5
 A preview feature without its opt-in:
 
 ```cypher run name=preview-off expect=error
-RETURN datetime('2026-01-01T00:00Z') IS BEFORE datetime('2026-06-01T00:00Z') AS earlier
+VALUE x = 1 RETURN x + 1 AS y
 ```
 
 The same statement on the CLI, with the opt-in in the command's environment:
 
 ```bash verify
-RELATE_PREVIEW=chronological-comparisons relate --mode table "RETURN datetime('2026-01-01T00:00Z') IS BEFORE datetime('2026-06-01T00:00Z') AS earlier"
+RELATE_PREVIEW=gql-value relate --mode envelope "VALUE x = 1 RETURN x + 1 AS y"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological-comparisons' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
+{"columns":["y"],"columnTypes":["INTEGER"],"rows":[{"y":2}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":33.906518,"parse_ms":11.916253,"plan_ms":11.329659000000001,"execute_ms":8.175804999999999,"lex_parse_ms":1.860621,"rewrite_ms":1.022897,"lower_ms":4.7458919999999996,"result_generation_ms":0.027827},"planCache":"miss"}
 ```
 
 A name that is not a preview feature fails the open:
@@ -125,7 +125,7 @@ RELATE_PREVIEW=chronological relate --mode table "RETURN 1 AS one"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
 ```
 
 ## See also

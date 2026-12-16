@@ -40,7 +40,7 @@ func (c *Connection) Close()
 | `Result` | struct | `Columns`, `Rows`, `QueryType`, `Namespace`, `Bookmark`, `Stats`, `Notifications`, `Plan` |
 | `Stats` | struct | The 11 mutation counters |
 | `QueryType` | `string` type | `QueryTypeRead` `"r"`, `QueryTypeWrite` `"w"`, `QueryTypeReadWrite` `"rw"`, `QueryTypeSchema` `"s"` |
-| `Namespace` | `string` type | `NamespaceNeo4j` `"neo4j"`, `NamespaceSystem` `"system"`, `NamespaceSystemOntologies` `"system_ontologies"` |
+| `Namespace` | `string` type | `NamespaceNeo4j` `"neo4j"`, `NamespaceSystem` `"system"` |
 | `Error` | struct | `Code`, `GQLStatus`, `Stage`, `Retryable`, `Message`; `Error()` returns `Message` |
 | `ErrClosed` | `error` value | What every call on a closed `Database` or `Connection` returns, as of relate 1.0.2; `errors.Is(err, relate.ErrClosed)` matches it, and its message is `relate: handle is closed` |
 | `Stage` | `string` type | `StageCompile` `"compile"`, `StageRuntime` `"runtime"`, `StageInternal` `"internal"` |
@@ -58,7 +58,7 @@ func (c *Connection) Close()
 | `Open(uri)` | Opens `:memory:`, a directory store or a `.rl` store for writing; creates a missing store |
 | `OpenReadOnly(uri)` | Loads an existing store once; refuses writes and checkpoints; a missing store is an error |
 | `Connect()` | A connection in the `neo4j` namespace |
-| `ConnectNamespace(name)` | A connection in `neo4j` or `system`, matched case-insensitively; `system_ontologies` exists only with `RELATE_PREVIEW=ontology` set |
+| `ConnectNamespace(name)` | A connection in `neo4j` or `system`, matched case-insensitively |
 | `Checkpoint()` | Writes a :term[checkpoint]{id=checkpoint}, folding the write-ahead log into a fresh snapshot of committed state; refused on a read-only database |
 | `Close()` | Frees the native handle. A second `Close()` does nothing; any other call on the closed database returns `ErrClosed` |
 

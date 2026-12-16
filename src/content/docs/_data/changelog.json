@@ -6,6 +6,160 @@
   ],
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-12-15",
+      "published_at": "2026-12-15T19:20:08Z",
+      "previous": "1.6.0",
+      "summary": "A `.rl` bundle opens from its bytes on every client, a folder of CSV, JSON, YAML or line files is a live store, statement errors point at the line and column they came from, and filtered vector search runs 28 to 106 times faster.",
+      "added": [
+        {
+          "text": "A `.rl` bundle's bytes open as an ephemeral read-only view with no temp file, no lock and nothing written to the source, and clone into a new writable store, on every client and in the browser package.",
+          "pages": [
+            "guides/embed/python",
+            "guides/embed/browser"
+          ]
+        },
+        {
+          "text": "A folder of files is a live store: the first-party structured codec maps CSV, line, JSON and YAML folders through the store ontology, and writes go back as minimal edits, with an installed package able to supply a codec for other file types."
+        },
+        {
+          "text": "Statement errors carry the position they came from: every message ends with the server's `(line, column (offset))`, the CLI prints the source line and a caret, the error object gains `line`, `column` and `offset`, and every client exposes them as structured fields.",
+          "pages": [
+            "reference/cli/exit-codes-and-errors"
+          ]
+        },
+        {
+          "text": "Every client can end a running statement from another thread, and a writable connection can run one statement or transaction read-only.",
+          "pages": [
+            "guides/embed/rust",
+            "guides/embed/python",
+            "guides/embed/node"
+          ]
+        },
+        {
+          "text": "`relate serve --mcp` projects the tools an ontology document declares into `tools/list` (`--tools list`) or behind progressive discovery (`--tools search`), under the `ontology-tools` preview, and caps its cypher tool results at 100 rows or 64 KiB, tuned by `--max-rows` and `--max-output-bytes`.",
+          "pages": [
+            "reference/cli/serve"
+          ]
+        },
+        {
+          "text": "`apoc.meta.schema()` answers the meta-schema map Neo4j's own MCP server reads, and `db.checkpoint()`, `db.awaitIndex` and `db.index.fulltext.awaitEventuallyConsistentIndexRefresh` run.",
+          "pages": [
+            "reference/cypher/procedures",
+            "reference/cypher/differences-from-neo4j"
+          ]
+        },
+        {
+          "text": "`relate import` reads zstd-, gzip- and lz4-compressed Parquet files and registers the id index it builds, so id lookups seek instead of scanning.",
+          "pages": [
+            "reference/cli/import"
+          ]
+        },
+        {
+          "text": "Full-text queries accept Lucene grouping parentheses, field groups and `+`, `-` and `!` clause modifiers.",
+          "pages": [
+            "reference/cypher/search"
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "text": "The `chronological-comparisons` and `coll-zip` preview names no longer exist: naming either in `RELATE_PREVIEW` fails the open as an unknown feature, because the comparison operators and the `coll.zip` and `coll.has*` functions run with no opt-in; remove the name.",
+          "breaking": true,
+          "pages": [
+            "reference/cypher/overview",
+            "reference/cypher/functions"
+          ]
+        },
+        {
+          "text": "The `SIMPLE` path mode needs the `simple-path-mode` preview opt-in.",
+          "breaking": true,
+          "pages": [
+            "reference/cypher/overview"
+          ]
+        },
+        {
+          "text": "The `system_ontologies` namespace is hidden with or without the `ontology` opt-in: `SHOW DATABASES` lists only `neo4j` and `system`, and the name resolves as unknown everywhere.",
+          "breaking": true,
+          "pages": [
+            "reference/cypher/overview"
+          ]
+        },
+        {
+          "text": "In Rust, `Node` and `Relationship` expose labels, type and properties through accessors instead of public fields, the plan metric types are no longer `Copy`, and a plan metric's `rows` is an `Option<u64>`, `None` where an operator could not count rows.",
+          "breaking": true,
+          "pages": [
+            "reference/api/rust"
+          ]
+        },
+        {
+          "text": "Agent runs of the query CLI stop at 64 KiB of rendered rows beside the 100-row cap, marked in-band, and `--max-rows 0` lifts both.",
+          "pages": [
+            "reference/cli/agent-mode"
+          ]
+        },
+        {
+          "text": "Non-finite floats render as `Infinity` and `-Infinity` in every output mode, and `toString` spells 64-bit vector coordinate types `INTEGER64` and `FLOAT64`.",
+          "pages": [
+            "reference/cli/output-modes"
+          ]
+        },
+        {
+          "text": "Safe mode refuses an unfiltered whole-store `MATCH (n)` feeding a `DELETE`, `DETACH DELETE`, `SET` or `REMOVE` of `n`, as a semantic error.",
+          "pages": [
+            "reference/cli/flags"
+          ]
+        },
+        {
+          "text": "A bad `RELATE_CHECKPOINT_INTERVAL_SECS`, a blank `RELATE_LOAD_CSV_DIR` or `RELATE_SHARD_TARGET_BYTES` now fails the open naming the variable, instead of falling back to a default silently.",
+          "pages": [
+            "reference/cli/environment-variables"
+          ]
+        },
+        {
+          "text": "Filtered vector search pre-filters candidates before scoring, about 35 to 80 times faster at 1% and 0.1% selectivity with the same results, and the engine's value representation shrinks to 32 bytes.",
+          "pages": [
+            "reference/cypher/search"
+          ]
+        },
+        {
+          "text": "The browser (WASM) bundle is built for speed: scans run about twice as fast, and the bundle is about 15 MB raw and 3.3 MB under brotli, up from 9.5 MB and 2.4 MB.",
+          "pages": [
+            "reference/api/wasm"
+          ]
+        },
+        {
+          "text": "The accepted Ontology Graph Spec rises to 2.0.0: data-source mappings identify by properties or columns, documents can declare tools, and the property display `name` is removed.",
+          "breaking": true,
+          "pages": [
+            "guides/cypher/ontology"
+          ]
+        }
+      ],
+      "deprecated": [
+        {
+          "text": "The misspelled `stdev_pop` and `stdev_samp` aggregates now warn on `EXPLAIN`; write `stddev_pop` and `stddev_samp`.",
+          "pages": [
+            "reference/cypher/functions"
+          ]
+        }
+      ],
+      "fixed": [
+        {
+          "text": "A job that read a store from an older release no longer rewrites it until the first publishing checkpoint, so a read leaves the file byte-identical and readable by the release that wrote it.",
+          "pages": [
+            "reference/cli/flags"
+          ]
+        },
+        {
+          "text": "`LOAD CSV` matches the reference quoting: backslash-escaped quotes inside quoted fields, a lone carriage return ending a record, a leading BOM dropped, and an empty unquoted field read as `null`.",
+          "pages": [
+            "reference/cypher/writing-clauses"
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-12-08",
       "published_at": "2026-12-08T11:37:23Z",
