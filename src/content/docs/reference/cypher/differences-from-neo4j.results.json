@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -37,8 +37,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 25,
         "columns": [],
         "error": "syntax error: UnknownFunction: unknown function apoc.text.join()",
+        "line": 1,
+        "offset": 24,
         "rows": [],
         "stats": {}
       },
@@ -96,12 +99,12 @@
     },
     "apoc-procedure": {
       "kind": "table",
-      "text": "error: syntax error: ProcedureNotFound: apoc.meta.schema",
+      "text": "error: syntax error: ProcedureNotFound: apoc.cypher.run",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "syntax error: ProcedureNotFound: apoc.meta.schema",
+        "error": "syntax error: ProcedureNotFound: apoc.cypher.run",
         "rows": [],
         "stats": {}
       },
@@ -312,12 +315,12 @@
     },
     "path-bound": {
       "kind": "table",
-      "text": "error: syntax error: TraversalDepthExceeded: This query allows paths up to 1,000 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).",
+      "text": "error: syntax error: TraversalDepthExceeded: This query allows paths up to 1,000 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "syntax error: TraversalDepthExceeded: This query allows paths up to 1,000 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).",
+        "error": "syntax error: TraversalDepthExceeded: This query allows paths up to 1,000 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).",
         "rows": [],
         "stats": {}
       },

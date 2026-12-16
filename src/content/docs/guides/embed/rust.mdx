@@ -303,7 +303,7 @@ CREATE (ada:Person {name: 'Ada', role: 'engineer'}),
        (ada)-[:KNOWS]->(grace)";
 
 fn print_tree(node: &PlanNode, depth: usize) {
-    let rows = node.metrics.as_ref().map(|m| m.rows.to_string()).unwrap_or("-".into());
+    let rows = node.metrics.as_ref().and_then(|m| m.rows).map_or("-".into(), |r| r.to_string());
     println!("{}{} [{}] rows={}", "  ".repeat(depth), node.operator, node.details, rows);
     for child in &node.children {
         print_tree(child, depth + 1);

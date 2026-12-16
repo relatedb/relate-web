@@ -19,7 +19,7 @@ The Neo4j column gives the habit's origin in Neo4j as of 2026-11-07, for current
 | Feature | Neo4j | relate | Write instead |
 | --- | --- | --- | --- |
 | APOC functions | The APOC library adds `apoc.*` functions | No APOC. `syntax error: UnknownFunction: unknown function apoc.text.join()` | A built-in function, such as `string.join(list, ', ')`; `SHOW FUNCTIONS` lists them all |
-| APOC procedures | The APOC library adds `apoc.*` procedures | `syntax error: ProcedureNotFound: apoc.meta.schema` | `CALL db.schema.nodeTypeProperties()`, `CALL db.schema.relTypeProperties()` or `CALL db.schema.visualization()` for the schema; `SHOW PROCEDURES` lists the rest |
+| APOC procedures | The APOC library adds `apoc.*` procedures | `syntax error: ProcedureNotFound: apoc.cypher.run`; only `apoc.meta.schema()` answers | `CALL db.schema.nodeTypeProperties()`, `CALL db.schema.relTypeProperties()` or `CALL db.schema.visualization()` for the schema; `SHOW PROCEDURES` lists the rest |
 | Graph Data Science procedures | The GDS library adds `gds.*` procedures | `syntax error: ProcedureNotFound: gds.pageRank.stream` | Cypher patterns and aggregation, or an algorithm in your own code over a query result |
 | Index procedures | Neo4j 5 releases created vector indexes with the procedure `db.index.vector.createNodeIndex` | `syntax error: ProcedureNotFound: db.index.vector.createNodeIndex` | `CREATE VECTOR INDEX <name> FOR (n:<Label>) ON (n.<property>) OPTIONS {indexConfig: {…}}`, or `CREATE FULLTEXT INDEX` |
 | `db.index.vector.queryNodes` | A procedure for top-k vector queries | Runs, and is deprecated: `EXPLAIN` reports ``The procedure `db.index.vector.queryNodes` is deprecated.`` with the remedy ``Use the `SEARCH` clause instead.`` The three other search procedures report the same | `MATCH (n:<Label>) SEARCH n IN (VECTOR INDEX <name> FOR $vector LIMIT <k>) SCORE AS score` |
@@ -64,10 +64,10 @@ MATCH (p:Person) RETURN apoc.text.join(collect(p.name), ', ') AS names
 MATCH (p:Person) WITH p ORDER BY p.name RETURN string.join(collect(p.name), ', ') AS names
 ```
 
-An APOC schema procedure fails; the `db.schema` procedures describe the same graph:
+An APOC procedure fails, with one exception: `apoc.meta.schema()` answers the map Neo4j's own MCP server reads (1.7.0). The `db.schema` procedures describe the same graph:
 
 ```cypher run name=apoc-procedure expect=error
-CALL apoc.meta.schema() YIELD value RETURN value
+CALL apoc.cypher.run('RETURN 1 AS n', {}) YIELD value RETURN value
 ```
 
 ```cypher run name=schema

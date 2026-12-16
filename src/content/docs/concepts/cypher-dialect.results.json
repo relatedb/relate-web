@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -321,12 +321,12 @@
     },
     "preview": {
       "kind": "table",
-      "text": "error: semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
+      "text": "error: semantic error: SemanticError: preview feature 'gql-value' is not enabled: set RELATE_PREVIEW=gql-value",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
+        "error": "semantic error: SemanticError: preview feature 'gql-value' is not enabled: set RELATE_PREVIEW=gql-value",
         "rows": [],
         "stats": {}
       },

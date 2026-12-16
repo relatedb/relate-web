@@ -269,7 +269,7 @@ time.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| ``semantic error: ConstraintValidationFailed: `entity_key` uniqueness`` | Two writes `CREATE` the same entity | `MERGE (e:Entity {key: $key})` finds the existing node |
+| ``semantic error: ConstraintValidationFailed: `entity_key` uniqueness (label `Entity`, properties `key`)`` | Two writes `CREATE` the same entity | `MERGE (e:Entity {key: $key})` finds the existing node |
 | `type error: vector() dimension does not match list` | An embedding's length differs from the `vector(...)` call | The `vector(…, <dimensions>, FLOAT32)` call, the index's `vector.dimensions` and the model agree |
 | `type error: VectorIndexDimensionalityMismatch` | The question's vector has another length than the index | Embed the question with the same model as the facts |
 | Recall returns closed facts | The search has no `closedAt` filter | `WHERE f.closedAt IS NULL` inside the search's parentheses, or after it on current releases |

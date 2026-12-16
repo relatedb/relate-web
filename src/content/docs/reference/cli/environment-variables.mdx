@@ -114,15 +114,14 @@ With `RELATE_AGENT_MODE` unset, agent mode turns on when stdout is not a termina
 
 ## Preview features
 
-`RELATE_PREVIEW` turns on :term[preview features]{id=preview-feature}: a comma-separated list of feature names, read once when the store opens. Unset or empty turns on nothing. With `coll-zip` named, the `coll.zip` function exists:
+`RELATE_PREVIEW` turns on :term[preview features]{id=preview-feature}: a comma-separated list of feature names, read once when the store opens. Unset or empty turns on nothing. With `gql-value` named, a statement can open with a `VALUE` definition:
 
 ```bash verify
-RELATE_PREVIEW=coll-zip relate --mode envelope "RETURN coll.zip([1, 2], ['a', 'b']) AS pairs"
+RELATE_PREVIEW=gql-value relate --mode envelope "VALUE x = 1 RETURN x + 1 AS y"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-zip' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-zip' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)","retryable":false}}
+{"columns":["y"],"columnTypes":["INTEGER"],"rows":[{"y":2}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":33.906518,"parse_ms":11.916253,"plan_ms":11.329659000000001,"execute_ms":8.175804999999999,"lex_parse_ms":1.860621,"rewrite_ms":1.022897,"lower_ms":4.7458919999999996,"result_generation_ms":0.027827},"planCache":"miss"}
 ```
 
 An unknown name fails the open with exit 1, and the message lists every name the binary knows:

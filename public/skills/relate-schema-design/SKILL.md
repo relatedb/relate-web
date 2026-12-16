@@ -82,10 +82,10 @@ ORDER BY name
 
 | Constraint | `type` in `SHOW CONSTRAINTS` | A violating write fails with |
 | --- | --- | --- |
-| `IS UNIQUE` | `NODE_PROPERTY_UNIQUENESS`, `RELATIONSHIP_PROPERTY_UNIQUENESS` | ``semantic error: ConstraintValidationFailed: `<name>` uniqueness`` |
-| `IS NODE KEY`, `IS RELATIONSHIP KEY` (unique, and every listed property present) | `NODE_KEY`, `RELATIONSHIP_KEY` | ``semantic error: ConstraintValidationFailed: `<name>` uniqueness``, or `` `<name>` requires properties`` when one is missing |
+| `IS UNIQUE` | `NODE_PROPERTY_UNIQUENESS`, `RELATIONSHIP_PROPERTY_UNIQUENESS` | ``semantic error: ConstraintValidationFailed: `<name>` uniqueness (label `<Label>`, properties `<keys>`)`` |
+| `IS NODE KEY`, `IS RELATIONSHIP KEY` (unique, and every listed property present) | `NODE_KEY`, `RELATIONSHIP_KEY` | ``semantic error: ConstraintValidationFailed: `<name>` uniqueness (label `<Label>`, properties `<keys>`)``, or `` `<name>` requires properties`` when one is missing |
 | `IS NOT NULL` | `NODE_PROPERTY_EXISTENCE`, `RELATIONSHIP_PROPERTY_EXISTENCE` | ``semantic error: ConstraintValidationFailed: `<name>` requires properties`` |
-| `IS :: <TYPE>` | `NODE_PROPERTY_TYPE`, `RELATIONSHIP_PROPERTY_TYPE` | ``semantic error: ConstraintValidationFailed: `<name>` property type`` |
+| `IS :: <TYPE>` | `NODE_PROPERTY_TYPE`, `RELATIONSHIP_PROPERTY_TYPE` | ``semantic error: ConstraintValidationFailed: Node(<id>) with label `<Label>` required the property `<key>` to be of type `<TYPE>`, but was of type `<TYPE>` (constraint `<name>`)``; a relationship constraint says `Relationship(<id>) with type` |
 
 A NODE KEY differs from UNIQUE in one way that matters for audit rows: a
 unique constraint allows a node without the property, and a node key
@@ -134,7 +134,7 @@ skill covers that loop.
 | --- | --- |
 | `semantic error: IndexAlreadyExists` | An index with that name exists; `IF NOT EXISTS` makes the statement a no-op |
 | `semantic error: EquivalentSchemaRuleAlreadyExists` | An index under another name already covers the same label and properties |
-| `semantic error: AlreadyExists: there already exists an index (:Person {name}). A constraint cannot be created until the index has been dropped.` | A uniqueness constraint on a property that already has a plain range index |
+| `semantic error: IndexAlreadyExists: there already exists an index (:Person {name}). A constraint cannot be created until the index has been dropped.` | A uniqueness constraint on a property that already has a plain range index |
 | ``semantic error: NoSuchIndex: `<name>` `` | `DROP INDEX` on a missing name; `DROP INDEX <name> IF EXISTS` is a no-op instead |
 | `semantic error: ConstraintNotFound` | `DROP CONSTRAINT` on a missing name |
 

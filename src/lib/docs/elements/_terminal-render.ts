@@ -142,12 +142,21 @@ export function parseJson(text: string): Json {
 const field = (obj: Json, key: string): Json | undefined => (obj.t === 'obj' ? obj.entries.find(([k]) => k === key)?.[1] : undefined);
 const strings = (j: Json | undefined): string[] => (j?.t === 'arr' ? j.items.map((x) => (x.t === 'str' ? x.value : x.raw)) : []);
 
+/** A located error's resolved position: 1-based line and column, and the 0-based byte offset (relate ADR-0824). */
+export interface ErrorPosition {
+  line: number;
+  column: number;
+  offset: number;
+}
+
 /** One wire envelope, parsed losslessly: what a renderer needs from it. */
 export interface Envelope {
   columns: string[];
   columnTypes: string[];
   rows: Json[];
   error: string | null;
+  /** Where a located error points (`line`, `column`, `offset` in the error envelope since 1.7.0), or null. */
+  position: ErrorPosition | null;
   hasPlan: boolean;
   /** The plan cache's outcome (`plan_cache`), or null when the envelope does not carry it. */
   planCache: string | null;
@@ -157,6 +166,15 @@ export interface Envelope {
 
 /** The keys of the CLI's `timings` object, in the order it prints them (the statement's phases in order, since 1.3.0; sorted before). */
 export const TIMING_KEYS = ['elapsed_ms', 'parse_ms', 'plan_ms', 'execute_ms', 'lex_parse_ms', 'rewrite_ms', 'lower_ms', 'result_generation_ms'] as const;
+
+function readPosition(j: Json): ErrorPosition | null {
+  const n = (k: string) => {
+    const v = field(j, k);
+    return v?.t === 'num' ? Number(v.raw) : null;
+  };
+  const [line, column, offset] = [n('line'), n('column'), n('offset')];
+  return line !== null && column !== null && offset !== null ? { line, column, offset } : null;
+}
 
 /** A wire envelope from its JSON text (the engine's, or a recording's re-serialized). */
 export function readEnvelope(text: string): Envelope {
@@ -168,6 +186,7 @@ export function readEnvelope(text: string): Envelope {
     columnTypes: strings(field(j, 'columnTypes')),
     rows: field(j, 'rows')?.t === 'arr' ? (field(j, 'rows') as { items: Json[] }).items : [],
     error: error?.t === 'str' ? error.value : null,
+    position: readPosition(j),
     hasPlan: !!plan && plan.t !== 'null',
     planCache: field(j, 'plan_cache')?.t === 'str' ? (field(j, 'plan_cache') as { value: string }).value : null,
     timings: new Map(TIMING_KEYS.flatMap((k) => (field(j, k)?.t === 'num' ? [[k, field(j, k)!.raw] as [string, string]] : []))),
@@ -347,6 +366,9 @@ function plainDecimal(raw: string): string {
 
 const isFloatLexeme = (raw: string) => /[.eE]/.test(raw);
 
+/** A vector's coordinate type as the CLI's table spells it: the envelope's `INTEGER` is the 64-bit kind, printed INTEGER64 since 1.7.0. */
+const vectorKind = (type: string) => (type === 'INTEGER' ? 'INTEGER64' : type);
+
 /** `CypherValue::Float` Display: a whole number gets `.0`; NaN and infinities print bare. */
 function floatDisplay(raw: string): string {
   const plain = plainDecimal(raw);
@@ -367,10 +389,10 @@ function display(v: Json, type?: string): string {
       return isFloatLexeme(v.raw) ? floatDisplay(v.raw) : v.raw;
     case 'str':
       // A temporal value travels as its Display string, and a non-finite
-      // float as "NaN"/"Inf"/"-Inf"; only the column type tells them from
+      // float as "NaN"/"Infinity"/"-Infinity" ("Inf" before 1.7.0); only the column type tells them from
       // a string, so a nested one prints quoted (the CLI prints it bare).
       if (type && TEMPORAL.has(type)) return v.value;
-      if (type === 'FLOAT' && /^(?:NaN|-?Inf)$/.test(v.value)) return v.value;
+      if (type === 'FLOAT' && /^(?:NaN|-?Inf(?:inity)?)$/.test(v.value)) return v.value;
       return `"${v.value}"`;
     case 'arr': {
       if (type === 'PATH') return pathDisplay(v.items);
@@ -393,7 +415,7 @@ function display(v: Json, type?: string): string {
       }
       if (type === 'VECTOR' && field(v, 'dim') && field(v, 'values')) {
         const values = field(v, 'values') as { items: Json[] };
-        return `vector([${values.items.map((x) => display(x)).join(', ')}], ${field(v, 'dim')!.raw}, ${(field(v, 'type') as { value: string }).value} NOT NULL)`;
+        return `vector([${values.items.map((x) => display(x)).join(', ')}], ${field(v, 'dim')!.raw}, ${vectorKind((field(v, 'type') as { value: string }).value)} NOT NULL)`;
       }
       return `{${v.entries.map(([k, x]) => `${k}: ${display(x)}`).join(', ')}}`;
     }
@@ -565,9 +587,51 @@ function syntaxPosition(message: string): Position {
   return null;
 }
 
-/** The stderr lines of a failed statement (errors.rs `print_human`): the message on one line, or a syntax error's headline, source and caret. */
-export function errorStderr(message: string): string[] {
+/** Characters of a source line kept before the caret column, and the most kept, when a line is longer than the window (relate-error position.rs). */
+const ECHO_LEAD = 60;
+const ECHO_WINDOW = 160;
+
+/** The source line sanitized, the 1-based column moved left by the unsafe characters removed before it (position.rs `sanitize_with_column`). */
+function sanitizeWithColumn(source: string, column: number): { source: string; column: number } {
+  let clean = '';
+  let removed = 0;
+  [...source].forEach((ch, i) => {
+    if (isUnsafeChar(ch.codePointAt(0)!)) {
+      if (i + 1 < column) removed++;
+    } else clean += ch;
+  });
+  return { source: clean, column: Math.max(1, column - removed) };
+}
+
+/** A located error's echo: line `at.line` of the statement, sanitized and windowed around the column (position.rs `position_echo`). */
+function positionEcho(statement: string, at: ErrorPosition): string[] {
+  const raw = statement.split('\n')[at.line - 1] ?? '';
+  const { source, column } = sanitizeWithColumn(raw, at.column);
+  const kept = [...source];
+  let from = 0;
+  let to = kept.length;
+  if (kept.length > ECHO_WINDOW) {
+    from = Math.min(Math.max(0, column - 1 - ECHO_LEAD), kept.length - ECHO_WINDOW);
+    to = from + ECHO_WINDOW;
+  }
+  const col = Math.min(column - from, to - from + 1);
+  return [`  ${kept.slice(from, to).join('')}`, `  ${' '.repeat(col - 1)}^`];
+}
+
+/**
+ * The stderr lines of a failed statement (errors.rs `print_human`). A located
+ * error (1.7.0: the envelope carries `line`, `column`, `offset`) prints its
+ * headline, the `(line L, column C (offset: O))` suffix, then the source line
+ * and a caret; the engine's own echo in the message is dropped. Without a
+ * position (or without the statement text to echo), the message on one line,
+ * or a syntax error's headline, source and caret.
+ */
+export function errorStderr(message: string, position: ErrorPosition | null = null, statement: string | null = null): string[] {
   const pos = syntaxPosition(message);
+  if (position && statement !== null) {
+    const headline = pos && 'source' in pos ? message.split('\n')[0] : message;
+    return [`${sanitizeErrorText(headline)} (line ${position.line}, column ${position.column} (offset: ${position.offset}))`, ...positionEcho(statement, position)];
+  }
   if (pos && 'source' in pos) return [sanitizeErrorText(message.split('\n')[0]), `  ${pos.source}`, `  ${' '.repeat(pos.column - 1)}^`];
   return [sanitizeErrorText(message)];
 }
@@ -583,12 +647,13 @@ export const progressLine = (p: Progress) =>
   `statement ${p.statement} of ${p.statements} failed; ${p.statement - 1} completed and committed; ${p.statements - p.statement} not run`;
 
 /** The `{"error": …}` object the JSON modes print on stdout (errors.rs `error_map`), keys in insertion order since 1.3.0 (sorted before). */
-export function errorObject(message: string, cls: ErrorClass, progress: Progress | null): string {
+export function errorObject(message: string, cls: ErrorClass, progress: Progress | null, position: ErrorPosition | null = null): string {
   const fields: Record<string, unknown> = { code: cls.code, exit_code: cls.exit, kind: cls.kind, message: sanitizeErrorText(message), retryable: cls.retryable };
   if (progress) Object.assign(fields, { statement: progress.statement, statements: progress.statements, committed: progress.statement - 1 });
+  if (position) Object.assign(fields, { line: position.line, column: position.column, offset: position.offset });
   const pos = syntaxPosition(message);
   if (pos && 'source' in pos) Object.assign(fields, { column: pos.column, source: pos.source });
-  else if (pos) Object.assign(fields, { line: pos.line, column: pos.column });
+  else if (pos && !position) Object.assign(fields, { line: pos.line, column: pos.column });
   const keys = Object.keys(fields);
   return `{"error":{${keys.map((k) => `${JSON.stringify(k)}:${JSON.stringify(fields[k])}`).join(',')}}}`;
 }
@@ -700,6 +765,8 @@ export interface RunInput {
   mode: Mode;
   /** The row cap, or null for none. */
   cap: number | null;
+  /** The statements' text (splitStatements), for the source line a located error echoes; without it a located error prints as before 1.7.0. */
+  texts?: readonly string[];
   /** Whether agent mode is on: a failed run then ends with the hint line on stderr. */
   agent: boolean;
 }
@@ -716,9 +783,9 @@ export function renderRun(input: RunInput, facts: TerminalFacts): RunOutput {
       const differs = ENGINE_DIFFERENCES.find((d) => new RegExp(d.pattern).test(env.error!));
       if (differs) gaps.push(`the engine in this page words this error differently from the relate ${facts.version} binary, which prints "${differs.binary}" with kind ${differs.kind}; the message and kind shown are the engine's`);
       const progress = input.statements > 1 ? { statement: i + 1, statements: input.statements } : null;
-      for (const l of errorStderr(env.error)) lines.push({ fd: 2, text: l });
+      for (const l of errorStderr(env.error, env.position, input.texts?.[i] ?? null)) lines.push({ fd: 2, text: l });
       if (progress) lines.push({ fd: 2, text: progressLine(progress) });
-      if (json) lines.push({ fd: 1, text: errorObject(env.error, cls, progress) });
+      if (json) lines.push({ fd: 1, text: errorObject(env.error, cls, progress, env.position) });
       if (input.agent) lines.push({ fd: 2, text: facts.agentHint });
       return { lines, exit: cls.exit, error: cls, gaps };
     }

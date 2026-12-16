@@ -65,7 +65,7 @@ function engine(statement: string, writable = false): string[] {
 
 /** What the renderers print for a run, as the two streams' bytes, timing values masked (ADR-0054): the engine's and the binary's runs time differently. */
 function render(statement: string, mode: Mode, cap: number | null, writable = false, agent = false) {
-  const out = renderRun({ envelopes: engine(statement, writable), statements: splitStatements(statement).length, mode, cap, agent }, facts);
+  const out = renderRun({ envelopes: engine(statement, writable), statements: splitStatements(statement).length, texts: splitStatements(statement), mode, cap, agent }, facts);
   const stream = (fd: 1 | 2) => maskTimings(out.lines.filter((l) => l.fd === fd).map((l) => `${l.text}\n`).join(''));
   return { stdout: stream(1), stderr: stream(2), exit: out.exit };
 }

@@ -1073,6 +1073,41 @@
           ]
         },
         {
+          "id": "serve-tools",
+          "flag": "--tools",
+          "value": "off|list|search",
+          "default": "off",
+          "summary": "How the tools an ontology document declares are exposed on MCP: `off` hides them, `list` projects them into `tools/list`, `search` serves them behind progressive discovery. `list` and `search` need the `ontology-tools` preview opt-in.",
+          "sources": [
+            "relate serve --help",
+            "relate 1.7.0 (16f8854), release build"
+          ]
+        },
+        {
+          "id": "serve-max-rows",
+          "flag": "--max-rows",
+          "value": "N",
+          "default": "`RELATE_MAX_ROWS`, else 100",
+          "env": "RELATE_MAX_ROWS",
+          "summary": "MCP tools return at most N rows per statement; the cut is marked truncated, with a `rowCap` record. `0` lifts the bound. Needs `--mcp`.",
+          "sources": [
+            "relate serve --help",
+            "relate 1.7.0 (16f8854), release build"
+          ]
+        },
+        {
+          "id": "serve-max-output-bytes",
+          "flag": "--max-output-bytes",
+          "value": "N",
+          "default": "`RELATE_MAX_OUTPUT_BYTES`, else 65536",
+          "env": "RELATE_MAX_OUTPUT_BYTES",
+          "summary": "MCP tools return at most N bytes of rendered rows. `0` lifts the bound. Needs `--mcp`.",
+          "sources": [
+            "relate serve --help",
+            "relate 1.7.0 (16f8854), release build"
+          ]
+        },
+        {
           "id": "serve-bolt",
           "flag": "--bolt",
           "value": "PORT",
@@ -1244,7 +1279,7 @@
             "relate 1.0.0 (b02f283), release build"
           ],
           "messages": [
-            "Error: serve --snapshot-format expects a snapshot format, got \"<value>\": storage error: unknown snapshot format '<value>' (expected parquet or json or markdown)"
+            "Error: unknown snapshot format '<value>' (expected parquet or json or markdown, or the format of an installed codec extension; none is installed)"
           ],
           "recorded": {
             "command": "relate serve --database ./store --http 7474 --snapshot-format csv",
@@ -2095,7 +2130,7 @@
         "relate 1.0.0 (b02f283), release build"
       ],
       "messages": [
-        "Error: invalid --snapshot-format: storage error: unknown snapshot format '<value>' (expected parquet or json or markdown)"
+        "Error: unknown snapshot format '<value>' (expected parquet or json or markdown, or the format of an installed codec extension; none is installed)"
       ],
       "note": "`RELATE_SNAPSHOT_FORMAT` takes the same codec names; an unknown one fails the open with `storage error: unknown snapshot codec '<value>' (expected parquet, json, markdown, rkyv or vortex)`. The flag wins over the variable.",
       "recorded": {
@@ -2445,9 +2480,9 @@
       "flag": "--namespace",
       "value": "NAME",
       "default": "neo4j",
-      "summary": "Session namespace for the run: `neo4j` or `system` (case-insensitive); `system_ontologies` exists only with `RELATE_PREVIEW=ontology` set. Not accepted by `pull`.",
+      "summary": "Session namespace for the run: `neo4j` or `system` (case-insensitive). Not accepted by `pull`.",
       "messages": [
-        "Error: invalid --namespace: unknown namespace '<name>' (expected neo4j, system or system_ontologies)"
+        "Error: invalid --namespace: unknown namespace '<name>' (expected neo4j or system)"
       ],
       "sources": [
         "docs/api/cli/spec.md",
@@ -3415,8 +3450,8 @@
     ],
     "concepts/cypher-dialect.mdx": [
       {
-        "command": "RELATE_PREVIEW=chronological-comparisons relate --mode envelope \"RETURN datetime('2026-01-01T12:00+01:00') IS SAME INSTANT datetime('2026-01-01T11:00Z') AS same\"",
-        "expected_sha256": "0e393abaa939a8290a564d812a05df93276ef714f3b56a957a74766d286d6b4a"
+        "command": "RELATE_PREVIEW=gql-value relate --mode envelope \"VALUE x = 1 RETURN x + 1 AS y\"",
+        "expected_sha256": "23f77d25ce3e74fbf067dc6f161196a0437ae18e6bdcaedfe85c5de8878645f5"
       }
     ],
     "get-started/agent-memory.mdx": [
@@ -5011,8 +5046,8 @@
         "expected_sha256": "f6dba542a8f42406c2a55a407d0cee7ba5d526ab887c9bae8fb7a04a23f9404e"
       },
       {
-        "command": "RELATE_PREVIEW=coll-zip relate --mode envelope \"RETURN coll.zip([1, 2], ['a', 'b']) AS pairs\"",
-        "expected_sha256": "eff0de9c707f47f00d3259a6cfa1cff5f8f22bad9016812ead96f931eb3ef005"
+        "command": "RELATE_PREVIEW=gql-value relate --mode envelope \"VALUE x = 1 RETURN x + 1 AS y\"",
+        "expected_sha256": "23f77d25ce3e74fbf067dc6f161196a0437ae18e6bdcaedfe85c5de8878645f5"
       },
       {
         "command": "RELATE_PREVIEW=bogus relate --mode jsonl \"RETURN 1 AS ok\"\necho \"exit=$?\"",
@@ -5433,8 +5468,8 @@
     ],
     "reference/cypher/cypher-versions.mdx": [
       {
-        "command": "RELATE_PREVIEW=chronological-comparisons relate --mode table \"RETURN datetime('2026-01-01T00:00Z') IS BEFORE datetime('2026-06-01T00:00Z') AS earlier\"",
-        "expected_sha256": "e5323b21ffe98977897034ce2e47fe42fbe4efefa8eb95821262e20e97d251d2"
+        "command": "RELATE_PREVIEW=gql-value relate --mode envelope \"VALUE x = 1 RETURN x + 1 AS y\"",
+        "expected_sha256": "23f77d25ce3e74fbf067dc6f161196a0437ae18e6bdcaedfe85c5de8878645f5"
       },
       {
         "command": "RELATE_PREVIEW=chronological relate --mode table \"RETURN 1 AS one\"",
@@ -5475,8 +5510,8 @@
     ],
     "reference/cypher/functions.mdx": [
       {
-        "command": "RELATE_PREVIEW=coll-zip,coll-has,gql-stddev-aliases relate --mode jsonl \"RETURN coll.zip([1, 2], ['a']) AS zipped, coll.hasAnyOf([1, 2], [2]) AS any_of, coll.hasAllOf([1, 2], [1, 3]) AS all_of, coll.hasNoneOf([1, 2], [5]) AS none_of\"",
-        "expected_sha256": "eff0de9c707f47f00d3259a6cfa1cff5f8f22bad9016812ead96f931eb3ef005"
+        "command": "relate --mode jsonl \"RETURN coll.zip([1, 2], ['a']) AS zipped, coll.hasAnyOf([1, 2], [2]) AS any_of, coll.hasAllOf([1, 2], [1, 3]) AS all_of, coll.hasNoneOf([1, 2], [5]) AS none_of\"",
+        "expected_sha256": "a096da59912e6d8933631b7a1b15c90f4af7675f0ee2cac0d981d731b5aced86"
       }
     ],
     "reference/cypher/notifications.mdx": [

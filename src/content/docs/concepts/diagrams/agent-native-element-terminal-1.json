@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "terminal",
-  "hash": "70a3d31037d709f7bddcec943468ffa6c718bd2dd10ed26a4339c555fc17854d",
+  "hash": "80806deb6cbcf662c03174dff2231d4f99b55a6f0d30bd7e08e8bbdaa618fabc",
   "inputs": [
     "src/content/docs/_data/cli.json",
     "src/content/docs/_data/errors.json",

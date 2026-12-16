@@ -111,7 +111,7 @@ Most Cypher a model has seen was written for Neo4j, and relate rejects a few of 
 A Neo4j-only procedure fails with a message that names it:
 
 ```cypher run name=apoc expect=error
-CALL apoc.meta.schema()
+CALL apoc.cypher.run('RETURN 1 AS n', {})
 ```
 
 ## Check each statement with EXPLAIN

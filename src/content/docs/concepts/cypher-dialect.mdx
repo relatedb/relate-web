@@ -87,21 +87,20 @@ RETURN name, defaultLanguage
 A :term[preview feature]{id=preview-feature} is a Cypher feature from a Cypher Improvement Proposal (CIP) that is not yet part of the settled dialect. relate implements several, and each runs only when the `RELATE_PREVIEW` environment variable names it. Without the opt-in, the statement fails before it runs:
 
 ```cypher run name=preview expect=error
-RETURN datetime('2026-01-01T12:00+01:00') IS SAME INSTANT datetime('2026-01-01T11:00Z') AS same
+VALUE x = 1 RETURN x + 1 AS y
 ```
 
 With the feature named in the environment of the process that opens the store, the same statement runs:
 
 ```bash verify
-RELATE_PREVIEW=chronological-comparisons relate --mode envelope "RETURN datetime('2026-01-01T12:00+01:00') IS SAME INSTANT datetime('2026-01-01T11:00Z') AS same"
+RELATE_PREVIEW=gql-value relate --mode envelope "VALUE x = 1 RETURN x + 1 AS y"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological-comparisons' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'chronological-comparisons' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)","retryable":false}}
+{"columns":["y"],"columnTypes":["INTEGER"],"rows":[{"y":2}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":33.906518,"parse_ms":11.916253,"plan_ms":11.329659000000001,"execute_ms":8.175804999999999,"lex_parse_ms":1.860621,"rewrite_ms":1.022897,"lower_ms":4.7458919999999996,"result_generation_ms":0.027827},"planCache":"miss"}
 ```
 
-`RELATE_PREVIEW` takes a comma-separated list and is read once, when the store opens. An unknown name stops the open with an error that lists every known name, so a typo never passes silently. The names in this build are `hybrid-search`, `local-callables`, `graph-type-opt-props`, `graph-type-default-values`, `graph-type-implied-labels`, `ontology`, `obfuscated-literals`, `mixed-label-syntax`, `float16-coordinate-types`, `chronological-comparisons`, `coll-zip`, `coll-has` and `gql-stddev-aliases`. Three of them, `coll-zip`, `coll-has` and `gql-stddev-aliases`, gate function names, and `ontology` gates the `db.ontology.*` procedures; the rest gate syntax. While one of the three function gates is off, a call fails as an unknown function.
+`RELATE_PREVIEW` takes a comma-separated list and is read once, when the store opens. An unknown name stops the open with an error that lists every known name, so a typo never passes silently. The names in this build are `hybrid-search`, `local-callables`, `ontology`, `ontology-tools`, `mixed-label-syntax`, `varlen-param-bounds`, `path-construction`, `path-concatenation`, `simple-path-mode`, `gql-value`, `vortex-store` and `physical-plan`. A feature that has settled leaves the list: `chronological-comparisons` and `coll-zip` did in 1.7.0, so the comparison operators and the `coll.zip` and `coll.has*` functions run with no opt-in, and a store that still names either fails to open as an unknown feature.
 
 The opt-in exists because a preview's shape can still change. Keeping it off by default means a statement that runs today keeps meaning the same thing when the proposal settles.
 

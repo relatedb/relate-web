@@ -618,9 +618,9 @@
       "retryable": null,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "Error: invalid --namespace: unknown namespace '<name>' (expected neo4j, system or system_ontologies)",
-      "cause": "`--namespace` names something other than `neo4j`, `system` and `system_ontologies`.",
-      "remedy": "Use `neo4j` or `system`. The flag accepts `system_ontologies` too, but the namespace exists only with `RELATE_PREVIEW=ontology` set.",
+      "message": "Error: invalid --namespace: unknown namespace '<name>' (expected neo4j or system)",
+      "cause": "`--namespace` names something other than `neo4j` and `system`.",
+      "remedy": "Use `neo4j` or `system`.",
       "python_class": null,
       "http_status": null,
       "sources": [
@@ -902,9 +902,9 @@
       "retryable": null,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 2000",
-      "cause": "`0` or a value over 2000; a non-integer prints `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: '<value>' is not a number` instead.",
-      "remedy": "Use an integer from 1 to 2000.",
+      "message": "Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 10000",
+      "cause": "`0` or a value over 10000; a non-integer prints `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: '<value>' is not a number` instead.",
+      "remedy": "Use an integer from 1 to 10000.",
       "python_class": null,
       "http_status": null,
       "sources": [
@@ -913,10 +913,10 @@
       ],
       "recorded": [
         {
-          "command": "RELATE_MAX_TRAVERSAL_DEPTH=3000 relate \"RETURN 1 AS ok\"",
-          "stdout": "{\"ok\":1}\n",
-          "stderr": "",
-          "exit": 0
+          "command": "RELATE_MAX_TRAVERSAL_DEPTH=20000 relate \"RETURN 1 AS ok\"",
+          "stdout": "",
+          "stderr": "Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 10000\n",
+          "exit": 2
         },
         {
           "command": "RELATE_MAX_TRAVERSAL_DEPTH=deep relate \"RETURN 1 AS ok\"",
@@ -1991,7 +1991,7 @@
       "retryable": null,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "Error: no installed action '<name>' — first-party extension available: relate extension install <name>",
+      "message": "Error: no installed action '<name>' — 'relate extension list --available' lists the channel's packages; 'relate extension install <name>' installs one",
       "cause": "`relate run <name>` for a first-party extension that is not installed.",
       "remedy": "Install it with `relate extension install <name>`.",
       "python_class": null,
@@ -2730,7 +2730,7 @@
       "gql_status": "42N17",
       "neo4j_code": null,
       "message": "This database is not queryable. Use the db.ontology.* procedures on the user database 'neo4j' instead.",
-      "cause": "With `RELATE_PREVIEW=ontology` set, a statement other than an administration command was routed to `system_ontologies`, reads included. Without the opt-in the namespace is unknown and the statement fails with `Graph not found: system_ontologies` instead.",
+      "cause": "Before 1.7.0, with `RELATE_PREVIEW=ontology` set, a statement other than an administration command was routed to `system_ontologies`, reads included. Since 1.7.0 the namespace is hidden with or without the opt-in, so the name is unknown everywhere and this message no longer appears.",
       "remedy": "Run `CALL db.ontology.get()` on `neo4j` with `RELATE_PREVIEW=ontology` set.",
       "python_class": "OperationalError",
       "http_status": null,
@@ -2742,13 +2742,7 @@
         "docs/api/c/spec.md",
         "relate 1.1.0 (f529cbb), release build"
       ],
-      "recorded": {
-        "command": "RELATE_PREVIEW=ontology relate --mode envelope --namespace system_ontologies \"MATCH (n) RETURN n LIMIT 1\"",
-        "stdout": "",
-        "stderr": "Error: invalid --namespace: unknown namespace 'system_ontologies' (expected neo4j or system)\nUsage: relate [OPTIONS] [--database PATH] [QUERY]\nRun 'relate --help' for more information.\n",
-        "exit": 2
-      },
-      "note": "As of 1.0.2 the namespace is visible only with `RELATE_PREVIEW=ontology`; earlier releases listed it in every store."
+      "note": "As of 1.7.0 `system_ontologies` is hidden for good: `SHOW DATABASES` lists only `neo4j` and `system`, and `--namespace system_ontologies` is a usage error. Kept so existing links resolve."
     },
     {
       "id": "engine-system-ontologies-write",
@@ -2990,10 +2984,10 @@
         "relate 1.0.0 (b02f283), release build"
       ],
       "recorded": {
-        "command": "relate --mode envelope \"CALL apoc.meta.schema() YIELD value RETURN value\"",
-        "stdout": "{\"columns\":[\"value\"],\"columnTypes\":[\"MAP\"],\"rows\":[{\"value\":{}}],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.310269,\"parse_ms\":0.08269499999999999,\"plan_ms\":0.08236399999999999,\"execute_ms\":0.113051,\"lex_parse_ms\":0.017776999999999998,\"rewrite_ms\":0.006349,\"lower_ms\":0.030386,\"result_generation_ms\":0.000931},\"planCache\":\"miss\"}\n",
-        "stderr": "",
-        "exit": 0
+        "command": "relate --mode envelope \"CALL apoc.cypher.run('RETURN 1 AS n', {}) YIELD value RETURN value\"",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: ProcedureNotFound: apoc.cypher.run\",\"retryable\":false}}\n",
+        "stderr": "syntax error: ProcedureNotFound: apoc.cypher.run\n",
+        "exit": 6
       }
     },
     {
@@ -3021,12 +3015,12 @@
       "id": "engine-safe-mode-violation",
       "surface": "engine",
       "code": "validation_error",
-      "kind": "syntax",
+      "kind": "semantic",
       "exit_code": 6,
       "retryable": false,
       "gql_status": "42N06",
       "neo4j_code": "Neo.ClientError.Statement.SyntaxError",
-      "message": "syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it.",
+      "message": "semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return only aggregates such as `count(*)` (a grouping key beside an aggregate, as in `RETURN n.name, count(*)`, returns one row per distinct key, so it is still unbounded). This is a policy, not a database limit; reopen without --safe to allow it.",
       "cause": "Safe mode (`--safe`) refused a new named node without a label, or a `MATCH` read whose final `RETURN`/`WITH` has no `LIMIT` and no reducing aggregate (`collect()` does not count).",
       "remedy": "Add the label, or add a `LIMIT`.",
       "python_class": null,
@@ -3064,7 +3058,7 @@
       "retryable": false,
       "gql_status": "42N06",
       "neo4j_code": "Neo.ClientError.Statement.SyntaxError",
-      "message": "syntax error: TraversalDepthExceeded: This query allows paths up to <n> hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).",
+      "message": "syntax error: TraversalDepthExceeded: This query allows paths up to <n> hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).",
       "cause": "An explicit `*1..N` or `{1,N}` bound is above `--max-traversal-depth` (default 500).",
       "remedy": "Lower the bound, or raise `--max-traversal-depth` (at most 2000).",
       "python_class": null,
@@ -3291,7 +3285,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "type error: VectorIndexDimensionalityMismatch",
+      "message": "type error: Vector index '<name>' has a configured dimensionality of <n>, but the provided vector has dimension <m>.",
       "cause": "A query vector or a stored vector whose length is not the index's `vector.dimensions`.",
       "remedy": "Embed with the model the index was built for, or create the index with the right dimension.",
       "python_class": null,
@@ -3317,17 +3311,17 @@
       "gql_status": null,
       "neo4j_code": null,
       "message": "semantic error: EquivalentSchemaRuleAlreadyExists",
-      "cause": "An index equivalent to an existing one: a vector index on the same label and property with the same `WITH [...]` list (same properties, same order), whatever its `OPTIONS`, or a full-text index on the same label and properties.",
-      "remedy": "Check `SHOW INDEXES`; the existing index already serves the statement, or give the new vector index a different `WITH` list.",
+      "cause": "A `CREATE INDEX` or `CREATE CONSTRAINT` that repeats an existing rule: the same name, the same label and properties (a vector index also the same `WITH [...]` list), whatever its `OPTIONS`.",
+      "remedy": "Check `SHOW INDEXES` or `SHOW CONSTRAINTS`; the existing rule already does the job. Add `IF NOT EXISTS` to make a repeat a no-op.",
       "python_class": null,
       "http_status": null,
       "sources": [
         "relate 1.0.0 (b02f283), release build"
       ],
       "recorded": {
-        "command": "relate --mode envelope \"CREATE VECTOR INDEX a FOR (p:Person) ON (p.focus) WITH [p.role]; CREATE VECTOR INDEX b FOR (p:Person) ON (p.focus) WITH [p.role] OPTIONS {indexConfig: {\\`vector.dimensions\\`: 4}}\"",
-        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.24590199999999998,\"parse_ms\":0.117798,\"plan_ms\":0.001773,\"execute_ms\":0.12487899999999999,\"lex_parse_ms\":0.002063,\"rewrite_ms\":0.00026,\"lower_ms\":0.001142,\"result_generation_ms\":0.000111},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: IndexAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
-        "stderr": "semantic error: IndexAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
+        "command": "relate --mode envelope \"CREATE VECTOR INDEX a FOR (p:Person) ON (p.focus) WITH [p.role]; CREATE VECTOR INDEX a FOR (p:Person) ON (p.focus) WITH [p.role] OPTIONS {indexConfig: {\\`vector.dimensions\\`: 4}}\"",
+        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":1.077581,\"parse_ms\":0.575035,\"plan_ms\":0.006032,\"execute_ms\":0.48504800000000003,\"lex_parse_ms\":0.006395,\"rewrite_ms\":0.0008929999999999999,\"lower_ms\":0.004094,\"result_generation_ms\":0.003498},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
+        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
         "exit": 6
       }
     },
@@ -3341,17 +3335,17 @@
       "gql_status": null,
       "neo4j_code": null,
       "message": "semantic error: IndexAlreadyExists",
-      "cause": "A `CREATE INDEX` names an index that already exists.",
-      "remedy": "Add `IF NOT EXISTS`.",
+      "cause": "A `CREATE INDEX` over a label and properties that an index under another name already covers.",
+      "remedy": "Check `SHOW INDEXES`; the existing index already serves the statement. Add `IF NOT EXISTS` to make a repeat a no-op.",
       "python_class": null,
       "http_status": null,
       "sources": [
         "relate 1.0.0 (b02f283), release build"
       ],
       "recorded": {
-        "command": "relate --mode envelope \"CREATE INDEX i FOR (p:P) ON (p.x); CREATE INDEX i FOR (p:P) ON (p.x)\"",
-        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.205451,\"parse_ms\":0.11233,\"plan_ms\":0.001632,\"execute_ms\":0.08870499999999999,\"lex_parse_ms\":0.001753,\"rewrite_ms\":0.0016929999999999998,\"lower_ms\":0.000992,\"result_generation_ms\":0.000301},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
-        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
+        "command": "relate --mode envelope \"CREATE INDEX i FOR (p:P) ON (p.x); CREATE INDEX j FOR (p:P) ON (p.x)\"",
+        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.975752,\"parse_ms\":0.568397,\"plan_ms\":0.006000999999999999,\"execute_ms\":0.3896,\"lex_parse_ms\":0.005464,\"rewrite_ms\":0.0009040000000000001,\"lower_ms\":0.003662,\"result_generation_ms\":0.0030970000000000004},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: IndexAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
+        "stderr": "semantic error: IndexAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
         "exit": 6
       }
     },
@@ -3479,7 +3473,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "semantic error: ConstraintValidationFailed: `<constraint>` property type",
+      "message": "semantic error: ConstraintValidationFailed: Relationship(<id>) with type `<type>` required the property `<key>` to be of type `<type>`, but was of type `<type>` (constraint `<name>`)",
       "cause": "A write stores a value of another type than an `IS :: <TYPE>` constraint requires.",
       "remedy": "Store a value of the required type.",
       "python_class": "IntegrityError",
@@ -3505,18 +3499,18 @@
       "gql_status": null,
       "neo4j_code": null,
       "message": "semantic error: ConstraintAlreadyExists",
-      "cause": "`CREATE CONSTRAINT` with a name that is taken, without `IF NOT EXISTS`.",
-      "remedy": "Add `IF NOT EXISTS`, or choose another name.",
+      "cause": "A `CREATE CONSTRAINT` over a label and property that a constraint under another name already enforces.",
+      "remedy": "Check `SHOW CONSTRAINTS`; the existing constraint already applies. Add `IF NOT EXISTS` to make a repeat a no-op.",
       "python_class": null,
       "http_status": null,
       "sources": [
         "relate 1.0.0 (b02f283), release build"
       ],
       "recorded": {
-        "command": "relate --database ./s.rl --mode envelope \"CREATE CONSTRAINT project_name FOR (p:Project) REQUIRE p.name IS UNIQUE\"",
+        "command": "relate --database ./s.rl --mode envelope \"CREATE CONSTRAINT project_name_again FOR (p:Project) REQUIRE p.name IS UNIQUE\"",
         "setup": "relate --database ./s.rl \"CREATE CONSTRAINT project_name FOR (p:Project) REQUIRE p.name IS UNIQUE\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false}}\n",
-        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintAlreadyExists\",\"retryable\":false}}\n",
+        "stderr": "semantic error: ConstraintAlreadyExists\n",
         "exit": 6
       }
     },
@@ -3578,7 +3572,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "semantic error: AlreadyExists: there already exists an index (<schema>). A constraint cannot be created until the index has been dropped.",
+      "message": "semantic error: IndexAlreadyExists: there already exists an index (<schema>). A constraint cannot be created until the index has been dropped.",
       "cause": "A uniqueness constraint over a label and property that a range index already covers.",
       "remedy": "Drop the index, then create the constraint; the constraint brings its own index.",
       "python_class": null,
@@ -3603,7 +3597,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "syntax error: Invalid input '<key>' for 'OPTIONS'. Expected 'indexConfig'.",
+      "message": "syntax error: InvalidClauseComposition: Invalid input '<key>' for 'OPTIONS'. Expected 'indexConfig'.",
       "cause": "`CREATE INDEX … OPTIONS {…}` with a key other than `indexConfig`.",
       "remedy": "Put settings under `indexConfig`.",
       "python_class": null,
@@ -3699,7 +3693,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "syntax error: WriteBeforeCallInTransactions: a write cannot precede CALL IN TRANSACTIONS",
+      "message": "syntax error: WriteBeforeCallInTransactions: CREATE writes before CALL { ... } IN TRANSACTIONS: run it as a separate statement first, or move it inside the subquery",
       "cause": "A write, `LOAD CSV` included, before `CALL { … } IN TRANSACTIONS` in the same statement.",
       "remedy": "Move the write inside the subquery, or run it as its own statement.",
       "python_class": null,
@@ -3802,7 +3796,7 @@
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').",
+      "message": "semantic error: The ontology document uses an unsupported graph-spec version. The document names '<uri>'; This version of Relate supports up to Ontology Graph Spec 2.0.0 ('https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json').",
       "cause": "`db.ontology.set` got a document whose `schema` names a spec version this build does not support (preview: `RELATE_PREVIEW=ontology`).",
       "remedy": "Write the document against Ontology Graph Spec 1.2.0 or earlier.",
       "python_class": null,
@@ -3821,12 +3815,12 @@
       "id": "engine-ontology-argument-type",
       "surface": "engine",
       "code": "validation_error",
-      "kind": "type",
+      "kind": "syntax",
       "exit_code": 6,
       "retryable": false,
       "gql_status": null,
       "neo4j_code": null,
-      "message": "type error: InvalidArgumentType: db.ontology.set argument `ontology` expects STRING",
+      "message": "syntax error: InvalidArgumentType: db.ontology.set argument expects STRING",
       "cause": "`db.ontology.set` got a map or another non-string value; the document is passed as one string (preview: `RELATE_PREVIEW=ontology`).",
       "remedy": "Pass the document as a string.",
       "python_class": null,

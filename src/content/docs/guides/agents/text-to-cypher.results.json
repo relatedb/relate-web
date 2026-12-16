@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -311,12 +311,12 @@
     },
     "apoc": {
       "kind": "table",
-      "text": "error: syntax error: ProcedureNotFound: apoc.meta.schema",
+      "text": "error: syntax error: ProcedureNotFound: apoc.cypher.run",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "syntax error: ProcedureNotFound: apoc.meta.schema",
+        "error": "syntax error: ProcedureNotFound: apoc.cypher.run",
         "rows": [],
         "stats": {}
       },

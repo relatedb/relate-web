@@ -147,14 +147,6 @@
     },
     {
       "id": "engine-safe-mode-violation",
-      "pattern": "^syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read \\(`MATCH [\\s\\S]+? RETURN` or `MATCH [\\s\\S]+? WITH` without `LIMIT`\\)\\. Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT [\\s\\S]+?`, or return an aggregate such as `count\\(\\*\\)`, so the read has a bounded result\\. This is a policy, not a database limit; reopen without --safe to allow it\\.$",
-      "kind": "syntax",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-safe-mode-violation",
       "pattern": "^semantic error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label\\. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e\\.g\\. `CREATE \\(n:Person\\)`, so the write is self-describing\\. This is a policy, not a database limit; reopen without --safe to allow it\\.$",
       "kind": "semantic",
       "code": "validation_error",
@@ -211,7 +203,7 @@
     },
     {
       "id": "engine-traversal-depth-exceeded",
-      "pattern": "^syntax error: TraversalDepthExceeded: This query allows paths up to [\\s\\S]+? hops\\. This is a safety limit protecting against excessive traversal \\(not a database limit\\) — lower the path bound, or raise it with --max-traversal-depth \\(up to 2000\\)\\.$",
+      "pattern": "^syntax error: TraversalDepthExceeded: This query allows paths up to [\\s\\S]+? hops\\. This is a safety limit protecting against excessive traversal \\(not a database limit\\) — lower the path bound, or raise the traversal-depth limit \\(up to 10000\\)\\.$",
       "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
@@ -219,7 +211,7 @@
     },
     {
       "id": "engine-ontology-unsupported-version",
-      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 1\\.2\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.2\\.0/schema\\.json'\\)\\.$",
+      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names '[\\s\\S]+?'; This version of Relate supports up to Ontology Graph Spec 2\\.0\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/2\\.0\\.0/schema\\.json'\\)\\.$",
       "kind": "argument",
       "code": "validation_error",
       "exit": 6,
@@ -322,6 +314,14 @@
       "retryable": false
     },
     {
+      "id": "engine-constraint-property-type",
+      "pattern": "^semantic error: ConstraintValidationFailed: Relationship\\([\\s\\S]+?\\) with type `[\\s\\S]+?` required the property `[\\s\\S]+?` to be of type `[\\s\\S]+?`, but was of type `[\\s\\S]+?` \\(constraint `[\\s\\S]+?`\\)$",
+      "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-constraint-index-already-exists",
       "pattern": "^semantic error: IndexAlreadyExists: there already exists an index \\(:Person \\{role\\}\\)\\. A constraint cannot be created until the index has been dropped\\.$",
       "kind": "semantic",
@@ -355,7 +355,7 @@
     },
     {
       "id": "engine-constraint-index-already-exists",
-      "pattern": "^semantic error: AlreadyExists: there already exists an index \\([\\s\\S]+?\\)\\. A constraint cannot be created until the index has been dropped\\.$",
+      "pattern": "^semantic error: IndexAlreadyExists: there already exists an index \\([\\s\\S]+?\\)\\. A constraint cannot be created until the index has been dropped\\.$",
       "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
@@ -418,6 +418,14 @@
       "retryable": false
     },
     {
+      "id": "engine-vector-index-dimensionality-mismatch",
+      "pattern": "^type error: Vector index '[\\s\\S]+?' has a configured dimensionality of [\\s\\S]+?, but the provided vector has dimension [\\s\\S]+?\\.$",
+      "kind": "type",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-delete-connected-node",
       "pattern": "^ConstraintVerificationFailed: DeleteConnectedNode: Cannot delete node with relationships unless DETACH$",
       "kind": "execution",
@@ -474,6 +482,14 @@
       "retryable": false
     },
     {
+      "id": "engine-invalid-index-option",
+      "pattern": "^syntax error: InvalidClauseComposition: Invalid input '[\\s\\S]+?' for 'OPTIONS'\\. Expected 'indexConfig'\\.$",
+      "kind": "syntax",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-graph-size-cap",
       "pattern": "^capacity exceeded: used=258 limit=1000000 requested=4665045 \\(raise --logical-graph-size-limit\\)$",
       "kind": "capacity",
@@ -522,25 +538,9 @@
       "retryable": false
     },
     {
-      "id": "engine-write-before-call-in-transactions",
-      "pattern": "^syntax error: WriteBeforeCallInTransactions: a write cannot precede CALL IN TRANSACTIONS$",
-      "kind": "syntax",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
       "id": "engine-point-latitude-range",
       "pattern": "^semantic error: InvalidArgumentValue: point\\(\\) latitude must be in the range \\[-90, 90\\]$",
       "kind": "argument",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-ontology-argument-type",
-      "pattern": "^type error: InvalidArgumentType: db\\.ontology\\.set argument `ontology` expects STRING$",
-      "kind": "type",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -583,14 +583,6 @@
       "kind": "execution",
       "code": "fatal_error",
       "exit": 1,
-      "retryable": false
-    },
-    {
-      "id": "engine-invalid-index-option",
-      "pattern": "^syntax error: Invalid input '[\\s\\S]+?' for 'OPTIONS'\\. Expected 'indexConfig'\\.$",
-      "kind": "syntax",
-      "code": "validation_error",
-      "exit": 6,
       "retryable": false
     },
     {
@@ -652,14 +644,6 @@
     {
       "id": "engine-parameter-missing",
       "pattern": "^semantic error: ParameterMissing: Expected parameter\\(s\\): name$",
-      "kind": "semantic",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-constraint-property-type",
-      "pattern": "^semantic error: ConstraintValidationFailed: `[\\s\\S]+?` property type$",
       "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
@@ -770,9 +754,17 @@
       "retryable": false
     },
     {
-      "id": "engine-constraint-already-exists",
+      "id": "engine-equivalent-schema-rule-already-exists",
       "pattern": "^semantic error: EquivalentSchemaRuleAlreadyExists$",
       "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
+      "id": "engine-procedure-not-found",
+      "pattern": "^syntax error: ProcedureNotFound: apoc\\.cypher\\.run$",
+      "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -789,14 +781,6 @@
       "id": "cli-validation-error-syntax",
       "pattern": "^syntax error: parse error: unexpected token \"[\\s\\S]+?\"$",
       "kind": "syntax",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-vector-index-dimensionality-mismatch",
-      "pattern": "^type error: VectorIndexDimensionalityMismatch$",
-      "kind": "type",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -850,7 +834,7 @@
       "retryable": false
     },
     {
-      "id": "engine-equivalent-schema-rule-already-exists",
+      "id": "engine-index-already-exists",
       "pattern": "^semantic error: IndexAlreadyExists$",
       "kind": "semantic",
       "code": "validation_error",

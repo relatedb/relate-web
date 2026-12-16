@@ -85,19 +85,19 @@
   "task_skills": [
     {
       "name": "relate-agent-memory",
-      "reviewed": "2026-12-08",
+      "reviewed": "2026-12-16",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "504fb8cff9c2701cd902def1af53a01e9b053fff4d41af8c029a8cba122014f2"
+          "sha256": "a5592a0143e8b2298329bc9f3dd1686d13c0d2eb7ff631e2df80fa915f2f6fa1"
         },
         {
           "path": "references/bitemporal.md",
-          "sha256": "7a93a731c7d3b6d3041d9d809a44bd2a94381bc84e0848af83942ecaf4f875a9"
+          "sha256": "fbf37526b3fc2a8cd7fd9d987bc2e6ffc4f97ea7882173b635bf939227599291"
         },
         {
           "path": "references/provenance.md",
-          "sha256": "dd3a4e258778b60f335b5cf2e96322017d816c2ae674617839efca95f2eb09f7"
+          "sha256": "4d59d72550cebadbec0986a64d61c7e03712edd574527ab8a382924cdafcfa69"
         }
       ],
       "recipes": [
@@ -113,22 +113,22 @@
         },
         {
           "slug": "tool-call-provenance",
-          "source_sha256": "298a1d74c50b61f046b6814966f22f9932eb46620ac50c52a6342e4d5cb7fd71",
-          "results_sha256": "b6bd528a9375780c97ac07631279b870c41978fb6609085dd7fd98b41a774431"
+          "source_sha256": "b0245e7433f121047895a988c93b39f01a71fc391558e94b8cdb6dc59944fac4",
+          "results_sha256": "24496cc711c91b25247deea75cce14fad022428207581bde49ef7c2b405a9fb7"
         }
       ]
     },
     {
       "name": "relate-graphrag",
-      "reviewed": "2026-12-08",
+      "reviewed": "2026-12-16",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ac8ba94aac26ead380603784408e6d6ce062cc6958006b5fdda527737be49734"
+          "sha256": "d8eb8ac831ba92edb3338ae165c735ec2f4e9cf300f83244e5275b6b18417604"
         },
         {
           "path": "references/search-forms.md",
-          "sha256": "db9d7188994e0f261e23f416abcf133b097029d87797b6cfaf258dee3b22a346"
+          "sha256": "f769f970f4286d066988df3c290f1dacec6130a5a97dade0e35e1ac3e6d676d1"
         }
       ],
       "recipes": [
@@ -141,15 +141,15 @@
     },
     {
       "name": "relate-migrate-from-vector-search",
-      "reviewed": "2026-12-08",
+      "reviewed": "2026-12-16",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9578631cbe469815b215e7c294bb257e781ae52c8753627879cfe058b69a7d5c"
+          "sha256": "b1e65df66cf14b54075fa02f95d27f25dc539df083ee5a50330bdcf661782683"
         },
         {
           "path": "references/verify.md",
-          "sha256": "cbf91817fdd9a156f3702c168e3b2e0a3a459fdad3d9eb32d23904bf6d86f170"
+          "sha256": "7360e99d76888851dd15b876fa392d1381c785a4691aa325ebcec845fb614cef"
         }
       ],
       "recipes": [
@@ -167,36 +167,36 @@
     },
     {
       "name": "relate-query-tuning",
-      "reviewed": "2026-12-08",
+      "reviewed": "2026-12-16",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b36442474aad354306a42d410863682b8c89cb470e3d5bede1c4833089d2be82"
+          "sha256": "7d001e9444210884f0c0c8beca83cd7e8fa4ac6ba4ae2454291e60eefef1a125"
         },
         {
           "path": "references/notifications.md",
-          "sha256": "eeb69190ac93a053943efa9465abc85309664a6cce24bf1b7c7d385d3864551f"
+          "sha256": "3c467d2ad15c432ab1ea4685c8e8b114771c43f00a90350001206bba6a6c0ec2"
         }
       ],
       "recipes": [
         {
           "slug": "dependency-blast-radius",
-          "source_sha256": "cf48885321e3902e7f82fa9ecbcde26cba7dd6d6401386ee8f226cc69682e312",
-          "results_sha256": "f23a8d6f721f01b3ccd0bda7aa3191b45242b9f955f39127e47c39b51ed00a6d"
+          "source_sha256": "17b68c0ab0dcb4eef208188118c726f93d2f24b9ef088a532d78ed1b40766597",
+          "results_sha256": "53e7349185a269c7cbfd8ef369dda3447638ea27db20388093eb48f63d55072f"
         }
       ]
     },
     {
       "name": "relate-schema-design",
-      "reviewed": "2026-12-08",
+      "reviewed": "2026-12-16",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2fbb9b4a1a04e65a5ff214c438e03eb40d4ec3f4e4067ee5f5ba4ee2b5fcb4ee"
+          "sha256": "826884716a37b3b921e2769df86a3aa909a06e5482faab7bf09f3fb6d81aa7ff"
         },
         {
           "path": "references/discovery.md",
-          "sha256": "7e275c97522b1843954087b1442bb1ec66be8afc5092b863ae349ffb2fe71624"
+          "sha256": "01827c39ca530417cef43126da523bf96f18cbfdef4f53643dc67a73e5ee1a9a"
         }
       ],
       "recipes": [
@@ -207,8 +207,8 @@
         },
         {
           "slug": "tool-call-provenance",
-          "source_sha256": "298a1d74c50b61f046b6814966f22f9932eb46620ac50c52a6342e4d5cb7fd71",
-          "results_sha256": "b6bd528a9375780c97ac07631279b870c41978fb6609085dd7fd98b41a774431"
+          "source_sha256": "b0245e7433f121047895a988c93b39f01a71fc391558e94b8cdb6dc59944fac4",
+          "results_sha256": "24496cc711c91b25247deea75cce14fad022428207581bde49ef7c2b405a9fb7"
         }
       ]
     }

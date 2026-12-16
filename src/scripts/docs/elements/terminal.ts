@@ -92,7 +92,7 @@ function view(s: Shown, mode: Mode, harness: boolean): RunOutput {
   const key = `${mode}|${cap}`;
   let out = s.renders.get(key);
   if (!out) {
-    out = renderRun({ envelopes: s.envelopes, statements: splitStatements(s.statement).length, mode, cap, agent: harness }, FACTS);
+    out = renderRun({ envelopes: s.envelopes, statements: splitStatements(s.statement).length, texts: splitStatements(s.statement), mode, cap, agent: harness }, FACTS);
     s.renders.set(key, out);
   }
   return out;
