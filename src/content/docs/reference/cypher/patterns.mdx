@@ -146,9 +146,9 @@ An explicit upper bound greater than the traversal-depth limit fails before the 
 | Default limit | 500 hops |
 | Applies to | An explicit upper bound: `*1..<n>`, `*..<n>`, `*<n>`, `{1,<n>}`, `{<n>}` |
 | Exempt | An unbounded upper bound (`*`, `*1..`, `+`, `{1,}`), including inside `shortestPath(…)` and `allShortestPaths(…)`. An explicit bound inside them, or under a `SHORTEST` selector, is checked like any other |
-| Raised by | `--max-traversal-depth <n>` or `RELATE_MAX_TRAVERSAL_DEPTH`, from 1 to 2000 ([flags](/docs/reference/cli/flags#max-traversal-depth)) |
-| Over the limit | `syntax error: TraversalDepthExceeded: This query allows paths up to <n> hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).`, where `<n>` is the statement's own bound; CLI exit code 6 |
-| Flag out of range | `Error: invalid --max-traversal-depth: must be between 1 and 2000` (exit code 2) |
+| Raised by | `--max-traversal-depth <n>` or `RELATE_MAX_TRAVERSAL_DEPTH`, from 1 to 10000 ([flags](/docs/reference/cli/flags#max-traversal-depth)) |
+| Over the limit | `syntax error: TraversalDepthExceeded: This query allows paths up to <n> hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 10000).`, where `<n>` is the statement's own bound; CLI exit code 6 |
+| Flag out of range | `Error: invalid --max-traversal-depth: must be between 1 and 10000` (exit code 2) |
 
 ## Examples
 

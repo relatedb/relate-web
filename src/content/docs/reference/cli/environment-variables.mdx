@@ -73,7 +73,7 @@ These bound one run's memory, traversal depth, printed rows, and local file acce
 | `RELATE_LOGICAL_GRAPH_SIZE_LIMIT` | `--logical-graph-size-limit` | A size: bytes, or a number with `mb`, `mib`, `gb` or `gib`; `0` is unlimited, the default | Exit 2: `Error: invalid RELATE_LOGICAL_GRAPH_SIZE_LIMIT: semantic error: invalid memory limit '<value>'` |
 | `RELATE_EXPRESSION_MEMORY_LIMIT` | `--expression-memory-limit` | A size, or `none` or `0` for no cap; default 256 MiB | Exit 2: `Error: invalid RELATE_EXPRESSION_MEMORY_LIMIT: invalid memory limit '<value>'` |
 | `RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT` | `--concurrent-logical-workspace-limit` | A positive size turns query admission on; unset leaves it off | Exit 2: `Error: invalid RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT: must be positive` for `0` |
-| `RELATE_MAX_TRAVERSAL_DEPTH` | `--max-traversal-depth` | `1` through `2000`; default `500` | Exit 2: `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 2000` |
+| `RELATE_MAX_TRAVERSAL_DEPTH` | `--max-traversal-depth` | `1` through `10000`; default `500` | Exit 2: `Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 10000` |
 | `RELATE_MAX_ROWS` | `--max-rows` | A non-negative integer; `0` is unlimited | Exit 2: `Error: invalid RELATE_MAX_ROWS: '<value>' is not a non-negative integer` |
 | `RELATE_LOAD_CSV_DIR` | `--load-csv-dir` | A directory local `LOAD CSV` may read; unset denies every local file | Exit 1 at open: `Failed to open Relate: semantic error: LOAD CSV invalid configuration`, for a directory that does not exist or an empty value |
 

@@ -6,7 +6,7 @@ surfaces: [cypher, cli, python, bolt]
 related: [reference/cypher/differences-from-neo4j, reference/limitations, guides/cypher/ontology, reference/cli/flags, reference/server/bolt, concepts/where-relate-fits, reference/errors#engine-database-not-found]
 ---
 
-Can a relate store hold several databases, the way a Neo4j server does? No: every :term[store]{id=store} has the same fixed :term[namespaces]{id=namespace}, `neo4j` and `system`, and only `neo4j` holds your graph. A third name, `system_ontologies`, exists only under the `ontology` preview feature and holds nothing a statement can read. There is no `CREATE DATABASE`. A `USE` clause or a session setting routes a statement to one of those names, and any other name fails before the statement runs. An application that needs several graphs opens several stores, one per graph.
+Can a relate store hold several databases, the way a Neo4j server does? No: every :term[store]{id=store} has the same fixed :term[namespaces]{id=namespace}, `neo4j` and `system`, and only `neo4j` holds your graph. There is no `CREATE DATABASE`. A `USE` clause or a session setting routes a statement to one of those names, and any other name fails before the statement runs. An application that needs several graphs opens several stores, one per graph.
 
 ## Three names, one graph
 
@@ -16,9 +16,8 @@ A Neo4j server hosts many databases and a catalog of them, named `system`. relat
 | --- | --- | --- |
 | `neo4j` | The graph: every node, relationship, index, and constraint | Every statement. The default for every session and the only namespace that holds data |
 | `system` | No graph data | `SHOW` commands, the supported database administration commands, and procedure calls in the shape `CALL`, `YIELD`, `RETURN` |
-| `system_ontologies` | Nothing queryable. Visible only under `RELATE_PREVIEW=ontology`, where it is listed for compatibility | Under the opt-in: only the database administration commands, such as `SHOW DATABASES`, from a session set to it; a `USE system_ontologies` on one fails with [`UseClauseWithAdministrationCommand`](/docs/reference/errors#engine-use-on-administration-command), and every other statement fails, reads included. Without the opt-in: nothing, because the name is unknown |
 
-The store's :term[ontology]{id=ontology} document, where one is set, belongs to the `neo4j` graph and is read and written with the `db.ontology.*` procedures on `neo4j`, a preview feature ([Use an ontology](/docs/guides/cypher/ontology)). `system_ontologies` gives no view of it. As of relate 1.0.2 the namespace is hidden unless the preview is on; 1.0.1 and earlier listed it on every store.
+The store's :term[ontology]{id=ontology} document, where one is set, belongs to the `neo4j` graph and is read and written with the `db.ontology.*` procedures on `neo4j`, a preview feature ([Use an ontology](/docs/guides/cypher/ontology)). A third namespace, `system_ontologies`, was visible only under the preview from 1.0.2 and listed on every store before that; since 1.7.0 it is hidden for good, and the name is unknown everywhere.
 
 ```mermaid
 flowchart LR
@@ -26,13 +25,11 @@ flowchart LR
   accDescr {
     Each statement runs against the session namespace, neo4j unless the session chose another, or against the namespace its USE clause names.
     neo4j holds the graph; system answers SHOW commands, administration commands and procedure calls.
-    system_ontologies exists only under RELATE_PREVIEW=ontology, where it answers only the administration commands, and only from a session set to it.
     Any other name fails with Graph not found before the statement runs.
   }
   S["Statement"] --> R{"USE clause or session namespace"}
   R -->|"neo4j (default)"| N["neo4j: the graph"]
   R -->|"system"| Y["system: SHOW, administration, CALL"]
-  R -->|"system_ontologies (session, preview only)"| O["system_ontologies: administration only"]
   R -->|"any other name"| E["Graph not found, nothing runs"]
 ```
 
@@ -69,7 +66,7 @@ The restricted namespaces refuse what they cannot answer. `system` takes no `MAT
 USE system MATCH (n) RETURN count(n) AS n
 ```
 
-Without the `ontology` preview, `system_ontologies` is a name the store does not have. Under `RELATE_PREVIEW=ontology` the same statement fails with `semantic error: SemanticError: This database is not queryable. Use the db.ontology.* procedures on the user database 'neo4j' instead.`:
+Since 1.7.0 `system_ontologies` is a name the store does not have, with or without the `ontology` preview; before that, under the preview, the same statement failed with `This database is not queryable`:
 
 ```cypher run name=match-ontologies expect=error
 USE system_ontologies MATCH (n) RETURN count(n) AS n
@@ -131,5 +128,5 @@ The cost is that a cross-graph question is two statements. Neo4j's composite dat
 - [Limitations](/docs/reference/limitations): one graph per statement, and the administration commands that run.
 - [CLI flags](/docs/reference/cli/flags): `--namespace`.
 - [Bolt server](/docs/reference/server/bolt): how a driver's database name selects a namespace.
-- [Use an ontology](/docs/guides/cypher/ontology): the document `system_ontologies` does not expose, and the preview that makes the name visible.
+- [Use an ontology](/docs/guides/cypher/ontology): the ontology document, and the preview that gates its procedures.
 - [Errors](/docs/reference/errors#engine-database-not-found): `Graph not found` and the other namespace errors, with their codes.

@@ -2296,7 +2296,7 @@
       "value": "N",
       "default": "500",
       "env": "RELATE_MAX_TRAVERSAL_DEPTH",
-      "summary": "Largest explicit traversal hop bound (1 through 2000); a larger bound fails at admission with `TraversalDepthExceeded`.",
+      "summary": "Largest explicit traversal hop bound (1 through 10000); a larger bound fails at admission with `TraversalDepthExceeded`.",
       "sources": [
         "docs/api/cli/spec.md",
         "docs/reference/cli-flags.md"
@@ -2693,7 +2693,7 @@
       "name": "RELATE_MAX_TRAVERSAL_DEPTH",
       "used_by": "--max-traversal-depth",
       "default": "500",
-      "summary": "Default traversal-depth admission limit, 1 through 2000.",
+      "summary": "Default traversal-depth admission limit, 1 through 10000.",
       "sources": [
         "docs/api/cli/spec.md § Environment"
       ]

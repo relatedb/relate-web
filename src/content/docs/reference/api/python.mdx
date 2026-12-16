@@ -50,7 +50,7 @@ ipc = db.execute_arrow(query, params=None)    # Arrow IPC stream bytes
 | Option | Default | Accepted values |
 | --- | --- | --- |
 | `database` (`path` on `Database`) | `":memory:"` | `":memory:"`; a directory path (a directory store); a path ending in `.rl` (a single-file store). A missing store is created, unless `read_only` is set |
-| `namespace` | `"neo4j"` | `"neo4j"` or `"system"`, or `"system_ontologies"` under `RELATE_PREVIEW=ontology`, in any case; another name raises `OperationalError` ending `Graph not found: <name>` |
+| `namespace` | `"neo4j"` | `"neo4j"` or `"system"`, in any case; another name raises `OperationalError` ending `Graph not found: <name>` |
 | `read_only` | `False` | `True` loads the store once and refuses writes and checkpoints; a missing store raises `OperationalError`. Keyword-only on `Database` |
 
 | Environment variable | Effect on an open |

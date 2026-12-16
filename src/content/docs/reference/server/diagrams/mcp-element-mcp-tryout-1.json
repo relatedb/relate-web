@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "mcp-tryout",
-  "hash": "d9b811aca10529d1bb2771ea9d5afbeab411138337939773fbd53f32f4682c28",
+  "hash": "6663b2c14d02e0876e388e58e75734c65f1fc2124af7e7a56a41767fe078a66a",
   "inputs": [
     "public/wasm/relate_bg.wasm",
     "src/content/docs/_data/errors.json"

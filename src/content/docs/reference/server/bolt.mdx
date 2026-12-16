@@ -22,7 +22,7 @@ relate serve --database PATH --bolt PORT [--host HOST] [--auth USER:PASSWORD] [-
 | WebSocket | Bolt over WebSocket (`ws://`) on the same port, for browser clients |
 | Server agent | `Relate/1.2.0`, or the value of `--bolt-identity` (`RELATE_IDENTITY`) |
 | Authentication | The `basic` scheme against one user and password, shared with the other `relate serve` surfaces |
-| Namespaces | `neo4j` (the home namespace) and `system`, chosen per request with `db`; `system_ontologies` only when the server runs with `RELATE_PREVIEW=ontology` |
+| Namespaces | `neo4j` (the home namespace) and `system`, chosen per request with `db` |
 | Flags | On [relate serve](/docs/reference/cli/serve) and in [CLI flags](/docs/reference/cli/flags#serve-bolt) |
 
 At startup the server writes where it listens to stderr, with the credential's source:
@@ -285,7 +285,7 @@ Every row is a limit. `relate serve` has no flag for the rows marked fixed.
 | WebSocket upgrade request | 8192 bytes | The connection closes |
 | WebSocket frame | 1 MiB | The connection closes |
 | Failed authentication | One answer per second per connection | The `FAILURE` waits 1 second |
-| Traversal depth | An explicit hop bound up to 500 (`--max-traversal-depth`, 1 to 2000) | `TraversalDepthExceeded` at `RUN` |
+| Traversal depth | An explicit hop bound up to 500 (`--max-traversal-depth`, 1 to 10000) | `TraversalDepthExceeded` at `RUN` |
 
 There is no statement timeout on `relate serve`, and no TLS: on a non-loopback `--host` the server starts with a warning that every surface is plaintext, and a TLS-terminating proxy in front of it is the way to encrypt.
 

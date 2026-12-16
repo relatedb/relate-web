@@ -3060,7 +3060,7 @@
       "neo4j_code": "Neo.ClientError.Statement.SyntaxError",
       "message": "syntax error: TraversalDepthExceeded: This query allows paths up to <n> hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).",
       "cause": "An explicit `*1..N` or `{1,N}` bound is above `--max-traversal-depth` (default 500).",
-      "remedy": "Lower the bound, or raise `--max-traversal-depth` (at most 2000).",
+      "remedy": "Lower the bound, or raise `--max-traversal-depth` (at most 10000).",
       "python_class": null,
       "http_status": 400,
       "name": "TraversalDepthExceeded",

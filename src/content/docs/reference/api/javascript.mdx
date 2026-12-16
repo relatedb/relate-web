@@ -52,7 +52,7 @@ The types file also exports the TypeScript types `QueryType`, `Namespace`, `Int6
 | Member | Returns | Behavior |
 | --- | --- | --- |
 | `Database.open(uri: string, options?: { readOnly?: boolean })` | `Database` | Opens a store; see [Open options](#open-options) |
-| `db.connect(namespace?: string)` | `Connection` | A new connection; `"neo4j"` (default) or `"system"`, or `"system_ontologies"` under `RELATE_PREVIEW=ontology`, in any case |
+| `db.connect(namespace?: string)` | `Connection` | A new connection; `"neo4j"` (default) or `"system"`, in any case |
 | `db.checkpoint()` | `void` | Writes the current state to the snapshot |
 
 There is no close method. Each statement is durable when `query()` returns; the store stays open until the process exits.
@@ -96,7 +96,7 @@ A `Result` holds every row from the moment `query()` returns.
 | `rows` | `Row[]` | Rows as objects keyed by column name |
 | `stats` | `Stats` | The 11 mutation counters, zeros included: `nodes_created`, `nodes_deleted`, `relationships_created`, `relationships_deleted`, `properties_set`, `labels_added`, `labels_removed`, `indexes_added`, `indexes_removed`, `constraints_added`, `constraints_removed` |
 | `queryType` | `"r" \| "w" \| "rw" \| "s"` | A read, a write with no columns, a write that returns columns, a schema statement; `EXPLAIN` and `PROFILE` report the wrapped statement's type |
-| `namespace` | `"neo4j" \| "system" \| "system_ontologies"` | The namespace the statement ran in: its `USE` target, else the session namespace |
+| `namespace` | `"neo4j" \| "system"` | The namespace the statement ran in: its `USE` target, else the session namespace |
 | `bookmark` | `string \| null` | An auto-commit write's bookmark, `relate:<n>`; `null` for a read, an `EXPLAIN`, a write whose counters are all zero (it changed nothing), and any statement inside an explicit transaction |
 | `notifications` | `Notification[]` | `[]` on a plain run; filled by `EXPLAIN` and `PROFILE`. Keys: `code`, `gql_status`, `severity` (`INFORMATION` or `WARNING`), `category` (`PERFORMANCE`, `UNRECOGNIZED`, `DEPRECATION`, `SCHEMA` or `HINT`), `title`, `description`, `remedy`, and `operator_id` on operator-scoped kinds |
 | `plan` | `PlanDocument \| null` | `null` on a plain run; for `EXPLAIN` and `PROFILE`, a `relate.plan/v1` document with `schema`, `profiled`, `statement` and `root` |

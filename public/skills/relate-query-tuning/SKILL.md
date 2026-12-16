@@ -147,7 +147,7 @@ EXPLAIN MATCH (p:Persn {name: 'Ada'}) RETURN p
 
 An explicit hop bound above the traversal depth limit fails at admission
 with `TraversalDepthExceeded`; the limit is 500 by default, and
-`--max-traversal-depth` (up to 2000) or `RELATE_MAX_TRAVERSAL_DEPTH` raises
+`--max-traversal-depth` (up to 10000) or `RELATE_MAX_TRAVERSAL_DEPTH` raises
 it on the CLI. It is a safety limit, not a database limit. A bound that
 matches the data, as in the recipe, stays far below it.
 

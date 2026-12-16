@@ -49,7 +49,7 @@ On stderr, relate prints that the store is open read-only, then `auth: generated
 
 ## Run a statement
 
-`POST` a JSON body with `Content-Type: application/json` to `/db/neo4j/query/v2`. `neo4j` is the default namespace, and `system` is the other; `system_ontologies` exists only when the server runs with `RELATE_PREVIEW=ontology`.
+`POST` a JSON body with `Content-Type: application/json` to `/db/neo4j/query/v2`. `neo4j` is the default namespace, and `system` is the other.
 
 ```bash
 curl -s -u "$(cat graph.rl.auth-token)" -H 'Content-Type: application/json' \
@@ -199,7 +199,7 @@ The read returned Ada and Grace with `200`, the write was refused with `400` and
 
 **`400` with code `42N18` and `WriteOnReadOnlyAccessDatabase`.** The server opened the store `--read-only`. Restart it without `--read-only` to accept writes.
 
-**`404` with code `42N00` and `semantic error: DatabaseNotFound: Graph not found: <name>`.** The path names something other than `neo4j` or `system`. `system_ontologies` is a namespace only when the server runs with `RELATE_PREVIEW=ontology`.
+**`404` with code `42N00` and `semantic error: DatabaseNotFound: Graph not found: <name>`.** The path names something other than `neo4j` or `system`.
 
 ## Related
 
