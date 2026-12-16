@@ -74,7 +74,10 @@ or the summary it writes. Messages come from `scripts/fetch-discovery.sh`.
 | `no pinned SIGNING_KEY in install.sh to verify extensions.json` | Same, hit from the extensions step. | As above. |
 | `extensions.json.sig … does not verify` | Signed with a different key or namespace, or the pair is mismatched. | Do not bypass. Backfill `publish-extensions-json` upstream. Known: the pre-release seed `.sig` verifies only under the old `cypherlite-release` namespace. |
 | `… is not JSON` | Corrupt asset. | Backfill upstream. |
-| `RELATE_UPSTREAM_TOKEN is not set: using the checked-in …` (notice) | Fetch was skipped; the seed copies were deployed. Fine pre-launch. | Set the token. At launch set repo variable `RELATE_DISCOVERY_REQUIRED=true` so this fails instead of skipping. |
+
+Every production deploy fetches live discovery files using
+`RELATE_UPSTREAM_TOKEN` (falling back to `github.token`, since upstream is
+public), so subsequent pushes to `main` never revert to checked-in seed copies.
 
 A deploy that races a release (a push to `main` lands after the release but
 before upstream attaches the files) fails closed with the "no assets" message;

@@ -69,6 +69,7 @@ jobs:
       configured: ${{ steps.cf.outputs.configured }}
       sha: ${{ steps.sha.outputs.sha }}
       discovery_fetched: ${{ steps.discovery.outputs.fetched }}
+      discovery_latest_tag: ${{ steps.discovery.outputs.latest_tag }}
     steps:
       # Secrets can't be used in a job-level `if`, so detect them here and gate the rest.
       # Until Cloudflare is set up, the run skips (green) instead of failing.
@@ -115,20 +116,15 @@ jobs:
         if: steps.cf.outputs.configured == 'true' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN || github.token }}
-          HAS_UPSTREAM_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN != '' }}
-          REQUIRED: ${{ vars.RELATE_DISCOVERY_REQUIRED }}
-          ANNOUNCE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.kind == 'cli' && github.event.client_payload.announce == true }}
         run: |
-          # Without the upstream token the fetch is skipped and the seed copies deploy,
-          # unless RELATE_DISCOVERY_REQUIRED=true or this run will announce a release.
-          # The upstream repository is public, so the job's own token reads releases too.
-          if [ "$HAS_UPSTREAM_TOKEN" != true ] && [ "$REQUIRED" != true ] && [ "$ANNOUNCE" != true ]; then
-            echo "::notice::RELATE_UPSTREAM_TOKEN is not set: using the checked-in release-discovery files"
-            echo "fetched=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          # Every production deploy fetches the live release-discovery files from
+          # upstream (using github.token when RELATE_UPSTREAM_TOKEN is unset; the
+          # upstream repo is public) so a later push can never roll back to the
+          # checked-in seed copies.
           bash scripts/fetch-discovery.sh
+          latest_tag=$(jq -r '.latest.tag // empty' public/releases.json)
           echo "fetched=true" >> "$GITHUB_OUTPUT"
+          echo "latest_tag=$latest_tag" >> "$GITHUB_OUTPUT"
 
       - run: npm ci
         if: steps.cf.outputs.configured == 'true'
@@ -309,6 +305,7 @@ jobs:
       - name: Dispatch Slack release announcement
         env:
           TAG: ${{ github.event.client_payload.tag }}
+          DEPLOYED_TAG: ${{ needs.build.outputs.discovery_latest_tag }}
           RELATE_ANNOUNCE_TOKEN: ${{ secrets.RELATE_ANNOUNCE_TOKEN }}
         run: |
           version="${TAG#v}"
@@ -316,6 +313,10 @@ jobs:
           if ! [[ "$version" =~ $re ]]; then
             echo "::error::Invalid release tag '$TAG'; expected vX.Y.Z"
             exit 1
+          fi
+          if [ "${DEPLOYED_TAG:-}" != "v$version" ]; then
+            echo "::notice::Deployed releases.json latest is '${DEPLOYED_TAG:-<none>}', not 'v$version' (superseded release) — skipping Slack announcement dispatch."
+            exit 0
           fi
           if [ -z "${RELATE_ANNOUNCE_TOKEN:-}" ]; then
             echo "::notice::RELATE_ANNOUNCE_TOKEN is not set — skipping Slack release announcement dispatch."

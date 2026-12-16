@@ -40,6 +40,7 @@ const announceStep = announceJob?.steps?.find((s) => s.name === 'Dispatch Slack 
 
 function runAnnounceScript(opts: {
   tag: string;
+  deployedTag?: string;
   token?: string;
   httpStatus?: string;
   responseBody?: string;
@@ -90,6 +91,7 @@ fi
         PATH: `${binDir}:${process.env.PATH ?? ''}`,
         RUNNER_TEMP: runnerTemp,
         TAG: opts.tag,
+        DEPLOYED_TAG: opts.deployedTag ?? (opts.tag.startsWith('v') ? opts.tag : `v${opts.tag}`),
         RELATE_ANNOUNCE_TOKEN: opts.token ?? '',
       },
       encoding: 'utf8',
@@ -129,55 +131,42 @@ test('deploy-cf.yml concurrency uses queue: max without cancel-in-progress', () 
   assert.equal(workflow.concurrency?.['cancel-in-progress'], undefined);
 });
 
-test('deploy-cf.yml requires discovery fetching for announcement-bearing dispatches', () => {
+test('deploy-cf.yml fetches discovery on every production deploy and outputs latest_tag', () => {
   assert.ok(discoveryStep?.run, 'discovery step must have a run script');
-  assert.equal(
-    discoveryStep.env?.ANNOUNCE,
-    "${{ github.event_name == 'repository_dispatch' && github.event.client_payload.kind == 'cli' && github.event.client_payload.announce == true }}",
+  assert.equal(discoveryStep.env?.GH_TOKEN, '${{ secrets.RELATE_UPSTREAM_TOKEN || github.token }}');
+  assert.doesNotMatch(discoveryStep.run, /RELATE_UPSTREAM_TOKEN is not set/);
+
+  const dir = mkdtempSync(join(tmpdir(), 'deploy-cf-discovery-'));
+  const scriptsDir = join(dir, 'scripts');
+  const publicDir = join(dir, 'public');
+  const outFile = join(dir, 'github-output.txt');
+  const markerFile = join(dir, 'fetched.marker');
+  execFileSync('mkdir', ['-p', scriptsDir, publicDir]);
+  writeFileSync(outFile, '');
+  writeFileSync(
+    join(scriptsDir, 'fetch-discovery.sh'),
+    `#!/usr/bin/env bash
+printf '%s' "\${GH_TOKEN:-}" > ${JSON.stringify(markerFile)}
+printf '{"latest":{"tag":"v1.6.1"}}\\n' > public/releases.json
+`,
   );
-
-  const runDiscovery = (env: Record<string, string>) => {
-    const dir = mkdtempSync(join(tmpdir(), 'deploy-cf-discovery-'));
-    const scriptsDir = join(dir, 'scripts');
-    const outFile = join(dir, 'github-output.txt');
-    const markerFile = join(dir, 'fetched.marker');
-    execFileSync('mkdir', ['-p', scriptsDir]);
-    writeFileSync(outFile, '');
-    writeFileSync(
-      join(scriptsDir, 'fetch-discovery.sh'),
-      `#!/usr/bin/env bash\nprintf '%s' "\${GH_TOKEN:-}" > ${JSON.stringify(markerFile)}\n`,
-    );
-    try {
-      const stdout = execFileSync('bash', ['-euo', 'pipefail', '-c', discoveryStep.run!], {
-        cwd: dir,
-        env: {
-          PATH: process.env.PATH ?? '',
-          GITHUB_OUTPUT: outFile,
-          GH_TOKEN: 'fallback-github-token',
-          ...env,
-        },
-        encoding: 'utf8',
-      });
-      const outputs = readFileSync(outFile, 'utf8');
-      let fetchedToken: string | null = null;
-      try {
-        fetchedToken = readFileSync(markerFile, 'utf8');
-      } catch {
-        fetchedToken = null;
-      }
-      return { stdout, outputs, fetchedToken };
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  };
-
-  const skipped = runDiscovery({ HAS_UPSTREAM_TOKEN: 'false', REQUIRED: '', ANNOUNCE: 'false' });
-  assert.equal(skipped.fetchedToken, null);
-  assert.match(skipped.outputs, /^fetched=false$/m);
-
-  const announced = runDiscovery({ HAS_UPSTREAM_TOKEN: 'false', REQUIRED: '', ANNOUNCE: 'true' });
-  assert.equal(announced.fetchedToken, 'fallback-github-token');
-  assert.match(announced.outputs, /^fetched=true$/m);
+  try {
+    execFileSync('bash', ['-euo', 'pipefail', '-c', discoveryStep.run], {
+      cwd: dir,
+      env: {
+        PATH: process.env.PATH ?? '',
+        GITHUB_OUTPUT: outFile,
+        GH_TOKEN: 'fallback-github-token',
+      },
+      encoding: 'utf8',
+    });
+    const outputs = readFileSync(outFile, 'utf8');
+    assert.equal(readFileSync(markerFile, 'utf8'), 'fallback-github-token');
+    assert.match(outputs, /^fetched=true$/m);
+    assert.match(outputs, /^latest_tag=v1\.6\.1$/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('deploy-cf.yml announce job enforces gating and ADR-0059 secret isolation', () => {
@@ -199,6 +188,7 @@ test('deploy-cf.yml announce job enforces gating and ADR-0059 secret isolation',
   const announceJson = JSON.stringify(announceJob);
   assert.doesNotMatch(announceJson, /CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID|RELATE_UPSTREAM_TOKEN|npm ci/);
   assert.equal(announceStep?.env?.TAG, '${{ github.event.client_payload.tag }}');
+  assert.equal(announceStep?.env?.DEPLOYED_TAG, '${{ needs.build.outputs.discovery_latest_tag }}');
   assert.equal(announceStep?.env?.RELATE_ANNOUNCE_TOKEN, '${{ secrets.RELATE_ANNOUNCE_TOKEN }}');
   assert.doesNotMatch(announceStep?.run ?? '', /\$\{\{/);
 
@@ -231,6 +221,15 @@ test('announce script dispatches slack-announce.yml for valid release tags', () 
     assert.ok(res.curlArgs.includes('Accept: application/vnd.github+json'));
     assert.ok(res.curlArgs.includes('X-GitHub-Api-Version: 2022-11-28'));
     assert.match(res.stdout, new RegExp(`Dispatched relatedb/relate slack-announce\\.yml for version ${expected.replaceAll('.', '\\.')}`));
+  }
+});
+
+test('announce script skips superseded releases when deployed latest_tag differs', () => {
+  for (const deployedTag of ['v1.6.1', '']) {
+    const res = runAnnounceScript({ tag: 'v1.6.0', deployedTag, token: 'test-pat-value' });
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /^::notice::.*superseded release/m);
+    assert.equal(res.curlArgs, null);
   }
 });
 

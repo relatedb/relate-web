@@ -34,11 +34,14 @@ and redeploy without its `client_payload`, silently dropping the announcement.
    runs after `build` and `deploy` only on `repository_dispatch` runs whose
    `client_payload` has `kind == 'cli'` and `announce == true` when Cloudflare
    is configured and discovery files were actually fetched
-   (`needs.build.outputs.discovery_fetched == 'true'`). Announcement-bearing
-   dispatches always run `scripts/fetch-discovery.sh` (using `github.token`
-   when `RELATE_UPSTREAM_TOKEN` is unset) so a release is never announced while
-   the site still serves checked-in seed files. Manual backfills and extension
-   pokes omit `announce: true` and never trigger Slack posts.
+   (`needs.build.outputs.discovery_fetched == 'true'`). Every production deploy
+   runs `scripts/fetch-discovery.sh` (using `github.token` when
+   `RELATE_UPSTREAM_TOKEN` is unset) so neither release dispatches nor
+   subsequent `main` pushes can roll back to checked-in seed files. `build`
+   passes the fetched `releases.json` `.latest.tag` to `announce`, which skips
+   with a notice if a newer release superseded the dispatched tag before the
+   fetch ran. Manual backfills and extension pokes omit `announce: true` and
+   never trigger Slack posts.
 2. **Strict secret and runner isolation (ADR-0059).** `announce` has empty
    `GITHUB_TOKEN` permissions, no checkout and no dependency code. It authenticates
    only with a dedicated secret, `RELATE_ANNOUNCE_TOKEN` — a fine-grained PAT
