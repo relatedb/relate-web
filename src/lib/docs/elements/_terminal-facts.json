@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
-  "recordedWith": "relate 1.6.0 (2b53582), release build",
+  "version": "1.7.0",
+  "recordedWith": "relate 1.7.0 (16f8854), release build",
   "agentCap": 100,
   "harnessVariable": "CLAUDECODE",
   "harnessVariables": [
@@ -130,6 +130,14 @@
   },
   "messages": [
     {
+      "id": "engine-safe-mode-violation",
+      "pattern": "^semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read \\(`MATCH [\\s\\S]+? RETURN` or `MATCH [\\s\\S]+? WITH` without `LIMIT`\\)\\. Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT [\\s\\S]+?`, or return only aggregates such as `count\\(\\*\\)` \\(a grouping key beside an aggregate, as in `RETURN n\\.name, count\\(\\*\\)`, returns one row per distinct key, so it is still unbounded\\)\\. This is a policy, not a database limit; reopen without --safe to allow it\\.$",
+      "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-nesting-depth-exceeded",
       "pattern": "^syntax error: parse error: maximum nesting depth of 500 exceeded   [\\s\\S]+?\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(\\(1\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)\\)[\\s\\S]+?                                                                                                                            \\^$",
       "kind": "syntax",
@@ -147,8 +155,8 @@
     },
     {
       "id": "engine-safe-mode-violation",
-      "pattern": "^syntax error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label\\. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e\\.g\\. `CREATE \\(n:Person\\)`, so the write is self-describing\\. This is a policy, not a database limit; reopen without --safe to allow it\\.$",
-      "kind": "syntax",
+      "pattern": "^semantic error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label\\. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e\\.g\\. `CREATE \\(n:Person\\)`, so the write is self-describing\\. This is a policy, not a database limit; reopen without --safe to allow it\\.$",
+      "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -187,7 +195,7 @@
     },
     {
       "id": "engine-ontology-unsupported-version",
-      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names 'https://example\\.com/schema\\.json'; This version of Relate supports up to Ontology Graph Spec 1\\.2\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/1\\.2\\.0/schema\\.json'\\)\\.$",
+      "pattern": "^semantic error: The ontology document uses an unsupported graph-spec version\\. The document names 'https://example\\.com/schema\\.json'; This version of Relate supports up to Ontology Graph Spec 2\\.0\\.0 \\('https://neo4j\\.com/docs/ontology-graph-spec/2\\.0\\.0/schema\\.json'\\)\\.$",
       "kind": "argument",
       "code": "validation_error",
       "exit": 6,
@@ -195,7 +203,7 @@
     },
     {
       "id": "engine-traversal-depth-exceeded",
-      "pattern": "^syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops\\. This is a safety limit protecting against excessive traversal \\(not a database limit\\) — lower the path bound, or raise it with --max-traversal-depth \\(up to 2000\\)\\.$",
+      "pattern": "^syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops\\. This is a safety limit protecting against excessive traversal \\(not a database limit\\) — lower the path bound, or raise the traversal-depth limit \\(up to 10000\\)\\.$",
       "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
@@ -219,7 +227,7 @@
     },
     {
       "id": "engine-expression-memory-cap",
-      "pattern": "^This statement tried to build a single value of 48 MB\\. This is a safety limit protecting against memory exhaustion \\(not a database limit\\) — build the value in smaller pieces, or raise it with --expression-memory-limit\\.$",
+      "pattern": "^This statement tried to build a single value of 31 MB\\. This is a safety limit protecting against memory exhaustion \\(not a database limit\\) — build the value in smaller pieces, or raise it with --expression-memory-limit\\.$",
       "kind": "capacity",
       "code": "fatal_error",
       "exit": 1,
@@ -250,6 +258,14 @@
       "retryable": false
     },
     {
+      "id": "engine-constraint-property-type",
+      "pattern": "^semantic error: ConstraintValidationFailed: Relationship\\(0\\) with type `WORKS_ON` required the property `since` to be of type `INTEGER`, but was of type `STRING` \\(constraint `works_on_since`\\)$",
+      "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-use-on-administration-command",
       "pattern": "^UseClauseWithAdministrationCommand: The `USE` clause is not required for administration commands\\. Retry your query without the `USE` clause, and it will be routed automatically\\.$",
       "kind": "syntax",
@@ -261,6 +277,14 @@
       "id": "engine-composite-only-function",
       "pattern": "^semantic error: SemanticError: Dynamic graph lookup not allowed here\\. This feature is only available on composite databases\\. Attempted to access graph graph\\.names\\(\\)$",
       "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
+      "id": "engine-write-before-call-in-transactions",
+      "pattern": "^syntax error: WriteBeforeCallInTransactions: CREATE writes before CALL \\{ \\.\\.\\. \\} IN TRANSACTIONS: run it as a separate statement first, or move it inside the subquery$",
+      "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -298,17 +322,17 @@
       "retryable": false
     },
     {
-      "id": "engine-multiple-use-targets",
-      "pattern": "^syntax error: Multiple graphs in the same query not allowed here\\. This feature is only available on composite databases\\. Attempted to access graph [\\s\\S]+?$",
-      "kind": "syntax",
+      "id": "engine-constraint-index-already-exists",
+      "pattern": "^semantic error: IndexAlreadyExists: there already exists an index \\(:Person \\{role\\}\\)\\. A constraint cannot be created until the index has been dropped\\.$",
+      "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
     },
     {
-      "id": "engine-constraint-index-already-exists",
-      "pattern": "^semantic error: AlreadyExists: there already exists an index \\(:Person \\{role\\}\\)\\. A constraint cannot be created until the index has been dropped\\.$",
-      "kind": "semantic",
+      "id": "engine-multiple-use-targets",
+      "pattern": "^syntax error: Multiple graphs in the same query not allowed here\\. This feature is only available on composite databases\\. Attempted to access graph [\\s\\S]+?$",
+      "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -324,14 +348,6 @@
     {
       "id": "engine-system-database-required",
       "pattern": "^semantic error: SystemDatabaseRequired: This is an administration command and it should be executed against the system database: SHOW DATABASES$",
-      "kind": "semantic",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-system-ontologies-not-queryable",
-      "pattern": "^semantic error: SemanticError: This database is not queryable\\. Use the db\\.ontology\\.\\* procedures on the user database 'neo4j' instead\\.$",
       "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
@@ -362,11 +378,27 @@
       "retryable": false
     },
     {
+      "id": "cli-load-csv-unavailable",
+      "pattern": "^LOAD CSV file unavailable: local files are not enabled; set a directory with --load-csv-dir DIR or RELATE_LOAD_CSV_DIR$",
+      "kind": "execution",
+      "code": "fatal_error",
+      "exit": 1,
+      "retryable": false
+    },
+    {
       "id": "cli-invalid-env-pattern-engine",
       "pattern": "^semantic error: invalid RELATE_PATTERN_ENGINE: semantic error: invalid pattern engine \"[\\s\\S]+?\"; expected auto, nfa, or walk$",
       "kind": "semantic",
       "code": "fatal_error",
       "exit": 1,
+      "retryable": false
+    },
+    {
+      "id": "engine-vector-index-dimensionality-mismatch",
+      "pattern": "^type error: Vector index 'doc_vec' has a configured dimensionality of 4, but the provided vector has dimension 3\\.$",
+      "kind": "type",
+      "code": "validation_error",
+      "exit": 6,
       "retryable": false
     },
     {
@@ -402,6 +434,14 @@
       "retryable": false
     },
     {
+      "id": "engine-uniqueness-violation",
+      "pattern": "^semantic error: ConstraintValidationFailed: `entity_key` uniqueness \\(label `Entity`, properties `key`\\)$",
+      "kind": "semantic",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "cli-validation-error-syntax",
       "pattern": "^syntax error: parse error: expected RightParen, got \"RETURN\" \\(RETURN\\)   MATCH \\(n RETURN n            \\^$",
       "kind": "syntax",
@@ -418,8 +458,8 @@
       "retryable": false
     },
     {
-      "id": "cli-validation-error-syntax",
-      "pattern": "^syntax error: parse error: unexpected token \"\\)\" \\(RightParen\\) at line 1, col 8   RETURN \\)          \\^$",
+      "id": "engine-invalid-index-option",
+      "pattern": "^syntax error: InvalidClauseComposition: Invalid input 'foo' for 'OPTIONS'\\. Expected 'indexConfig'\\.$",
       "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
@@ -435,7 +475,7 @@
     },
     {
       "id": "engine-graph-size-cap",
-      "pattern": "^capacity exceeded: used=258 limit=1000000 requested=4985045 \\(raise --logical-graph-size-limit\\)$",
+      "pattern": "^capacity exceeded: used=258 limit=1000000 requested=4665045 \\(raise --logical-graph-size-limit\\)$",
       "kind": "capacity",
       "code": "fatal_error",
       "exit": 1,
@@ -514,6 +554,14 @@
       "retryable": false
     },
     {
+      "id": "cli-validation-error-syntax",
+      "pattern": "^syntax error: parse error: unexpected token \"\\)\" \\(RightParen\\)   RETURN \\)          \\^$",
+      "kind": "syntax",
+      "code": "validation_error",
+      "exit": 6,
+      "retryable": false
+    },
+    {
       "id": "engine-constraint-requires-properties",
       "pattern": "^semantic error: ConstraintValidationFailed: `person_role` requires properties$",
       "kind": "semantic",
@@ -522,9 +570,9 @@
       "retryable": false
     },
     {
-      "id": "engine-constraint-property-type",
-      "pattern": "^semantic error: ConstraintValidationFailed: `works_on_since` property type$",
-      "kind": "semantic",
+      "id": "engine-ontology-argument-type",
+      "pattern": "^syntax error: InvalidArgumentType: db\\.ontology\\.set argument expects STRING$",
+      "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -539,14 +587,6 @@
     },
     {
       "id": "engine-invalid-index-option",
-      "pattern": "^syntax error: Invalid input 'foo' for 'OPTIONS'\\. Expected 'indexConfig'\\.$",
-      "kind": "syntax",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-invalid-index-option",
       "pattern": "^syntax error: Invalid input '[\\s\\S]+?' for 'OPTIONS'\\. Expected 'indexConfig'\\.$",
       "kind": "syntax",
       "code": "validation_error",
@@ -557,14 +597,6 @@
       "id": "engine-point-latitude-range",
       "pattern": "^InvalidArgumentValue: point\\(\\) latitude must be in the range \\[-90, 90\\]$",
       "kind": "argument",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-uniqueness-violation",
-      "pattern": "^semantic error: ConstraintValidationFailed: `entity_key` uniqueness$",
-      "kind": "semantic",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -738,17 +770,9 @@
       "retryable": false
     },
     {
-      "id": "engine-equivalent-schema-rule-already-exists",
+      "id": "engine-constraint-already-exists",
       "pattern": "^semantic error: EquivalentSchemaRuleAlreadyExists$",
       "kind": "semantic",
-      "code": "validation_error",
-      "exit": 6,
-      "retryable": false
-    },
-    {
-      "id": "engine-procedure-not-found",
-      "pattern": "^syntax error: ProcedureNotFound: apoc\\.meta\\.schema$",
-      "kind": "syntax",
       "code": "validation_error",
       "exit": 6,
       "retryable": false
@@ -826,7 +850,7 @@
       "retryable": false
     },
     {
-      "id": "engine-index-already-exists",
+      "id": "engine-equivalent-schema-rule-already-exists",
       "pattern": "^semantic error: IndexAlreadyExists$",
       "kind": "semantic",
       "code": "validation_error",

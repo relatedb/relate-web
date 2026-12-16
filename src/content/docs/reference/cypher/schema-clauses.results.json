@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -33,14 +33,24 @@
     },
     "create-indexes": {
       "kind": "table",
-      "text": "(no rows) · indexes added: 3",
+      "text": "(no rows) · indexes added: 2",
       "table": null,
       "graph": null,
       "envelope": {
         "columnTypes": [],
         "columns": [],
         "error": null,
-        "notifications": [],
+        "notifications": [
+          {
+            "code": "Neo.ClientNotification.Schema.IndexOrConstraintAlreadyExists",
+            "gql_status": "00NA0",
+            "severity": "INFORMATION",
+            "category": "SCHEMA",
+            "title": "Index or constraint already exists",
+            "description": "note: successful completion - index or constraint already exists. The command 'CREATE LOOKUP INDEX node_labels IF NOT EXISTS FOR (e) ON EACH labels(e)' has no effect. The index or constraint specified by 'LOOKUP INDEX index_460996c0 FOR (e) ON EACH labels(e)' already exists.",
+            "remedy": "Drop the existing index or constraint first, or use a different name or schema."
+          }
+        ],
         "plan": null,
         "plan_cache": "miss",
         "rows": [],
@@ -52,7 +62,7 @@
           "properties_set": 0,
           "labels_added": 0,
           "labels_removed": 0,
-          "indexes_added": 1,
+          "indexes_added": 0,
           "indexes_removed": 0,
           "constraints_added": 0,
           "constraints_removed": 0
@@ -62,7 +72,7 @@
     },
     "show-indexes": {
       "kind": "table",
-      "text": "| name             | type     | entityType     | labelsOrTypes | properties |\n|------------------|----------|----------------|---------------|------------|\n| \"index_1b9dcc97\" | \"LOOKUP\" | \"RELATIONSHIP\" | null          | null       |\n| \"index_460996c0\" | \"LOOKUP\" | \"NODE\"         | null          | null       |\n| \"node_labels\"    | \"LOOKUP\" | \"NODE\"         | null          | null       |\n| \"person_role\"    | \"TEXT\"   | \"NODE\"         | [\"Person\"]    | [\"role\"]   |\n| \"works_on_since\" | \"RANGE\"  | \"RELATIONSHIP\" | [\"WORKS_ON\"]  | [\"since\"]  |\n5 rows",
+      "text": "| name             | type     | entityType     | labelsOrTypes | properties |\n|------------------|----------|----------------|---------------|------------|\n| \"index_1b9dcc97\" | \"LOOKUP\" | \"RELATIONSHIP\" | null          | null       |\n| \"index_460996c0\" | \"LOOKUP\" | \"NODE\"         | null          | null       |\n| \"person_role\"    | \"TEXT\"   | \"NODE\"         | [\"Person\"]    | [\"role\"]   |\n| \"works_on_since\" | \"RANGE\"  | \"RELATIONSHIP\" | [\"WORKS_ON\"]  | [\"since\"]  |\n4 rows",
       "table": {
         "columns": [
           "name",
@@ -81,13 +91,6 @@
           ],
           [
             "\"index_460996c0\"",
-            "\"LOOKUP\"",
-            "\"NODE\"",
-            "null",
-            "null"
-          ],
-          [
-            "\"node_labels\"",
             "\"LOOKUP\"",
             "\"NODE\"",
             "null",
@@ -115,7 +118,7 @@
           false,
           false
         ],
-        "summary": "5 rows"
+        "summary": "4 rows"
       },
       "graph": null,
       "envelope": {
@@ -147,13 +150,6 @@
           },
           {
             "name": "index_460996c0",
-            "type": "LOOKUP",
-            "entityType": "NODE",
-            "labelsOrTypes": null,
-            "properties": null
-          },
-          {
-            "name": "node_labels",
             "type": "LOOKUP",
             "entityType": "NODE",
             "labelsOrTypes": null,
@@ -242,12 +238,12 @@
     },
     "violation": {
       "kind": "table",
-      "text": "error: semantic error: ConstraintValidationFailed: `person_name` uniqueness",
+      "text": "error: semantic error: ConstraintValidationFailed: `person_name` uniqueness (label `Person`, properties `name`)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: ConstraintValidationFailed: `person_name` uniqueness",
+        "error": "semantic error: ConstraintValidationFailed: `person_name` uniqueness (label `Person`, properties `name`)",
         "rows": [],
         "stats": {}
       },
@@ -255,12 +251,12 @@
     },
     "create-violated": {
       "kind": "table",
-      "text": "error: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `person_role_unique` uniqueness",
+      "text": "error: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `person_role_unique` uniqueness (label `Person`, properties `role`)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `person_role_unique` uniqueness",
+        "error": "semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `person_role_unique` uniqueness (label `Person`, properties `role`)",
         "rows": [],
         "stats": {}
       },
@@ -346,14 +342,14 @@
     },
     "drop-constraint": {
       "kind": "table",
-      "text": "| indexes                                                                              |\n|--------------------------------------------------------------------------------------|\n| [\"index_1b9dcc97\", \"index_460996c0\", \"node_labels\", \"person_role\", \"works_on_since\"] |\n1 row · constraints removed: 1",
+      "text": "| indexes                                                               |\n|-----------------------------------------------------------------------|\n| [\"index_1b9dcc97\", \"index_460996c0\", \"person_role\", \"works_on_since\"] |\n1 row · constraints removed: 1",
       "table": {
         "columns": [
           "indexes"
         ],
         "rows": [
           [
-            "[\"index_1b9dcc97\", \"index_460996c0\", \"node_labels\", \"person_role\", \"works_on_since\"]"
+            "[\"index_1b9dcc97\", \"index_460996c0\", \"person_role\", \"works_on_since\"]"
           ]
         ],
         "numeric": [
@@ -378,7 +374,6 @@
             "indexes": [
               "index_1b9dcc97",
               "index_460996c0",
-              "node_labels",
               "person_role",
               "works_on_since"
             ]

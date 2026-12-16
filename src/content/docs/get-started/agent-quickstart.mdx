@@ -73,7 +73,7 @@ relate agent-context
 ```
 
 ```text
-relate v1.6.0 — agent context
+relate v1.7.0 — agent context
 
 Commands (detail: relate agent-context <COMMAND>):
   query          Run a statement session (oneshot, stdin, or shell)
@@ -211,8 +211,8 @@ relate --database ./team.rl --read-only --safe --mode envelope "MATCH (p:Person)
 The message goes to stderr, the error object to stdout:
 
 ```text
-syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it.
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it.","retryable":false}}
+semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return only aggregates such as `count(*)` (a grouping key beside an aggregate, as in `RETURN n.name, count(*)`, returns one row per distinct key, so it is still unbounded). This is a policy, not a database limit; reopen without --safe to allow it.
+{"error":{"code":"validation_error","exit_code":6,"kind":"semantic","message":"semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return only aggregates such as `count(*)` (a grouping key beside an aggregate, as in `RETURN n.name, count(*)`, returns one row per distinct key, so it is still unbounded). This is a policy, not a database limit; reopen without --safe to allow it.","retryable":false}}
 ```
 
 With a `LIMIT`, the same read goes through:

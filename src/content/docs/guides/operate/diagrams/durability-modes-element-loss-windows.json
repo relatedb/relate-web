@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "storage-animator",
-  "hash": "9e89ebe0b9cc27ed200cdf91d826ed70f8baf6181268745288da300def0ba2c0",
+  "hash": "15407a97857290c6b3b4a3b09c58d69f6a4adc8ef6f26ae57370a5b5adf415c2",
   "inputs": [
     "src/content/docs/_data/cli.json"
   ],
@@ -11,8 +11,8 @@
   "caption": "What each durability mode can lose in a crash, as relate documents it",
   "svg": true,
   "svgSha256": {
-    "light": "27d91bcbc8b12bdb0003112bb017e1182107031e7da02b22a6b2aa2685209b22",
-    "dark": "ce38692e30ad0ef2b0fa5d5264865309195619350463bd648d1360b54850893c"
+    "light": "6b2d929191d2f9ad8766e3d6d7c92295fa28985ad4b2576d34162346838be7ce",
+    "dark": "ffca14d67921436018be2c2884558ef11e8598d0f651c9637688d77e6e934f76"
   },
   "textSha256": "29f4457fa3e85322eef742ac4c49284fab635e0c5769889b0bf4b383e7c8bac0"
 }

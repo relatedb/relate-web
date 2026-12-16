@@ -27,9 +27,25 @@ export class RelateDb {
      * the envelope carries only here. A caller-typed `PROFILE`
      * classifies as the statement it wraps and never runs; a syntax
      * error echoes the caller's own statement, caret included, exactly
-     * as `execute` reports it.
+     * as `execute` reports it. `query` and `paramsJson` follow the
+     * well-formedness rule `wire_string` enforces, with the same
+     * `error` envelope refusal.
      */
     classify(query: string, params_json?: string | null): string;
+    /**
+     * Clone the store a `.rl` bundle's bytes carry into a writable OPFS
+     * store at `uri` (ADR-0836), and return its handle: the host owns
+     * the `fetch()`, the engine materializes the store — `bytes` are
+     * validated and the destination pool must be empty, so a name that
+     * already holds a store refuses with `clone destination already
+     * exists` and is left untouched. `preview` and `options` are the
+     * constructor's and ride the returned handle. Runs in a dedicated
+     * worker like [`Self::open`]. The bundle's checkpoint codec is
+     * kept; a wasm32 build decodes a JSON or Markdown checkpoint (or
+     * none yet), and a Parquet checkpoint refuses with the
+     * codec-unavailable error.
+     */
+    static cloneBundle(bytes: Uint8Array | number[], uri: string, preview?: string | null, options?: any | null): Promise<RelateDb>;
     /**
      * Durably commit the explicit transaction and return its bookmark
      * (ADR-0502 §7): the engine's commit sequence spelled `relate:<n>`
@@ -43,7 +59,10 @@ export class RelateDb {
     /**
      * Run a script of one or more statements (`relate::run_script_wire`,
      * ADR-0131): one envelope per statement run, stopping after the first
-     * error; none for a blank or comment-only script.
+     * error; none for a blank or comment-only script. `script` and
+     * `paramsJson` follow the well-formedness rule `wire_string`
+     * enforces — a refusal is one `error` envelope and nothing runs,
+     * the undecodable params precedent.
      */
     executeScript(script: string, params_json?: string | null): string[];
     /**
@@ -53,7 +72,9 @@ export class RelateDb {
      * writable handle — a statement that would write is refused as an
      * `error` in the envelope with no stats, and the handle's mode is
      * unchanged afterwards. An unknown key or wrong type is an `error`
-     * envelope too, and the statement does not run.
+     * envelope too, and the statement does not run. `query` and
+     * `paramsJson` must be well-formed UTF-16 — the boundary rule
+     * `wire_string` enforces.
      */
     execute(query: string, params_json?: string | null, options?: any | null): string;
     /**
@@ -70,6 +91,21 @@ export class RelateDb {
      * value the engine refuses fails the construction.
      */
     constructor(read_only?: boolean | null, preview?: string | null, options?: any | null);
+    /**
+     * Open the store a `.rl` bundle's bytes carry, as an ephemeral
+     * read-only view (ADR-0835, ADR-0836): `bytes` are the exact
+     * contents of a `.rl` single-file bundle — the host owns the
+     * `fetch()` that produced them — parsed in memory with no OPFS pool
+     * and no filesystem touch. The handle is read-only by construction:
+     * writes and `reset` refuse with the read-only refusal, exactly
+     * like a `readOnly` open. `preview` and `options` are the
+     * constructor's. A wasm32 build decodes bundles whose checkpoint is
+     * JSON or Markdown, or none yet; a Parquet-checkpoint bundle — the
+     * native default codec — refuses with the engine's
+     * codec-unavailable error, so browser-bound bundles publish with
+     * `relate clone --to-snapshot-format json`.
+     */
+    static openBundle(bytes: Uint8Array | number[], preview?: string | null, options?: any | null): RelateDb;
     /**
      * Open `opfs://<name>` in a dedicated worker (ADR-0145).
      *
@@ -97,6 +133,19 @@ export class RelateDb {
      */
     rollback(): void;
     /**
+     * Register the host's cancel flag (ADR-0870): `signal` is an
+     * `Int32Array` over a `SharedArrayBuffer` whose element `0` the page
+     * sets (`Atomics.store(signal, 0, 1)`) to end the running statement
+     * with the `query cancelled` error; the database stays usable. The
+     * engine only reads the flag, so the host clears it
+     * (`Atomics.store(signal, 0, 0)`) once `execute` has settled. `null`
+     * or `undefined` clears the registration. A value that is not an
+     * `Int32Array` over a `SharedArrayBuffer` is refused. The flag is
+     * checked as the executor works, so a statement ends at its next
+     * poll, not mid-instruction.
+     */
+    setCancelSignal(signal?: Int32Array | null): void;
+    /**
      * Bound each following statement to `ms` milliseconds (ADR-0815): past
      * it the statement ends with the `TimedOut` envelope and the database
      * stays usable. `0` or `undefined` clears the bound. The deadline is
@@ -123,18 +172,21 @@ export interface InitOutput {
     readonly __start: () => void;
     readonly __wbg_relatedb_free: (a: number, b: number) => void;
     readonly relatedb_begin: (a: number) => [number, number];
-    readonly relatedb_classify: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+    readonly relatedb_classify: (a: number, b: any, c: number) => [number, number];
+    readonly relatedb_cloneBundle: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
     readonly relatedb_commit: (a: number) => [number, number, number, number];
-    readonly relatedb_execute: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
-    readonly relatedb_executeScript: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+    readonly relatedb_execute: (a: number, b: any, c: number, d: number) => [number, number];
+    readonly relatedb_executeScript: (a: number, b: any, c: number) => [number, number];
     readonly relatedb_new: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly relatedb_open: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+    readonly relatedb_openBundle: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly relatedb_reset: (a: number) => [number, number];
     readonly relatedb_rollback: (a: number) => [number, number];
+    readonly relatedb_setCancelSignal: (a: number, b: number) => [number, number];
     readonly relatedb_setStatementTimeout: (a: number, b: number, c: number) => [number, number];
     readonly renderResult: (a: number, b: number) => [number, number, number, number];
-    readonly wasm_bindgen_19529f50b415a0bd___convert__closures_____invoke___js_sys_42412560341e9281___Function_fn_wasm_bindgen_19529f50b415a0bd___JsValue_____wasm_bindgen_19529f50b415a0bd___sys__Undefined___js_sys_42412560341e9281___Function_fn_wasm_bindgen_19529f50b415a0bd___JsValue_____wasm_bindgen_19529f50b415a0bd___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
-    readonly wasm_bindgen_19529f50b415a0bd___convert__closures_____invoke___wasm_bindgen_19529f50b415a0bd___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_19529f50b415a0bd___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_1690db20a543b239___convert__closures_____invoke___js_sys_87f8db480dc4f433___Function_fn_wasm_bindgen_1690db20a543b239___JsValue_____wasm_bindgen_1690db20a543b239___sys__Undefined___js_sys_87f8db480dc4f433___Function_fn_wasm_bindgen_1690db20a543b239___JsValue_____wasm_bindgen_1690db20a543b239___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
+    readonly wasm_bindgen_1690db20a543b239___convert__closures_____invoke___wasm_bindgen_1690db20a543b239___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_1690db20a543b239___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

@@ -28,7 +28,7 @@ relate --version
 ```
 
 ```text
-Relate v1.6.0
+Relate v1.7.0
 License: Apache 2.0 (binary)
 ```
 
@@ -69,8 +69,8 @@ RELATE_PREVIEW=time-travel relate "RETURN 1 AS ok"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'time-travel' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'time-travel' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)","retryable":false}}
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'time-travel' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'time-travel' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)","retryable":false}}
 ```
 
 The first line is stderr. The second is the error object on stdout, which a run with piped output prints after the message.

@@ -173,7 +173,7 @@ esac
 ```
 
 ```text
-rejected: syntax error: parse error: unexpected token "RETRUN"
+rejected: syntax error: parse error: unexpected token "RETRUN" (line 1, column 18 (offset: 17))
 ```
 
 ## Apply scripts in a loop
@@ -215,14 +215,14 @@ echo "exit=$?"
 
 ```text
 applying migrations/001-ines.cypher
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.545246,"parse_ms":0.331188,"plan_ms":0.017667,"execute_ms":0.187828,"lex_parse_ms":0.007922,"rewrite_ms":0.0012920000000000002,"lower_ms":0.017366,"result_generation_ms":0.000281},"planCache":"miss"}
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.637384,"parse_ms":0.406104,"plan_ms":0.019018999999999998,"execute_ms":0.20851499999999998,"lex_parse_ms":0.00683,"rewrite_ms":0.000992,"lower_ms":0.012649,"result_generation_ms":0.000521},"planCache":"miss"}
 applying migrations/002-teams.cypher
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.30252399999999996,"parse_ms":0.188669,"plan_ms":0.007571,"execute_ms":0.100324,"lex_parse_ms":0.004196,"rewrite_ms":0.000982,"lower_ms":0.010095000000000002,"result_generation_ms":0.00031},"planCache":"miss"}
-syntax error: parse error: unexpected token "RETRUN"
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.290028,"parse_ms":0.200202,"plan_ms":0.006801,"execute_ms":0.080912,"lex_parse_ms":0.003185,"rewrite_ms":0.000791,"lower_ms":0.007572,"result_generation_ms":0.00013},"planCache":"miss"}
+syntax error: parse error: unexpected token "RETRUN" (line 1, column 18 (offset: 17))
   MATCH (p:Person) RETRUN count(p) AS people
                    ^
 statement 3 of 4 failed; 2 completed (0 committed, 2 in the open transaction, not committed); 1 not run
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRUN\"   MATCH (p:Person) RETRUN count(p) AS people                    ^","retryable":false,"statement":3,"statements":4,"committed":0,"column":18,"source":"MATCH (p:Person) RETRUN count(p) AS people"}}
+{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRUN\"   MATCH (p:Person) RETRUN count(p) AS people                    ^","retryable":false,"statement":3,"statements":4,"committed":0,"line":1,"column":18,"offset":17,"source":"MATCH (p:Person) RETRUN count(p) AS people"}}
 Warning: exiting with an open transaction; rolling back uncommitted changes. Use .commit before exiting to persist them.
 exit=6
 ```

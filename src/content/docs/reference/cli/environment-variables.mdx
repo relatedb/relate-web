@@ -121,7 +121,8 @@ RELATE_PREVIEW=coll-zip relate --mode envelope "RETURN coll.zip([1, 2], ['a', 'b
 ```
 
 ```text
-{"columns":["pairs"],"columnTypes":["LIST"],"rows":[{"pairs":[[1,"a"],[2,"b"]]}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.500958,"parse_ms":0.092541,"plan_ms":0.042917000000000004,"execute_ms":0.357792,"lex_parse_ms":0.024290999999999997,"rewrite_ms":0.007333,"lower_ms":0.034375,"result_generation_ms":0.000959},"planCache":"miss"}
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-zip' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-zip' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)","retryable":false}}
 ```
 
 An unknown name fails the open with exit 1, and the message lists every name the binary knows:
@@ -132,8 +133,8 @@ echo "exit=$?"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'bogus' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'bogus' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)","retryable":false}}
+Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'bogus' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)
+{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'bogus' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)","retryable":false}}
 exit=1
 ```
 

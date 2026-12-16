@@ -1,6 +1,6 @@
 {
   "$schema_note": "Every error an agent can meet, for /docs/reference/errors and explain_error (DOCS-PLAN.md §2, §8 check 3d). `id` is a stable anchor (#<id>); renaming one needs a redirect. `message` is quoted character for character, from the binary where `recorded` holds a run of it (replayed by `npm run docs:cli-check`; see cli.json `recording`), otherwise from upstream; `<name>` marks a variable part and `…` an elision. null means the sources do not say. `verify` marks what the release binary cannot show.",
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "upstream": {
     "repo": "relatedb/relate",
     "commit": "5e77ee6706821065804a9b77eb66ffd2985d1ac4",
@@ -32,14 +32,14 @@
       "recorded": [
         {
           "command": "relate --mode envelope \"RETURN )\"",
-          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: unexpected token \\\")\\\" (RightParen) at line 1, col 8   RETURN )          ^\",\"retryable\":false,\"column\":8,\"source\":\"RETURN )\"}}\n",
-          "stderr": "syntax error: parse error: unexpected token \")\" (RightParen) at line 1, col 8\n  RETURN )\n         ^\n",
+          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: unexpected token \\\")\\\" (RightParen)   RETURN )          ^\",\"retryable\":false,\"line\":1,\"column\":8,\"offset\":7,\"source\":\"RETURN )\"}}\n",
+          "stderr": "syntax error: parse error: unexpected token \")\" (RightParen) (line 1, column 8 (offset: 7))\n  RETURN )\n         ^\n",
           "exit": 6
         },
         {
           "command": "relate --mode envelope \"MATCH (n RETURN n\"",
-          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: expected RightParen, got \\\"RETURN\\\" (RETURN)   MATCH (n RETURN n            ^\",\"retryable\":false,\"column\":10,\"source\":\"MATCH (n RETURN n\"}}\n",
-          "stderr": "syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)\n  MATCH (n RETURN n\n           ^\n",
+          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: expected RightParen, got \\\"RETURN\\\" (RETURN)   MATCH (n RETURN n            ^\",\"retryable\":false,\"line\":1,\"column\":10,\"offset\":9,\"source\":\"MATCH (n RETURN n\"}}\n",
+          "stderr": "syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN) (line 1, column 10 (offset: 9))\n  MATCH (n RETURN n\n           ^\n",
           "exit": 6
         }
       ]
@@ -282,8 +282,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope --logical-graph-size-limit 1mb \"UNWIND range(1, 20000) AS i CREATE (:Item {i: i})\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
-        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
+        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)\n",
         "exit": 1
       }
     },
@@ -369,8 +369,8 @@
         {
           "command": "relate --database ./s --mode envelope \"RETURN 1 AS ok\"",
           "setup": "relate --database ./s \"CREATE (:Person {name: 'Ada'})\" && perl -0pi -e 's/\"format_version\": 9/\"format_version\": 99/' s/manifest.json",
-          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"storage\",\"message\":\"storage error: unsupported snapshot version 99\",\"retryable\":false}}\n",
-          "stderr": "Failed to open Relate: storage error: unsupported snapshot version 99\n",
+          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"storage\",\"message\":\"storage error: unsupported snapshot version 99: this store was written by a newer release (this one reads format versions 1 to 10); open it with a newer release\",\"retryable\":false}}\n",
+          "stderr": "Failed to open Relate: storage error: unsupported snapshot version 99: this store was written by a newer release (this one reads format versions 1 to 10); open it with a newer release\n",
           "exit": 1
         }
       ]
@@ -395,8 +395,8 @@
       ],
       "recorded": {
         "command": "relate --database bolt://localhost:7687 --mode envelope \"RETURN 1 AS ok\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"storage\",\"message\":\"storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)\",\"retryable\":false}}\n",
-        "stderr": "Failed to open Relate: storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)\n",
+        "stdout": "",
+        "stderr": "Error: storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)\n",
         "exit": 1
       }
     },
@@ -630,7 +630,7 @@
       "recorded": {
         "command": "relate --namespace graph \"RETURN 1 AS ok\"",
         "stdout": "",
-        "stderr": "Error: invalid --namespace: unknown namespace 'graph' (expected neo4j, system or system_ontologies)\nUsage: relate [OPTIONS] [--database PATH] [QUERY]\nRun 'relate --help' for more information.\n",
+        "stderr": "Error: invalid --namespace: unknown namespace 'graph' (expected neo4j or system)\nUsage: relate [OPTIONS] [--database PATH] [QUERY]\nRun 'relate --help' for more information.\n",
         "exit": 2
       }
     },
@@ -914,9 +914,9 @@
       "recorded": [
         {
           "command": "RELATE_MAX_TRAVERSAL_DEPTH=3000 relate \"RETURN 1 AS ok\"",
-          "stdout": "",
-          "stderr": "Error: invalid RELATE_MAX_TRAVERSAL_DEPTH: must be between 1 and 2000\n",
-          "exit": 2
+          "stdout": "{\"ok\":1}\n",
+          "stderr": "",
+          "exit": 0
         },
         {
           "command": "RELATE_MAX_TRAVERSAL_DEPTH=deep relate \"RETURN 1 AS ok\"",
@@ -947,8 +947,8 @@
       "note": "The error object's `message` drops the `Failed to open Relate: ` prefix.",
       "recorded": {
         "command": "RELATE_PREVIEW=telepathy relate --mode envelope \"RETURN 1 AS ok\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"semantic\",\"message\":\"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)\",\"retryable\":false}}\n",
-        "stderr": "Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"semantic\",\"message\":\"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)\",\"retryable\":false}}\n",
+        "stderr": "Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'telepathy' (known features: hybrid-search, local-callables, ontology, mixed-label-syntax, varlen-param-bounds, path-construction, path-concatenation, vortex-store, gql-value, simple-path-mode, physical-plan, ontology-tools)\n",
         "exit": 1
       }
     },
@@ -1120,8 +1120,8 @@
       "recorded": [
         {
           "command": "relate --mode envelope \"LOAD CSV FROM 'file:///people.csv' AS row RETURN row\"",
-          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"execution\",\"message\":\"LOAD CSV file unavailable\",\"retryable\":false}}\n",
-          "stderr": "LOAD CSV file unavailable\n",
+          "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"execution\",\"message\":\"LOAD CSV file unavailable: local files are not enabled; set a directory with --load-csv-dir DIR or RELATE_LOAD_CSV_DIR\",\"retryable\":false}}\n",
+          "stderr": "LOAD CSV file unavailable: local files are not enabled; set a directory with --load-csv-dir DIR or RELATE_LOAD_CSV_DIR\n",
           "exit": 1
         },
         {
@@ -1362,7 +1362,7 @@
       "recorded": {
         "command": "relate serve --database :memory:",
         "stdout": "",
-        "stderr": "Error: serve has nothing to serve: pass --http PORT and/or --mcp PORT|stdio and/or --bolt PORT\nUsage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
+        "stderr": "Error: serve has nothing to serve: pass --http PORT and/or --mcp PORT|stdio and/or --bolt PORT\nUsage: relate serve [--database PATH] [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--tools off|list|search] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--max-rows N] [--max-output-bytes N] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
         "exit": 2
       }
     },
@@ -1387,7 +1387,7 @@
       "recorded": {
         "command": "relate --read-only serve --database :memory: --http 7474",
         "stdout": "",
-        "stderr": "Error: serve takes --read-only after the verb, not before it (relate serve --read-only …)\nUsage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
+        "stderr": "Error: serve takes --read-only after the verb, not before it (relate serve --read-only …)\nUsage: relate serve [--database PATH] [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--tools off|list|search] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--max-rows N] [--max-output-bytes N] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
         "exit": 2
       }
     },
@@ -1487,7 +1487,7 @@
       "recorded": {
         "command": "relate serve --database :memory: --http 7474 --auth",
         "stdout": "",
-        "stderr": "Error: --auth requires USER:PASSWORD or none\nUsage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
+        "stderr": "Error: --auth requires USER:PASSWORD or none\nUsage: relate serve [--database PATH] [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--tools off|list|search] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--max-rows N] [--max-output-bytes N] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
         "exit": 2
       }
     },
@@ -1512,7 +1512,7 @@
       "recorded": {
         "command": "relate serve --database :memory: --auth a:b --mcp stdio < /dev/null",
         "stdout": "",
-        "stderr": "Error: serve --mcp stdio skips auth (the host spawned the process); --auth applies to the --http PORT/--mcp PORT/--bolt listeners only\nUsage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
+        "stderr": "Error: serve --mcp stdio skips auth (the host spawned the process); --auth applies to the --http PORT/--mcp PORT/--bolt listeners only\nUsage: relate serve [--database PATH] [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--tools off|list|search] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--max-rows N] [--max-output-bytes N] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]\nRun 'relate serve --help' for more information.\n",
         "exit": 2
       }
     },
@@ -2004,7 +2004,7 @@
       "recorded": {
         "command": "relate run git-to-graph",
         "stdout": "",
-        "stderr": "Error: no installed action 'git-to-graph' — first-party extension available: relate extension install git-to-graph\nUsage: relate run <name> [flags]\nRun 'relate run --help' for more information.\n",
+        "stderr": "Error: no installed action 'git-to-graph' — 'relate extension list --available' lists the channel's packages; 'relate extension install git-to-graph' installs one\nUsage: relate run <name> [flags]\nRun 'relate run --help' for more information.\n",
         "exit": 2
       }
     },
@@ -2563,8 +2563,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"RETURN y AS y\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: UndefinedVariable: variable 'y' not defined\",\"retryable\":false}}\n",
-        "stderr": "syntax error: UndefinedVariable: variable 'y' not defined\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: UndefinedVariable: variable 'y' not defined\",\"retryable\":false,\"line\":1,\"column\":8,\"offset\":7}}\n",
+        "stderr": "syntax error: UndefinedVariable: variable 'y' not defined (line 1, column 8 (offset: 7))\n  RETURN y AS y\n         ^\n",
         "exit": 6
       }
     },
@@ -2691,8 +2691,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope --logical-graph-size-limit 1mb \"UNWIND range(1, 20000) AS i CREATE (:Item {i: i})\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
-        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4985045 (raise --logical-graph-size-limit)\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)\",\"retryable\":false}}\n",
+        "stderr": "capacity exceeded: used=258 limit=1000000 requested=4665045 (raise --logical-graph-size-limit)\n",
         "exit": 1
       }
     },
@@ -2715,8 +2715,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope --expression-memory-limit 1mb \"RETURN range(1, 1000000) AS r\"",
-        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"This statement tried to build a single value of 48 MB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.\",\"retryable\":false}}\n",
-        "stderr": "This statement tried to build a single value of 48 MB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.\n",
+        "stdout": "{\"error\":{\"code\":\"fatal_error\",\"exit_code\":1,\"kind\":\"capacity\",\"message\":\"This statement tried to build a single value of 31 MB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.\",\"retryable\":false}}\n",
+        "stderr": "This statement tried to build a single value of 31 MB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.\n",
         "exit": 1
       }
     },
@@ -2744,9 +2744,9 @@
       ],
       "recorded": {
         "command": "RELATE_PREVIEW=ontology relate --mode envelope --namespace system_ontologies \"MATCH (n) RETURN n LIMIT 1\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: SemanticError: This database is not queryable. Use the db.ontology.* procedures on the user database 'neo4j' instead.\",\"retryable\":false}}\n",
-        "stderr": "semantic error: SemanticError: This database is not queryable. Use the db.ontology.* procedures on the user database 'neo4j' instead.\n",
-        "exit": 6
+        "stdout": "",
+        "stderr": "Error: invalid --namespace: unknown namespace 'system_ontologies' (expected neo4j or system)\nUsage: relate [OPTIONS] [--database PATH] [QUERY]\nRun 'relate --help' for more information.\n",
+        "exit": 2
       },
       "note": "As of 1.0.2 the namespace is visible only with `RELATE_PREVIEW=ontology`; earlier releases listed it in every store."
     },
@@ -2817,8 +2817,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"CYPHER 5 RETURN 1 AS one\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: UnsupportedCypherVersion: 5 is not a valid option for cypher version. Valid options are: 25   CYPHER 5 RETURN 1 AS one          ^\",\"retryable\":false,\"column\":8,\"source\":\"CYPHER 5 RETURN 1 AS one\"}}\n",
-        "stderr": "syntax error: parse error: UnsupportedCypherVersion: 5 is not a valid option for cypher version. Valid options are: 25\n  CYPHER 5 RETURN 1 AS one\n         ^\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: UnsupportedCypherVersion: 5 is not a valid option for cypher version. Valid options are: 25   CYPHER 5 RETURN 1 AS one          ^\",\"retryable\":false,\"line\":1,\"column\":8,\"offset\":7,\"source\":\"CYPHER 5 RETURN 1 AS one\"}}\n",
+        "stderr": "syntax error: parse error: UnsupportedCypherVersion: 5 is not a valid option for cypher version. Valid options are: 25 (line 1, column 8 (offset: 7))\n  CYPHER 5 RETURN 1 AS one\n         ^\n",
         "exit": 6
       }
     },
@@ -2967,8 +2967,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"RETURN shout(1) AS y\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: UnknownFunction: unknown function shout()\",\"retryable\":false}}\n",
-        "stderr": "syntax error: UnknownFunction: unknown function shout()\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: UnknownFunction: unknown function shout()\",\"retryable\":false,\"line\":1,\"column\":8,\"offset\":7}}\n",
+        "stderr": "syntax error: UnknownFunction: unknown function shout() (line 1, column 8 (offset: 7))\n  RETURN shout(1) AS y\n         ^\n",
         "exit": 6
       }
     },
@@ -2991,9 +2991,9 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"CALL apoc.meta.schema() YIELD value RETURN value\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: ProcedureNotFound: apoc.meta.schema\",\"retryable\":false}}\n",
-        "stderr": "syntax error: ProcedureNotFound: apoc.meta.schema\n",
-        "exit": 6
+        "stdout": "{\"columns\":[\"value\"],\"columnTypes\":[\"MAP\"],\"rows\":[{\"value\":{}}],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.310269,\"parse_ms\":0.08269499999999999,\"plan_ms\":0.08236399999999999,\"execute_ms\":0.113051,\"lex_parse_ms\":0.017776999999999998,\"rewrite_ms\":0.006349,\"lower_ms\":0.030386,\"result_generation_ms\":0.000931},\"planCache\":\"miss\"}\n",
+        "stderr": "",
+        "exit": 0
       }
     },
     {
@@ -3043,14 +3043,14 @@
       "recorded": [
         {
           "command": "relate --safe --mode envelope \"MATCH (p:Person) RETURN p.name AS name\"",
-          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it.\",\"retryable\":false}}\n",
-          "stderr": "syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it.\n",
+          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return only aggregates such as `count(*)` (a grouping key beside an aggregate, as in `RETURN n.name, count(*)`, returns one row per distinct key, so it is still unbounded). This is a policy, not a database limit; reopen without --safe to allow it.\",\"retryable\":false}}\n",
+          "stderr": "semantic error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return only aggregates such as `count(*)` (a grouping key beside an aggregate, as in `RETURN n.name, count(*)`, returns one row per distinct key, so it is still unbounded). This is a policy, not a database limit; reopen without --safe to allow it.\n",
           "exit": 6
         },
         {
           "command": "relate --safe --mode envelope \"CREATE (n) RETURN n\"",
-          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e.g. `CREATE (n:Person)`, so the write is self-describing. This is a policy, not a database limit; reopen without --safe to allow it.\",\"retryable\":false}}\n",
-          "stderr": "syntax error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e.g. `CREATE (n:Person)`, so the write is self-describing. This is a policy, not a database limit; reopen without --safe to allow it.\n",
+          "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e.g. `CREATE (n:Person)`, so the write is self-describing. This is a policy, not a database limit; reopen without --safe to allow it.\",\"retryable\":false}}\n",
+          "stderr": "semantic error: SafeModeViolation: This statement is not allowed in safe mode: CREATE or MERGE of a new node `n` without a label. Safe mode refuses shapes an agent commonly gets wrong — give the node a label, e.g. `CREATE (n:Person)`, so the write is self-describing. This is a policy, not a database limit; reopen without --safe to allow it.\n",
           "exit": 6
         }
       ]
@@ -3078,8 +3078,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"MATCH (a)-[*1..600]->(b) RETURN count(*) AS c\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).\",\"retryable\":false}}\n",
-        "stderr": "syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise it with --max-traversal-depth (up to 2000).\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).\",\"retryable\":false}}\n",
+        "stderr": "syntax error: TraversalDepthExceeded: This query allows paths up to 600 hops. This is a safety limit protecting against excessive traversal (not a database limit) — lower the path bound, or raise the traversal-depth limit (up to 10000).\n",
         "exit": 6
       }
     },
@@ -3131,8 +3131,8 @@
       "recorded": {
         "command": "relate query --mode envelope < nest.cypher",
         "setup": "printf 'RETURN %s1%s AS x;\\n' \"$(printf '(%.0s' $(seq 501))\" \"$(printf ')%.0s' $(seq 501))\" > nest.cypher",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: maximum nesting depth of 500 exceeded   …(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))…                                                                                                                            ^\",\"retryable\":false,\"column\":122,\"source\":\"…(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))…\"}}\n",
-        "stderr": "syntax error: parse error: maximum nesting depth of 500 exceeded\n  …(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))…\n                                                                                                                           ^\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: parse error: maximum nesting depth of 500 exceeded   …(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))…                                                                                                                            ^\",\"retryable\":false,\"line\":1,\"column\":122,\"offset\":507,\"source\":\"…(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))…\"}}\n",
+        "stderr": "syntax error: parse error: maximum nesting depth of 500 exceeded (line 1, column 508 (offset: 507))\n  (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n                                                              ^\n",
         "exit": 6
       }
     },
@@ -3252,8 +3252,8 @@
       "recorded": {
         "command": "relate --database ./s.rl --mode envelope \"CREATE (:Entity {key: 'ada'})\"",
         "setup": "relate --database ./s.rl \"CREATE CONSTRAINT entity_key FOR (e:Entity) REQUIRE e.key IS UNIQUE; CREATE (:Entity {key: 'ada'})\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintValidationFailed: `entity_key` uniqueness\",\"retryable\":false}}\n",
-        "stderr": "semantic error: ConstraintValidationFailed: `entity_key` uniqueness\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintValidationFailed: `entity_key` uniqueness (label `Entity`, properties `key`)\",\"retryable\":false}}\n",
+        "stderr": "semantic error: ConstraintValidationFailed: `entity_key` uniqueness (label `Entity`, properties `key`)\n",
         "exit": 6
       }
     },
@@ -3302,8 +3302,8 @@
       "recorded": {
         "command": "relate --database ./s.rl --mode envelope \"MATCH (d:Doc) SEARCH d IN (VECTOR INDEX doc_vec FOR [0.1, 0.2, 0.3] LIMIT 1) RETURN d.id AS id\"",
         "setup": "relate --database ./s.rl \"CREATE VECTOR INDEX doc_vec FOR (d:Doc) ON (d.embedding) OPTIONS {indexConfig: {\\`vector.dimensions\\`: 4}}; CREATE (:Doc {id: 1, embedding: [0.1, 0.2, 0.3, 0.4]})\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"type\",\"message\":\"type error: VectorIndexDimensionalityMismatch\",\"retryable\":false}}\n",
-        "stderr": "type error: VectorIndexDimensionalityMismatch\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"type\",\"message\":\"type error: Vector index 'doc_vec' has a configured dimensionality of 4, but the provided vector has dimension 3.\",\"retryable\":false}}\n",
+        "stderr": "type error: Vector index 'doc_vec' has a configured dimensionality of 4, but the provided vector has dimension 3.\n",
         "exit": 6
       }
     },
@@ -3326,8 +3326,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"CREATE VECTOR INDEX a FOR (p:Person) ON (p.focus) WITH [p.role]; CREATE VECTOR INDEX b FOR (p:Person) ON (p.focus) WITH [p.role] OPTIONS {indexConfig: {\\`vector.dimensions\\`: 4}}\"",
-        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.330666,\"parse_ms\":0.152224,\"plan_ms\":0.001312,\"execute_ms\":0.170087,\"lex_parse_ms\":0.007484,\"rewrite_ms\":0.00027,\"lower_ms\":0.002515,\"result_generation_ms\":0.00014000000000000001},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
-        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
+        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.24590199999999998,\"parse_ms\":0.117798,\"plan_ms\":0.001773,\"execute_ms\":0.12487899999999999,\"lex_parse_ms\":0.002063,\"rewrite_ms\":0.00026,\"lower_ms\":0.001142,\"result_generation_ms\":0.000111},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: IndexAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
+        "stderr": "semantic error: IndexAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
         "exit": 6
       }
     },
@@ -3350,8 +3350,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"CREATE INDEX i FOR (p:P) ON (p.x); CREATE INDEX i FOR (p:P) ON (p.x)\"",
-        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.184604,\"parse_ms\":0.07659300000000001,\"plan_ms\":0.001112,\"execute_ms\":0.103073,\"lex_parse_ms\":0.002715,\"rewrite_ms\":0.00019999999999999998,\"lower_ms\":0.0014320000000000001,\"result_generation_ms\":0.000081},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: IndexAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
-        "stderr": "semantic error: IndexAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
+        "stdout": "{\"columns\":[],\"columnTypes\":[],\"rows\":[],\"truncated\":false,\"notifications\":[],\"timings\":{\"elapsed_ms\":0.205451,\"parse_ms\":0.11233,\"plan_ms\":0.001632,\"execute_ms\":0.08870499999999999,\"lex_parse_ms\":0.001753,\"rewrite_ms\":0.0016929999999999998,\"lower_ms\":0.000992,\"result_generation_ms\":0.000301},\"planCache\":\"miss\"}\n{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false,\"statement\":2,\"statements\":2,\"committed\":1}}\n",
+        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\nstatement 2 of 2 failed; 1 completed and committed; 0 not run\n",
         "exit": 6
       }
     },
@@ -3490,8 +3490,8 @@
       "recorded": {
         "command": "relate --database ./s.rl --mode envelope \"CREATE ()-[:WORKS_ON {since: '2025'}]->()\"",
         "setup": "relate --database ./s.rl \"CREATE CONSTRAINT works_on_since FOR ()-[w:WORKS_ON]-() REQUIRE w.since IS :: INTEGER\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintValidationFailed: `works_on_since` property type\",\"retryable\":false}}\n",
-        "stderr": "semantic error: ConstraintValidationFailed: `works_on_since` property type\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintValidationFailed: Relationship(0) with type `WORKS_ON` required the property `since` to be of type `INTEGER`, but was of type `STRING` (constraint `works_on_since`)\",\"retryable\":false}}\n",
+        "stderr": "semantic error: ConstraintValidationFailed: Relationship(0) with type `WORKS_ON` required the property `since` to be of type `INTEGER`, but was of type `STRING` (constraint `works_on_since`)\n",
         "exit": 6
       }
     },
@@ -3515,8 +3515,8 @@
       "recorded": {
         "command": "relate --database ./s.rl --mode envelope \"CREATE CONSTRAINT project_name FOR (p:Project) REQUIRE p.name IS UNIQUE\"",
         "setup": "relate --database ./s.rl \"CREATE CONSTRAINT project_name FOR (p:Project) REQUIRE p.name IS UNIQUE\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: ConstraintAlreadyExists\",\"retryable\":false}}\n",
-        "stderr": "semantic error: ConstraintAlreadyExists\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: EquivalentSchemaRuleAlreadyExists\",\"retryable\":false}}\n",
+        "stderr": "semantic error: EquivalentSchemaRuleAlreadyExists\n",
         "exit": 6
       }
     },
@@ -3589,8 +3589,8 @@
       "recorded": {
         "command": "relate --database ./s.rl --mode envelope \"CREATE CONSTRAINT person_role FOR (p:Person) REQUIRE p.role IS UNIQUE\"",
         "setup": "relate --database ./s.rl \"CREATE INDEX person_role_idx FOR (p:Person) ON (p.role)\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: AlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.\",\"retryable\":false}}\n",
-        "stderr": "semantic error: AlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"semantic\",\"message\":\"semantic error: IndexAlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.\",\"retryable\":false}}\n",
+        "stderr": "semantic error: IndexAlreadyExists: there already exists an index (:Person {role}). A constraint cannot be created until the index has been dropped.\n",
         "exit": 6
       }
     },
@@ -3613,8 +3613,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"CREATE INDEX x FOR (p:Person) ON (p.y) OPTIONS {foo: 1}\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: Invalid input 'foo' for 'OPTIONS'. Expected 'indexConfig'.\",\"retryable\":false}}\n",
-        "stderr": "syntax error: Invalid input 'foo' for 'OPTIONS'. Expected 'indexConfig'.\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: InvalidClauseComposition: Invalid input 'foo' for 'OPTIONS'. Expected 'indexConfig'.\",\"retryable\":false,\"line\":1,\"column\":1,\"offset\":0}}\n",
+        "stderr": "syntax error: InvalidClauseComposition: Invalid input 'foo' for 'OPTIONS'. Expected 'indexConfig'. (line 1, column 1 (offset: 0))\n  CREATE INDEX x FOR (p:Person) ON (p.y) OPTIONS {foo: 1}\n  ^\n",
         "exit": 6
       }
     },
@@ -3709,8 +3709,8 @@
       ],
       "recorded": {
         "command": "relate --mode envelope \"UNWIND [1, 2] AS i CREATE (:Log) WITH i CALL (i) { CREATE (:Row {v: i}) } IN TRANSACTIONS\"",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: WriteBeforeCallInTransactions: a write cannot precede CALL IN TRANSACTIONS\",\"retryable\":false}}\n",
-        "stderr": "syntax error: WriteBeforeCallInTransactions: a write cannot precede CALL IN TRANSACTIONS\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: WriteBeforeCallInTransactions: CREATE writes before CALL { ... } IN TRANSACTIONS: run it as a separate statement first, or move it inside the subquery\",\"retryable\":false,\"line\":1,\"column\":20,\"offset\":19}}\n",
+        "stderr": "syntax error: WriteBeforeCallInTransactions: CREATE writes before CALL { ... } IN TRANSACTIONS: run it as a separate statement first, or move it inside the subquery (line 1, column 20 (offset: 19))\n  UNWIND [1, 2] AS i CREATE (:Log) WITH i CALL (i) { CREATE (:Row {v: i}) } IN TRANSACTIONS\n                     ^\n",
         "exit": 6
       }
     },
@@ -3812,8 +3812,8 @@
       ],
       "recorded": {
         "command": "RELATE_PREVIEW=ontology relate --mode envelope --param 'ontology=schema: https://example.com/schema.json' 'CALL db.ontology.set($ontology)'",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"argument\",\"message\":\"semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').\",\"retryable\":false}}\n",
-        "stderr": "semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 1.2.0 ('https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json').\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"argument\",\"message\":\"semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 2.0.0 ('https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json').\",\"retryable\":false}}\n",
+        "stderr": "semantic error: The ontology document uses an unsupported graph-spec version. The document names 'https://example.com/schema.json'; This version of Relate supports up to Ontology Graph Spec 2.0.0 ('https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json').\n",
         "exit": 6
       }
     },
@@ -3836,8 +3836,8 @@
       ],
       "recorded": {
         "command": "RELATE_PREVIEW=ontology relate --mode envelope --param 'ontology={\"schema\": \"x\"}' 'CALL db.ontology.set($ontology)'",
-        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"type\",\"message\":\"type error: InvalidArgumentType: db.ontology.set argument `ontology` expects STRING\",\"retryable\":false}}\n",
-        "stderr": "type error: InvalidArgumentType: db.ontology.set argument `ontology` expects STRING\n",
+        "stdout": "{\"error\":{\"code\":\"validation_error\",\"exit_code\":6,\"kind\":\"syntax\",\"message\":\"syntax error: InvalidArgumentType: db.ontology.set argument expects STRING\",\"retryable\":false}}\n",
+        "stderr": "syntax error: InvalidArgumentType: db.ontology.set argument expects STRING\n",
         "exit": 6
       }
     },
@@ -4193,7 +4193,7 @@
       "recorded": {
         "command": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"check\",\"version\":\"0\"}}}' '{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}' '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"write_cypher\",\"arguments\":{\"query\":\"CREATE (:B)\"}}}' | relate serve --mcp stdio --database ./graph.rl --read-only",
         "setup": "relate --database ./graph.rl \"CREATE (:A)\"",
-        "stdout": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"relate-mcp\",\"version\":\"1.6.0\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"unknown tool 'write_cypher'\"}],\"isError\":true}}\n",
+        "stdout": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":false}},\"serverInfo\":{\"name\":\"relate-mcp\",\"version\":\"1.7.0\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"unknown tool 'write_cypher'\"}],\"isError\":true}}\n",
         "stderr": "serve: opened the store read-only — no writer lease and never creates the store; every write fails\nserve: MCP (stdio) serving on stdin/stdout (auth: none)\nserve: stdin closed, shutting down\n",
         "exit": 0
       }
@@ -5276,5 +5276,5 @@
       "engine-unsupported-administration-command"
     ]
   },
-  "recorded_with": "relate 1.6.0 (2b53582), release build"
+  "recorded_with": "relate 1.7.0 (16f8854), release build"
 }

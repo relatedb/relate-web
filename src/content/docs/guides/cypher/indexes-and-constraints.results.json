@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -91,12 +91,12 @@
     },
     "violation": {
       "kind": "table",
-      "text": "error: semantic error: ConstraintValidationFailed: `project_name` uniqueness",
+      "text": "error: semantic error: ConstraintValidationFailed: `project_name` uniqueness (label `Project`, properties `name`)",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: ConstraintValidationFailed: `project_name` uniqueness",
+        "error": "semantic error: ConstraintValidationFailed: `project_name` uniqueness (label `Project`, properties `name`)",
         "rows": [],
         "stats": {}
       },

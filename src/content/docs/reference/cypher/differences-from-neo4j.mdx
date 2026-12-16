@@ -119,8 +119,7 @@ relate --database bolt://localhost:7687 --mode envelope "RETURN 1 AS ok"
 The first line is stderr, the second the error object on stdout:
 
 ```text
-Failed to open Relate: storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"storage","message":"storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)","retryable":false}}
+Error: storage error: unsupported URI scheme bolt:// (engine URIs are :memory:, a filesystem path, or file://)
 ```
 
 `LOAD CSV` does not fetch a URL, even with a directory allowed:

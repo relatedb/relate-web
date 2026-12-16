@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "plan",
-  "hash": "b0e4a7dd51775796d173f42de07532db59d8ce6eaff79a67416e51c79f857760",
+  "hash": "a352a9438401fd67b41fe23c4bf4afc3f536c77f9210988c009ef1ab84ed7c21",
   "inputs": [],
   "live": "the plan is drawn as a tree, and PROFILE runs the statement on the page's database in your browser and adds each operator's rows, time and database hits as bars; the index button creates the index on the page's database, plans the statement with and without it side by side with the changes, and drops it again; a PROFILE downloads as a speedscope file.",
   "engine": true,

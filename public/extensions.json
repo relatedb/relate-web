@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-17T10:49:36Z",
+  "generated_at": "2026-12-15T20:19:37Z",
   "packages": [
     {
       "name": "dungeon",
@@ -225,6 +225,46 @@
               "tag": "relate-extensions-ideas-0.1.0",
               "asset": "ideas-0.1.0-linux-arm64.tar.gz",
               "sha256": "b8b24c141c11c9e57eb7a3d487da1733c053c72ec06de39e4837b3bd03164533"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "storage-codec-structured",
+      "hidden": false,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "protocol": "relate-codec/1",
+          "assets": [
+            {
+              "os": "darwin",
+              "arch": "amd64",
+              "tag": "relate-extensions-storage-codec-structured-0.1.0",
+              "asset": "storage-codec-structured-0.1.0-darwin-amd64.tar.gz",
+              "sha256": "575340fcc8254c5b7000507a3bde3ae0727823ffc273a880fbba09d20798ed98"
+            },
+            {
+              "os": "darwin",
+              "arch": "arm64",
+              "tag": "relate-extensions-storage-codec-structured-0.1.0",
+              "asset": "storage-codec-structured-0.1.0-darwin-arm64.tar.gz",
+              "sha256": "1e589c39fad467f75f6aae115cc56c69dd707b49b617380c04129e5cb21f484a"
+            },
+            {
+              "os": "linux",
+              "arch": "amd64",
+              "tag": "relate-extensions-storage-codec-structured-0.1.0",
+              "asset": "storage-codec-structured-0.1.0-linux-amd64.tar.gz",
+              "sha256": "958e11da51f2f7cf712aef97b66c92a9f02ad7fd65e920faa5c68f3d12e23d29"
+            },
+            {
+              "os": "linux",
+              "arch": "arm64",
+              "tag": "relate-extensions-storage-codec-structured-0.1.0",
+              "asset": "storage-codec-structured-0.1.0-linux-arm64.tar.gz",
+              "sha256": "c41b0b20d7f98dd0e86dbf3fe3fb511440ae5a7b9509a45ec3567adc4811fcb7"
             }
           ]
         }
