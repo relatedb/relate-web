@@ -1,9 +1,19 @@
-// The page of one project, /projects/<owner>/<repo>/ (ADR-0087): where it is, which pages are
-// indexed, and the projects like it. Pure.
+// The page of one project, /projects/@<owner>/<repo>/, and of an owner, /projects/@<owner>/ (ADR-0087):
+// where they are, which pages are indexed, and the projects like it. Pure.
+//
+// A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
+// account can take the address of a theme or an event, whatever it is called; the pages we name
+// (`/projects/<theme>/`, `/projects/<event>/`) never begin with it.
 import { CATEGORIES, type AwardDef, type Project } from './projects.ts';
 
-/** The project's page: lowercase, since a static host's paths are case-sensitive (as the badge addresses are). */
-export const projectPath = (fullName: string): string => `/projects/${fullName.toLowerCase()}/`;
+/** The owner of a repository, as GitHub spells it. */
+export const ownerOf = (fullName: string): string => fullName.split('/')[0];
+
+/** An owner's page: lowercase, since a static host's paths are case-sensitive (as the badge addresses are). */
+export const ownerPath = (owner: string): string => `/projects/@${owner.toLowerCase()}/`;
+
+/** The project's page, under its owner's. */
+export const projectPath = (fullName: string): string => `/projects/@${fullName.toLowerCase()}/`;
 
 /**
  * Whether the page is indexed and in the sitemap (ADR-0087): the project's own, a curated one, or one

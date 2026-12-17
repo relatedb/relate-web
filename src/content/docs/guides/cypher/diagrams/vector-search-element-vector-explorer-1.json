@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "vector-explorer",
-  "hash": "b6ac1e2a5100a24af8bde246640a1479dad3fd30631b67c6b73b72e8f5820a6d",
+  "hash": "4618e08a9c030201e00496bd8d12b964a71bf2e94cf993c7c892d103df6c16ff",
   "inputs": [],
   "live": "a k slider runs the page's search statements on its database in your browser with that k, and the view marks the ids the engine returns.",
   "engine": true,
@@ -9,8 +9,8 @@
   "caption": "The 40 vectors of notes on two principal components, with the question and its top 5",
   "svg": true,
   "svgSha256": {
-    "light": "07ccedd836e0707bd2c07c646d95ec66c472e5c768aee9f9f03f89dfa64dd989",
-    "dark": "f12f6e46e8f462b23e2b92387b65c613157ab86fa82a9fe2874e60554b86600e"
+    "light": "fcdd6e4d063eb18fa9e4eeb152df49365271b6fdbc2f2142feb6ed1afa676802",
+    "dark": "26a6d5777d0e2aead559a744135b80e8c3bd88449377d621bb88b2d9288f4653"
   },
   "textSha256": "3626c74011f0d733e499c40aa4bef24f5c48a044bb77ade0f815e54d2bcbf0de"
 }

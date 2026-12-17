@@ -1,0 +1,13 @@
+---
+// The breadcrumb over a project's or an owner's stage (ADR-0087): where the page sits, a link for each
+// step up, the page itself last.
+interface Props { trail: { label: string; href?: string }[] }
+const { trail } = Astro.props;
+---
+<nav class="lp-crumbs" aria-label="Breadcrumb">
+  <ol>
+    {trail.map((t, i) => (
+      <li {...(i === trail.length - 1 ? { 'aria-current': 'page' } : {})}>{t.href && i < trail.length - 1 ? <a href={t.href}>{t.label}</a> : t.label}</li>
+    ))}
+  </ol>
+</nav>

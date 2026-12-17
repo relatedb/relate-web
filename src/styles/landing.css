@@ -24,6 +24,13 @@
 .lp-btn:hover { background: var(--brand-hover); }
 .lp-btn-quiet { background: transparent; color: var(--ink) !important; border: 1px solid var(--line-strong); }
 .lp-btn-quiet:hover { background: var(--surface-3); }
+/* The breadcrumb over a project's stage: where the page sits, a step up for each segment that has a page. */
+.lp-crumbs { margin: 4px 0 14px; }
+.lp-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; padding: 0; list-style: none; font: 400 12px/18px var(--mono); color: var(--ink-muted); }
+.lp-crumbs li + li::before { content: '/'; margin: 0 8px; opacity: .6; }
+.lp-crumbs a { color: var(--ink-muted); text-decoration: none; }
+.lp-crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.lp-crumbs [aria-current] { color: var(--ink); }
 .lp-hero-gh { position: absolute; top: clamp(16px, 3vw, 28px); right: clamp(16px, 3vw, 28px); z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: var(--ink); color: var(--on-brand); text-decoration: none; }
 .lp-hero-gh:hover { opacity: .85; }
 .lp-hero-gh:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

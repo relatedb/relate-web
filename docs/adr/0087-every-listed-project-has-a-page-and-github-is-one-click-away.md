@@ -19,10 +19,18 @@ a README, so a page built from it copies no author's text beyond what the list a
 
 ## Decision
 
-**Every listed, not hidden project has a page at `/projects/<owner>/<repo>/`**, lowercase as the badge
+**Every listed, not hidden project has a page at `/projects/@<owner>/<repo>/`**, lowercase as the badge
 addresses are (a static host's paths are case-sensitive), shown with the repository's own spelling. It is
 built from the store with the site, and uses the landing template (ADR-0080): a stage, then sections of
 cards. A project that is hidden or excluded has none.
+
+**An owner is always written with its `@`, and has a page too: `/projects/@<owner>/`**, which lists the
+projects that owner has listed, in the same template, with the GitHub mark to the account. A GitHub login
+cannot contain `@`, so no owner can take the address of a theme (ADR-0086), an event or any other page of
+ours, whatever it is called; the pages we name never begin with it, which a test holds. The convention is
+the one package registries use for a scope (`@scope/package`). The cost is that `/projects/<owner>/<repo>/`
+without the `@` is not an address. A project page and an owner page carry a breadcrumb
+(Projects, the owner, the project) whose steps are links.
 
 **The page is made of data, in this order:** the stage (owner above, repository as the title, the
 description or the review's sentence, stars, language and last push); the awards it holds, each with its
@@ -61,7 +69,7 @@ not outrank the repository for its own name.
 
 ## Consequences
 
-- A route `/projects/[owner]/[repo]` is built for each listed project (the store has several hundred);
+- A route `/projects/@[owner]/[repo]` is built for each listed project (the store has several hundred);
   build time grows with it and is watched.
 - The page needs no new data: `summary`, `themes`, `kind`, `awards` and the ranking queries exist. Related
   projects are a query on shared themes.

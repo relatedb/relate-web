@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { indexable, projectPath, relatedTo } from './project-page.ts';
+import { indexable, ownerOf, ownerPath, projectPath, relatedTo } from './project-page.ts';
 import type { Project } from './projects.ts';
 
 const proj = (fullName: string, stars: number, themes: string[], extra: Partial<Project> = {}): Project => ({ fullName, url: `https://github.com/${fullName}`, description: '', stars, language: null, pushedAt: '2026-12-01T00:00:00Z', themes, ...extra });
 
-test('a project page is lowercase, like its badge addresses', () => {
-  assert.equal(projectPath('TivasTreasures-Ops/Just-Fries'), '/projects/tivastreasures-ops/just-fries/');
+test('a project page is lowercase, like its badge addresses, under its owner\'s "@"', () => {
+  assert.equal(projectPath('TivasTreasures-Ops/Just-Fries'), '/projects/@tivastreasures-ops/just-fries/');
+  assert.equal(ownerPath('TivasTreasures-Ops'), '/projects/@tivastreasures-ops/');
+  assert.equal(ownerOf('TivasTreasures-Ops/Just-Fries'), 'TivasTreasures-Ops');
+});
+
+test('no address of ours begins with "@": that is an owner\'s, and a GitHub login cannot contain one', async () => {
+  const { CATEGORIES, THEMES } = await import('./projects.ts');
+  for (const id of [...CATEGORIES.map((c) => c.id), ...THEMES.map((t) => t.id)]) assert.ok(!id.startsWith('@'), id);
 });
 
 test('only official, curated and awarded projects are indexed', () => {

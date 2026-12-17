@@ -1,14 +1,15 @@
 ---
-// /projects/<owner>/<repo>/ (ADR-0087): one project's page, built from the store with the site, in the
+// /projects/@<owner>/<repo>/ (ADR-0087): one project's page, built from the store with the site, in the
 // landing template (ADR-0080). GitHub is the first button and the last line: the page adds to the
 // repository and never stands in front of it. Lowercase paths; the repository's own spelling is shown.
 import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
 import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText } from '../../../lib/badges.ts';
 import { cardOf } from '../../../lib/projects-page.ts';
-import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, projectPath, relatedTo, shownThemes } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, ownerOf, ownerPath, projectPath, relatedTo, shownThemes } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
 
@@ -16,7 +17,8 @@ export function getStaticPaths() {
   const store = openStore(undefined, { readOnly: true });
   const everyone = [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')];
   return everyone.map((p) => {
-    const [, , owner, repo] = projectPath(p.fullName).split('/');
+    const [, , at, repo] = projectPath(p.fullName).split('/'); // the route's own "@" is not part of the parameter
+    const owner = at.slice(1);
     return { params: { owner, repo }, props: { p, everyone } };
   });
 }
@@ -65,6 +67,7 @@ const sections: Section[] = related.length
   noindex={!indexable(p)}
 >
   <div class="projects wide">
+    <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${ownerOf(p.fullName)}`, href: ownerPath(ownerOf(p.fullName)) }, { label: named.name }]} />
     <LandingHero hero={hero} />
 
     {held.length > 0 && (
