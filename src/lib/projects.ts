@@ -1,5 +1,6 @@
 // The projects browser (ADR-0076): GitHub repositories tagged with the `relate` topic, listed
 // and ranked. Pure (no store, no Node imports): the selection and the types. The store is projects-store.ts.
+import type { IconKey } from './badge-icons.ts';
 
 /** A repository as the page shows it. */
 export interface Project {
@@ -95,12 +96,24 @@ export interface AwardDef {
   title: string;
   /** 1 for first place; none for a named award. */
   rank?: number;
+  /** The emoji in its badge (badge-icons.ts). */
+  icon: IconKey;
+  /** For a named award that has sections on the event's page: the heading its holders are listed under. */
+  group?: string;
 }
 
 export const AWARDS: AwardDef[] = [
-  { id: 'hackathon-26-first', event: 'hackathon-26', title: 'First place', rank: 1 },
-  { id: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
-  { id: 'hackathon-26-third', event: 'hackathon-26', title: 'Third place', rank: 3 },
+  { id: 'hackathon-26-first', event: 'hackathon-26', title: 'First place', rank: 1, icon: 'medal-1' },
+  { id: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2, icon: 'medal-2' },
+  { id: 'hackathon-26-third', event: 'hackathon-26', title: 'Third place', rank: 3, icon: 'medal-3' },
+  { id: 'hackathon-26-community-choice', event: 'hackathon-26', title: 'Community choice', icon: 'heart' },
+  // One award for every heading of the honorable mentions, so a project holds one badge that reads
+  // "Honorable mention" and the page needs no field beside the award to know the section.
+  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Games and interactive worlds' },
+  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Agent memory' },
+  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Developer, security and ops tools' },
+  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Civic, legal and science' },
+  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Everyday life, health and hobbies' },
 ];
 
 /** The awards of one event in the order a hero shows them: places by rank, then the named awards as listed. */

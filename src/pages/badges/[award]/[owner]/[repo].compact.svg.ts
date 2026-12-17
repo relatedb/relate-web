@@ -1,4 +1,4 @@
-// /badges/<award>/<owner>/<repo>.compact.svg (ADR-0080): the short form of the badge, the award as a circle holding the rank.
+// /badges/<award>/<owner>/<repo>.compact.svg (ADR-0080): the short form of the badge, both nodes round, each holding only its mark.
 // The full form is [repo].svg.ts; both are built with the site for each award a shown project holds,
 // lowercase, since a static host's paths are case-sensitive.
 
@@ -18,6 +18,6 @@ export function getStaticPaths() {
 }
 
 export const GET: APIRoute = ({ props }) => {
-  const { label, message, short } = badgeText(props.def, props.event);
-  return new Response(badgeSvg(label, message, toneOf(props.def), true, short), { headers: { 'Content-Type': 'image/svg+xml' } });
+  const { label, message } = badgeText(props.def, props.event);
+  return new Response(badgeSvg(label, message, toneOf(props.def), props.def.icon, true), { headers: { 'Content-Type': 'image/svg+xml' } });
 };

@@ -65,8 +65,21 @@ longer shown. A lookalike static image cannot be seen, so the page is the author
 to it. An allowlist for false positives waits for the first one.
 
 The image is drawn as the Cypher pattern `(Relate Hackathon 2026)-->(1st place)`: the event's node
-carrying the Relate glyph for the word, a short edge, and the award's node in its medal tone; the compact
-form makes the award a circle holding the rank. Colours follow `prefers-color-scheme`.
+carrying the Relate glyph for the word, a short edge, and the award's node in its tone, holding the
+award's emoji on a white disc and its words. The compact form is the same pattern with both nodes round
+and holding only their marks, the glyph and the emoji, so it needs no words and fits a named award as
+well as a place; the words stay in the image's title and `aria-label`. The emoji are Twemoji artwork
+(CC-BY 4.0), inlined as paths so they look the same on every platform, and credited in each file and in
+the page's footer. The names follow one convention: an award's title is what the badge says after the
+arrow, a short noun phrase in sentence case with no event name, "&" or rating word; its id is the
+event's id and a kebab-case form of the title. A ranked place shows a medal, a named award its own mark.
+Colours follow `prefers-color-scheme`.
+
+**The first event's awards** are First, Second and Third place; Community choice (the projects with the
+most votes, listed alphabetically); and Honorable mention, one award for each heading the judges grouped
+the mentions under, so a project holds one badge that reads "Honorable mention" and the page reads its
+heading from the award. The hero is therefore a mini landing page: the places, each in full, then a
+section for every other named award, then the complete list without them.
 
 ## Alternatives considered
 
@@ -92,5 +105,5 @@ form makes the award a circle holding the rank. Colours follow `prefers-color-sc
 - A test holds that a ranked place is not given twice, that the hero shows each winner once, in order,
   and that the list below omits them.
 - Winners are recorded after judging in a small pull request by the maintainers; no data waits on code.
-- Still open: the award names, whether a category other than an event shows a hero, and how a past event
+- Still open: whether a category other than an event shows a hero, and how a past event
   appears on the landing page once it is over.

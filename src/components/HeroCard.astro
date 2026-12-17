@@ -1,0 +1,40 @@
+---
+// One winner in an event's hero (ADR-0080): its badge, name, what it is, and the Markdown to embed the badge.
+import { THEMES, type AwardDef, type Project } from '../lib/projects.ts';
+import { badgePath, badgeText, embedMarkdown } from '../lib/badges.ts';
+
+interface Props { p: Project; held: AwardDef[]; event: string; page: string; big?: boolean }
+const { p, held, event, page, big = false } = Astro.props;
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const day = (iso: string) => fmt.format(new Date(iso));
+const best = held[0];
+---
+<li class:list={['projects-hero-card', { big }]}>
+  <p class="projects-hero-badge"><img src={`${badgePath(best.id, p.fullName)}.svg`} alt={`${event}: ${badgeText(best, event).message}`} height="28" /></p>
+  <h3><a href={p.url} rel="noopener">{p.fullName}</a></h3>
+  {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
+  {p.themes && p.themes.length > 0 && (
+    <p class="projects-themes" aria-label="Themes">
+      {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
+    </p>
+  )}
+  <p class="projects-meta">
+    <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
+    {p.language && <span>{p.language}</span>}
+    <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
+  </p>
+  <details class="projects-embed">
+    <summary>Badge for the README</summary>
+    {held.map((d) => (
+      <>
+        <p class="projects-embed-img">
+          <img src={`${badgePath(d.id, p.fullName)}.svg`} alt="" height="28" />
+          <img src={`${badgePath(d.id, p.fullName)}.compact.svg`} alt="" height="28" />
+        </p>
+        <pre><code>{embedMarkdown(d, event, p.fullName, page)}</code></pre>
+        <pre><code>{embedMarkdown(d, event, p.fullName, page, true)}</code></pre>
+      </>
+    ))}
+  </details>
+</li>

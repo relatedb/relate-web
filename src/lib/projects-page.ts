@@ -30,3 +30,27 @@ export function winnersOf(everyone: Project[], event: string): Winner[] {
     .filter((w) => w.held.length > 0)
     .sort((a, b) => order.get(a.held[0].id)! - order.get(b.held[0].id)! || a.p.fullName.localeCompare(b.p.fullName));
 }
+
+export interface HeroGroup { label?: string; items: Winner[] }
+export interface HeroSection { id: string; title: string; ranked: boolean; groups: HeroGroup[] }
+
+/**
+ * The hero of an event as sections, in the order of its awards: the ranked places together as
+ * "Winners", then one section for each named award title ("Community choice", "Honorable mention").
+ * Within a section a project holding an award with a `group` goes under that heading, in the
+ * order the awards are defined; the projects of a group are alphabetical.
+ */
+export function heroSections(winners: Winner[], event: string): HeroSection[] {
+  const defs = awardsOf(event);
+  const sections: HeroSection[] = [];
+  for (const d of defs) {
+    const id = d.rank ? 'winners' : d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    let s = sections.find((x) => x.id === id);
+    if (!s) sections.push((s = { id, title: d.rank ? 'Winners' : d.title === 'Honorable mention' ? 'Honorable mentions' : d.title, ranked: !!d.rank, groups: [] }));
+    const items = winners.filter((w) => w.held[0].id === d.id);
+    if (items.length === 0) continue;
+    if (d.rank) (s.groups[0] ??= { items: [] }).items.push(...items);
+    else s.groups.push({ label: d.group, items });
+  }
+  return sections.filter((s) => s.groups.length > 0);
+}
