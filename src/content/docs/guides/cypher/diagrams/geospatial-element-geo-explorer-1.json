@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "geo-explorer",
-  "hash": "eea7b3d7fc088669166852913cbe4b4e0f5186e2f8942fb4cb4647703ad989b8",
+  "hash": "9076735db3ef0e719b61dc28cd5c927bd6c59a5bdfa076b2f823793172e49fc5",
   "inputs": [],
   "live": "the circle drags across the plane (arrow keys move it, plus and minus resize it), and each move runs the radius search again on the page's database in your browser with the circle as its parameters, lighting up the places it returns and showing the parse, plan and execute times and the scan's database hits; where the page has a box search, a box drags and searches the same way, and where it names its point index, a button creates or drops the index and searches again.",
   "engine": true,
@@ -9,8 +9,8 @@
   "caption": "The places, and the 2000 m radius search as recorded",
   "svg": true,
   "svgSha256": {
-    "light": "12a7088b22734cf4b5e694ca79d58e026b7d4b2485b426df5c7a58b69ba3fea6",
-    "dark": "24770f80632df7b70079a75190023270ff9b5123542c62380974a89231d22eb8"
+    "light": "2c56a71da318d0660b7cdce0783772c0b55b9af8cf573b92354faf687308e384",
+    "dark": "eea99552b7d49b213e6d855fdc5631a7da5722738931f767cae5707d93550611"
   },
   "textSha256": "5425ff82a82c7cedb93847cc065b8c60f4d4e07074b9c30ddc64741378b98657"
 }

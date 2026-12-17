@@ -7,6 +7,15 @@
   font-family: 'Relate Mono'; font-style: normal; font-weight: 100 900;
   src: url("/fonts/relate-mono.woff2") format('woff2'); font-display: swap;
 }
+/* Twemoji as a colour font (COLR/CPAL), so an emoji typed in any text draws the same everywhere. It holds
+   only the emoji in scripts/emoji-font/emoji.txt, and the range below is generated from that list
+   (scripts/emoji-font/build.sh prints it): a page without one never fetches the file, and a symbol
+   that merely looks like one (a copyright sign, an arrow, a check mark) stays text. Credited in the footer. */
+@font-face {
+  font-family: 'Relate Emoji'; font-style: normal; font-weight: 400;
+  src: url("/fonts/relate-emoji.woff2") format('woff2'); font-display: swap;
+  unicode-range: U+200D, U+2328, U+2600, U+2611, U+2615, U+261D, U+2696, U+2699, U+2705, U+2708, U+2728, U+2764, U+2B50, U+FE0F, U+1F1EF, U+1F1F5, U+1F308, U+1F30D-1F30F, U+1F319, U+1F31F, U+1F331, U+1F333, U+1F33F-1F340, U+1F355, U+1F36A, U+1F375, U+1F37E, U+1F381, U+1F388-1F38A, U+1F393, U+1F396, U+1F3AD-1F3AF, U+1F3C5-1F3C6, U+1F3D7, U+1F3DB, U+1F3E1, U+1F3FD, U+1F419, U+1F440, U+1F446-1F447, U+1F449, U+1F44B, U+1F44D, U+1F44F, U+1F465, U+1F468-1F469, U+1F499-1F49C, U+1F4A1, U+1F4AB, U+1F4BB-1F4BC, U+1F4C5, U+1F4C8, U+1F4CA, U+1F4CC, U+1F4D6, U+1F4DA, U+1F4DD, U+1F4E2-1F4E3, U+1F4E6, U+1F4F1, U+1F50C, U+1F50E, U+1F510, U+1F512, U+1F516-1F517, U+1F526-1F527, U+1F52C-1F52D, U+1F578-1F579, U+1F5A5, U+1F5C2, U+1F5D3, U+1F5FA, U+1F600, U+1F604, U+1F60A, U+1F60E, U+1F642, U+1F64C, U+1F64F, U+1F680, U+1F69A, U+1F6E0-1F6E1, U+1F916-1F917, U+1F91D, U+1F929, U+1F942, U+1F947-1F949, U+1F970, U+1F973, U+1F9D1, U+1F9E0-1F9E1, U+1F9E9-1F9EA, U+1F9EC-1F9ED, U+1F9F0, U+1F9F3, U+1F9F5, U+1FA77, U+1FA7A, U+1FAA2, U+1FAB4, U+1FAC0, U+1FAF6;
+}
 @font-face {
   font-family: 'Relate Pixel'; font-style: normal; font-weight: 500;
   src: url("/fonts/relate-pixel.woff2") format('woff2'); font-display: swap;
@@ -19,8 +28,8 @@
    The older names (--bg, --fg, --accent, --code-*, ...) are aliases of them, so existing
    pages keep working while they migrate. */
 :root {
-  --font: 'Relate Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Relate Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font: 'Relate Sans', 'Relate Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Relate Mono', 'Relate Emoji', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --pixel: 'Relate Pixel', var(--mono);
   --ease: cubic-bezier(.2, .7, .2, 1);
   --cw: 1280px;
@@ -178,6 +187,7 @@
 :root {
   --promo: #8FCB62;      /* the banner's fill; its text and button invert it */
   --on-promo: #0A1114;   /* near-black on the fill: 10:1, where white is 1.9:1 */
+  --promo-hi: #D3EDB9;   /* the stage's highlight (stage.css): the fill, lightened */
 }
 
 

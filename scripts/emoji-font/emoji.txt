@@ -1,0 +1,30 @@
+# The emoji the site can draw in Twemoji (ADR-0080 follow-up). One group a line, `#` starts a comment.
+# Positive or neutral only. Add an emoji here and run scripts/emoji-font/build.sh.
+
+# Celebrating (the hackathon, awards, releases)
+🎉 🎊 🏆 🥇 🥈 🥉 🏅 🎖️ ✨ 🌟 ⭐ 💫 🎈 🥳 🙌 👏 🍾 🥂 🎁 🎯 📣
+
+# Community and warmth
+❤️ 🧡 💛 💚 💙 💜 🩷 🤝 🫶 🙏 👍 👋 😀 😄 😊 🙂 😎 🤗 🤩 🥰
+
+# Builders, tools and agents
+🚀 💻 ⌨️ 🖥️ 📱 🛠️ 🔧 ⚙️ 🧰 🔌 📦 🧪 💡 🤖 🧩 🏗️ 🐙 🧑‍💻 👩‍💻 👨‍💻
+
+# Data, graphs and finding things
+🕸️ 🔗 🧠 🧬 📊 📈 🗺️ 🧭 🗂️ 📚 📖 🔎 🔦 🔭 🔬 🧵 🪢
+
+# The fifteen themes (ADR-0086): Code, Memory, Guardrails, Security, Compliance, Research, Health,
+# Business, Operations, Teams, Learning, Culture, Civic, Life, Graphs
+🛡️ 🔐 🔒 ⚖️ 🩺 🫀 💼 🚚 👥 🎓 🎭 🎮 🕹️ 🏛️ 🏡 🧳
+
+# Growth, nature and places
+🌱 🌿 🌳 🍀 🪴 🌍 🌏 🌎 🌈 ☀️ 🌙
+
+# Pointing, checking and marking
+👉 👇 👆 👀 ✅ ☑️ 📌 🔖 📅 🗓️ 📝 📣 📢
+
+# Food and breaks (hackathon pizza)
+☕ 🍕 🍪 🍵
+
+# Already in use: project descriptions and the docs' terminal examples
+👍🏽 ☝️ ✈️ 🇯🇵

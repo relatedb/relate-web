@@ -1,0 +1,55 @@
+---
+// /projects/@<owner>/ (ADR-0085): the projects an owner has listed, in the landing template (ADR-0080).
+// The "@" is part of the address, as an npm scope's is: a GitHub login cannot contain one, so no owner
+// can take the address of a theme or an event. Built from the store with the site; indexed when any of
+// the owner's projects is.
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/landing/Crumbs.astro';
+import LandingHero from '../../../components/landing/LandingHero.astro';
+import LandingSection from '../../../components/landing/LandingSection.astro';
+import { cardOf } from '../../../lib/projects-page.ts';
+import { KIND_EMOJI, indexable, ownerOf, ownerPath } from '../../../lib/project-page.ts';
+import { openStore, ranked } from '../../../lib/projects-store.ts';
+import type { Project } from '../../../lib/projects.ts';
+import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
+
+export function getStaticPaths() {
+  const store = openStore(undefined, { readOnly: true });
+  const byOwner = new Map<string, Project[]>();
+  for (const p of [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')]) {
+    const key = ownerOf(p.fullName).toLowerCase();
+    byOwner.set(key, [...(byOwner.get(key) ?? []), p]);
+  }
+  return [...byOwner].map(([owner, projects]) => ({ params: { owner }, props: { projects: projects.sort((a, b) => b.stars - a.stars) } }));
+}
+
+const { projects } = Astro.props as { projects: Project[] };
+const owner = ownerOf(projects[0].fullName);
+const awards = projects.reduce((n, p) => n + (p.awards?.length ?? 0), 0);
+
+const hero: Hero = {
+  kicker: 'On GitHub',
+  emoji: KIND_EMOJI.app,
+  title: `@${owner}`,
+  lede: projects.length === 1 ? `One project built with relate by ${owner}.` : `${projects.length} projects built with relate by ${owner}.`,
+  stats: [
+    { value: String(projects.length), label: projects.length === 1 ? 'project' : 'projects' },
+    ...(awards > 0 ? [{ value: String(awards), label: awards === 1 ? 'award' : 'awards' }] : []),
+  ],
+  actions: [],
+  github: { href: `https://github.com/${owner}`, label: `${owner} on GitHub` },
+};
+const sections: Section[] = [{ id: 'projects', title: 'Projects', layout: 'grid', groups: [{ cards: projects.map((p) => cardOf(p, { tone: 'brand' })) }] }];
+---
+<Base
+  title={`@${owner}: projects built with relate`}
+  description={`${hero.lede}`}
+  path={ownerPath(owner)}
+  noindex={!projects.some(indexable)}
+>
+  <div class="projects wide">
+    <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${owner}` }]} />
+    <LandingHero hero={hero} />
+    {sections.map((s) => <LandingSection section={s} />)}
+  </div>
+</Base>

@@ -1,5 +1,6 @@
 // The projects browser (ADR-0076): GitHub repositories tagged with the `relate` topic, listed
 // and ranked. Pure (no store, no Node imports): the selection and the types. The store is projects-store.ts.
+import type { IconKey } from './badge-icons.ts';
 
 /** A repository as the page shows it. */
 export interface Project {
@@ -32,6 +33,14 @@ export interface Project {
   /** For a curated project, one sentence on how it supports relate and where that is documented. */
   note?: string | null;
   docsUrl?: string | null;
+  /** Its demo videos (addresses). */
+  videos?: string[] | null;
+  /** The events it took part in, each with the address of its entry there (Devpost, for the hackathon; empty when it has none): the `PARTICIPATED_IN` edges. */
+  events?: { id: string; url: string }[];
+  /** The website its author set on the repository (GitHub's own `homepage`), read by the refresh; null when none or when it only points back at the repository. */
+  homepage?: string | null;
+  /** Reading about it: blog posts, papers, anything linkable. A layer of ours over GitHub's facts; nothing refreshes it. */
+  publications?: string[] | null;
   /** For a curated pair: the fork that maintains the integration. `pushedAt` is then the fork's. */
   fork?: { fullName: string; url: string } | null;
   /** Ids of the awards it holds (AWARDS), set by a person. */
@@ -44,24 +53,24 @@ export const KINDS = ['integration', 'tool', 'app'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /**
- * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). It
- * takes the projects that carry any of its topics (an event, ADR-0080), a theme or a kind; layout,
- * not data, so it is defined here and not in the graph. `listed` is whether the page is linked from
- * the site and indexed: off, it is reachable by its address only.
+ * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
+ * event's category holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
+ * project to the event (ADR-0085), never deduced from a tag or a date. Layout, not data, so it is defined
+ * here and not in the graph. `listed` is whether the page is linked from the site and indexed: off, it is
+ * reachable by its address only.
  */
 export interface Category {
   id: string;
   label: string;
   description: string;
-  /** GitHub topics that put a project in the category, the event's own tag first and then the spellings people use instead. */
-  topics: string[];
-  /**
-   * A window of creation dates (UTC days, both ends included) that also puts a community project in the
-   * category, with or without a topic: an event's entry is not always tagged, but it was made during the event.
-   */
-  created?: { from: string; to: string };
-  /** The event whose awards open the page with a hero of winners. */
-  event?: string;
+  /** The event the category is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
+  event: string;
+  /** How many builders took part, from the organisers (Devpost): the figures the home banner and the landing page both quote. Not derivable from the catalogue. */
+  participants?: number;
+  /** How many projects were submitted, from the organisers (Devpost): the figure the banner and the hero quote. The catalogue's own count of entries can differ (a few submissions have no public repository). */
+  submissions?: number;
+  /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
+  landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
   /** A short paragraph about the category, with where to read more. */
   about?: { text: string; url: string; linkLabel: string };
   listed: boolean;
@@ -72,9 +81,15 @@ export const CATEGORIES: Category[] = [
     id: 'hackathon-26',
     label: 'Relate Hackathon 2026',
     description: 'Projects built for the Relate Hackathon 2026, with its winners.',
-    topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
-    created: { from: '2026-11-11', to: '2026-12-12' },
     event: 'hackathon-26',
+    participants: 1976,
+    submissions: 732,
+    landing: {
+      kicker: 'The winners',
+      emoji: '🎉',
+      lede: 'Builders from around the world put Relate to work on phones, in browsers, behind MCP servers and inside agent workflows. These are the projects that stood out.',
+      art: { src: '/img/13-hackathon-crowd.webp', alt: 'A crowd of Archies, the Relate mascot, building together: typing on laptops, sharing a screen, holding up apps, and lifting one of their own with a trophy.', width: 1400, height: 638 },
+    },
     about: {
       text: 'A month-long online event celebrating the launch of Relate by Neo4j at NODES 2026. The challenge, "Context, connected": build a project that shows how connected data helps agents, apps, or people find and use the relationships that matter.',
       url: 'https://relate.devpost.com',
@@ -95,12 +110,26 @@ export interface AwardDef {
   title: string;
   /** 1 for first place; none for a named award. */
   rank?: number;
+  /** The emoji in its badge (badge-icons.ts). */
+  icon: IconKey;
+  /** For a named award that has sections on the event's page: the heading its holders are listed under. */
+  group?: string;
+  /** An emoji (scripts/emoji-font/emoji.txt) drawn beside the group's heading on the event's page. */
+  emoji?: string;
 }
 
 export const AWARDS: AwardDef[] = [
-  { id: 'hackathon-26-first', event: 'hackathon-26', title: 'First place', rank: 1 },
-  { id: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
-  { id: 'hackathon-26-third', event: 'hackathon-26', title: 'Third place', rank: 3 },
+  { id: 'hackathon-26-first', event: 'hackathon-26', title: 'First place', rank: 1, icon: 'medal-1' },
+  { id: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2, icon: 'medal-2' },
+  { id: 'hackathon-26-third', event: 'hackathon-26', title: 'Third place', rank: 3, icon: 'medal-3' },
+  { id: 'hackathon-26-community-choice', event: 'hackathon-26', title: 'Community choice', icon: 'heart' },
+  // One award for every heading of the honorable mentions, so a project holds one badge that reads
+  // "Honorable mention" and the page needs no field beside the award to know the section.
+  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Games and interactive worlds', emoji: '🎮' },
+  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Agent memory', emoji: '🧠' },
+  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Developer, security and ops tools', emoji: '🛠️' },
+  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Civic, legal and science', emoji: '🏛️' },
+  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Everyday life, health and hobbies', emoji: '🏡' },
 ];
 
 /** The awards of one event in the order a hero shows them: places by rank, then the named awards as listed. */
@@ -112,6 +141,7 @@ export interface RawRepo {
   full_name: string;
   html_url: string;
   description: string | null;
+  homepage?: string | null;
   stargazers_count: number;
   language: string | null;
   pushed_at: string;
@@ -143,24 +173,24 @@ export const PROJECTS_LISTED = true;
  * from a discovery pass of December 2026: a model wrote a purpose label for each of 520 projects
  * from its README and description, and the labels were grouped (340 distinct labels, 275 of them
  * on one project, so the themes are broad). Adding or changing a theme is a line here; the next
- * review relabels what is unthemed. When many projects come back with no theme, run the pass again.
+ * review relabels what is unthemed. `emoji` (scripts/emoji-font/emoji.txt) goes before the label wherever a page draws a theme as a heading or chip. When many projects come back with no theme, run the pass again.
  */
 export const THEMES = [
-  { id: 'software', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
-  { id: 'agent-memory', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
-  { id: 'agent-safety', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
-  { id: 'security', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
-  { id: 'compliance', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
-  { id: 'research', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
-  { id: 'health', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
-  { id: 'business', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
-  { id: 'operations', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
-  { id: 'team-knowledge', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
-  { id: 'education', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
-  { id: 'media', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
-  { id: 'civic', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
-  { id: 'everyday', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
-  { id: 'graph-tools', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
+  { id: 'software', emoji: '💻', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
+  { id: 'agent-memory', emoji: '🧠', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
+  { id: 'agent-safety', emoji: '🛡️', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
+  { id: 'security', emoji: '🔐', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
+  { id: 'compliance', emoji: '⚖️', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
+  { id: 'research', emoji: '🔬', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
+  { id: 'health', emoji: '🩺', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
+  { id: 'business', emoji: '💼', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
+  { id: 'operations', emoji: '🚚', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
+  { id: 'team-knowledge', emoji: '👥', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
+  { id: 'education', emoji: '🎓', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
+  { id: 'media', emoji: '🎭', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
+  { id: 'civic', emoji: '🏛️', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
+  { id: 'everyday', emoji: '🏡', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
+  { id: 'graph-tools', emoji: '🕸️', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
 ] as const;
 export const THEME_IDS: readonly string[] = THEMES.map((t) => t.id);
 export const THEMES_MAX = 2;
@@ -168,6 +198,24 @@ export const THEMES_MAX = 2;
 export const DESCRIPTION_MAX = 200;
 
 const clip = (s: string) => (s.length > DESCRIPTION_MAX ? `${s.slice(0, DESCRIPTION_MAX - 1).trimEnd()}…` : s);
+
+/**
+ * The website an author set on a repository, as an address to link to: a bare domain gets https, anything
+ * that is not a web address is dropped, and so is one that only points back at GitHub (the repository's own page).
+ */
+export function cleanHomepage(raw: string | null | undefined): string | null {
+  const text = (raw ?? '').trim();
+  if (!text || /\s/.test(text)) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (!u.hostname.includes('.')) return null;
+    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The repositories worth listing: not a fork, archived or private, and not owned by the project.
@@ -193,6 +241,7 @@ export function select(raw: RawRepo[]): Project[] {
       language: r.language,
       pushedAt: r.pushed_at,
       createdAt: r.created_at,
+      homepage: cleanHomepage(r.homepage),
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
     });
   }
@@ -216,6 +265,7 @@ export function selectOfficial(raw: RawRepo[]): Project[] {
       stars: r.stargazers_count,
       language: r.language,
       pushedAt: r.pushed_at,
+      homepage: cleanHomepage(r.homepage),
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
       official: true,
     });

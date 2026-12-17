@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "docs-graph",
-  "hash": "e9324950c16641048b90224802fd0b8ad4cd5476d5e31866203c0e037ac4adcd",
+  "hash": "cc143caf984fec5bf804a2eb7ec86da099c0940a7ba5431c59d6b8fabe907668",
   "inputs": [],
   "live": "the view draws the pages with the links and prerequisites between them from `/docs/graph-view.json` and counts every kind; a search box enlarges the nodes whose title matches and dims the rest, toggles add glossary terms, capabilities and the other kinds, hovering a node shows its description and the nodes it is joined to, and a click opens its page.",
   "engine": false,
@@ -9,8 +9,8 @@
   "caption": "The published docs pages, one cluster per section, where the live view first draws them",
   "svg": true,
   "svgSha256": {
-    "light": "80407a46fdd8e565e8be548e09237d6a28a3683b3c612b18373820a5ab8dae1b",
-    "dark": "0196594b66a7ead2209e2194b2c61b3c1163a0f7c0facd74c1d542d7e9c1f67d"
+    "light": "69dc0833f577509a07bb8f36dd6dabd23de03d6e53054262dcfb947bf6efa856",
+    "dark": "2fda9cfb79ba9062b7e4e0d7fa25a5fffa1b7ac780b8b77e1656a7ab23db0269"
   },
   "textSha256": "582341c3f22e0f492617f34c803ffcc8b9e357591f5066fbbb565287b928a7b0"
 }

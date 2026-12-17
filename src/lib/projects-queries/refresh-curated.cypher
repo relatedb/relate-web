@@ -5,7 +5,8 @@
 // @param stars number Its stars.
 // @param pushedAt string The time of its last push.
 // @param createdAt string? The time the repository was created.
+// @param homepage string? The website its author set on the repository.
 MATCH (p:Project {fullName: $fullName}) WHERE p.source = 'curated'
-SET p.stars = $stars, p.pushedAt = $pushedAt, p.createdAt = $createdAt
+SET p.stars = $stars, p.pushedAt = $pushedAt, p.createdAt = $createdAt, p.homepage = $homepage
 WITH p
 OPTIONAL MATCH (p)-[old:WRITTEN_IN|TAGGED]->() DELETE old

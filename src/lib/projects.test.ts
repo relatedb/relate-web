@@ -280,3 +280,10 @@ test('themeSummary counts shown projects per theme, with a spread sample and the
   assert.deepEqual(got[0].sample, ['a/p00', 'a/p03', 'a/p06']);
   assert.deepEqual(got[2].sample, ['b/none']);
 });
+
+test('cleanHomepage: a web address to link to; a bare domain gets https; the rest, and GitHub itself, is none', async () => {
+  const { cleanHomepage } = await import('./projects.ts');
+  assert.equal(cleanHomepage('https://example.com/app'), 'https://example.com/app');
+  assert.equal(cleanHomepage('example.com'), 'https://example.com/');
+  for (const none of [null, undefined, '', '  ', 'not a url', 'ftp://example.com', 'localhost', 'https://github.com/o/r', 'javascript:alert(1)']) assert.equal(cleanHomepage(none), null, String(none));
+});

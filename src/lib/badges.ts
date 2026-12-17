@@ -4,6 +4,7 @@
 // an award, at /badges/<award>/<owner>/<repo>, lowercase. The address names the repository on
 // purpose: a badge embedded in a README that is not the one it names, or one for an award the
 // repository does not hold, is a claim the refresh can see (projects-badges.ts).
+import { ICONS, ICON_CREDIT, type IconKey } from './badge-icons.ts';
 import type { AwardDef } from './projects.ts';
 
 export const BADGE_ORIGIN = 'https://relatedb.ai';
@@ -19,9 +20,9 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
 export const toneOf = (a: Pick<AwardDef, 'rank'>): Tone => (a.rank === 1 ? 'gold' : a.rank === 2 ? 'silver' : a.rank === 3 ? 'bronze' : 'named');
 
 /** The words of a badge: what it is for, and what was won. A ranked place reads as "1st place". */
-export function badgeText(a: Pick<AwardDef, 'title' | 'rank'>, event: string): { label: string; message: string; short?: string } {
+export function badgeText(a: Pick<AwardDef, 'title' | 'rank'>, event: string): { label: string; message: string } {
   const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-  return { label: event, message: a.rank ? `${ord(a.rank)} place` : a.title, short: a.rank ? ord(a.rank) : undefined };
+  return { label: event, message: a.rank ? `${ord(a.rank)} place` : a.title };
 }
 
 /** `/badges/<award>/<owner>/<repo>` without the extension, lowercase: a static host's paths are case-sensitive. */
@@ -49,35 +50,48 @@ const HEAD = 7; // the head is 7 long and 14 tall, so its point is a right angle
 /** What the event's node says: the glyph stands for "Relate". */
 export const eventWords = (label: string): string => label.replace(/^Relate\s+/i, '');
 
+const R = 14; // a node's radius: the badge is 28 tall
+const DISC = 11; // the white disc that holds an emoji inside the award's node
+const ICON = 18; // the emoji's size on that disc
+
+/** An emoji drawn at (x, y), `size` square, on a white disc of radius `DISC` centred there. */
+const emoji = (icon: IconKey, cx: number, cy: number): string =>
+  `<circle cx="${cx}" cy="${cy}" r="${DISC}" fill="#fff"/><svg x="${cx - ICON / 2}" y="${cy - ICON / 2}" width="${ICON}" height="${ICON}" viewBox="0 0 36 36">${ICONS[icon]}</svg>`;
+
 /**
  * The badge as SVG, in the shape of the Cypher pattern `(Relate Hackathon 2026)-->(1st place)`: the
- * event's node, a short edge, the award's node. `compact` makes the award a circle holding only the
- * rank ("1st"); a named award has no short form and stays a pill.
+ * event's node, a short edge, the award's node. Both nodes are round. In the full form the event's
+ * node holds the Relate glyph and the event's name, and the award's holds its emoji and its words.
+ * In the compact form each holds only its mark: the glyph, and the emoji. The words are always in
+ * the title and the aria-label.
  */
-export function badgeSvg(label: string, message: string, tone: Tone, compact = false, short?: string): string {
+export function badgeSvg(label: string, message: string, tone: Tone, icon: IconKey, compact = false): string {
   const t = TONES[tone];
   const words = eventWords(label);
-  const n1 = 12 + GLYPH_W + 6 + width(words) + 12;
+  const gx = (28 - GLYPH_W) / 2; // the glyph centred in a circle
+  const n1 = compact ? 28 : 12 + GLYPH_W + 6 + width(words) + 12;
   const x2 = n1 + EDGE; // the edge ends where the award's node starts
-  const round = compact && short;
-  const w2 = round ? 28 : width(message) + 24;
+  const w2 = compact ? 28 : 6 + 2 * DISC + 6 + width(message) + 12;
   const total = x2 + w2 + 1;
   const full = esc(`${label}: ${message}`);
   const text = (s: string, x: number, w: number, cls: string, fill?: string) =>
     `<text x="${x}" y="18" ${fill ? `fill="${fill}"` : `class="${cls}"`} textLength="${w}" lengthAdjust="spacingAndGlyphs">${esc(s)}</text>`;
-  const award = round
-    ? `<circle cx="${x2 + 14}" cy="14" r="14" fill="${t.bg}"/><text x="${x2 + 14}" y="18" text-anchor="middle" fill="${t.fg}">${esc(short)}</text>`
-    : `<rect x="${x2}" y="1" width="${w2}" height="26" rx="13" fill="${t.bg}"/>${text(message, x2 + 12, w2 - 24, '', t.fg)}`;
+  const node1 = compact
+    ? `<circle class="a" cx="${R}" cy="${R}" r="${R}"/><path class="g" transform="translate(${gx},${(28 - 239 * GLYPH_SCALE) / 2}) scale(${GLYPH_SCALE})" d="${GLYPH}"/>`
+    : `<rect class="a" x="1" y="1" width="${n1 - 1}" height="26" rx="13"/><path class="g" transform="translate(12,${(28 - 239 * GLYPH_SCALE) / 2}) scale(${GLYPH_SCALE})" d="${GLYPH}"/>`;
+  const node2 = compact
+    ? `<circle cx="${x2 + R}" cy="${R}" r="${R}" fill="${t.bg}"/>${emoji(icon, x2 + R, R)}`
+    : `<rect x="${x2}" y="1" width="${w2}" height="26" rx="13" fill="${t.bg}"/>${emoji(icon, x2 + 6 + DISC, 14)}${text(message, x2 + 6 + 2 * DISC + 6, width(message), '', t.fg)}`;
+  const y = 14;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="28" role="img" aria-label="${full}">` +
-    `<title>${full}</title><style>${STYLE}</style>` +
-    `<rect class="a" x="1" y="1" width="${n1 - 1}" height="26" rx="13"/>` +
-    `<path class="g" transform="translate(12,${(28 - 239 * GLYPH_SCALE) / 2}) scale(${GLYPH_SCALE})" d="${GLYPH}"/>` +
-    `<line class="l" x1="${n1}" y1="14" x2="${x2 - HEAD + 1}" y2="14" stroke-width="1.5"/>` +
-    `<polygon class="h" points="${x2 - HEAD},${14 - HEAD} ${x2},14 ${x2 - HEAD},${14 + HEAD}"/>` +
+    `<title>${full}</title><!-- ${esc(ICON_CREDIT)} --><style>${STYLE}</style>` +
+    node1 +
+    `<line class="l" x1="${n1}" y1="${y}" x2="${x2 - HEAD + 1}" y2="${y}" stroke-width="1.5"/>` +
+    `<polygon class="h" points="${x2 - HEAD},${y - HEAD} ${x2},${y} ${x2 - HEAD},${y + HEAD}"/>` +
     `<g font-family="Verdana,DejaVu Sans,sans-serif" font-size="12" font-weight="600">` +
-    text(words, 12 + GLYPH_W + 6, width(words), 'e') +
-    award +
+    (compact ? '' : text(words, 12 + GLYPH_W + 6, width(words), 'e')) +
+    node2 +
     `</g></svg>\n`
   );
 }

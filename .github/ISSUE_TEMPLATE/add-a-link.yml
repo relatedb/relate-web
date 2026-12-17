@@ -1,0 +1,48 @@
+name: Add a link to a project's page
+description: A video, a blog post, a paper or a website that belongs on a project's page on relatedb.ai.
+title: "Add a link to "
+labels: ["project-link"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. A project's page lists its website (the one set on the GitHub repository), its demo videos,
+        what has been written about it and its entries in events. Tell us what to add and we will check it
+        and put it on the page. Nothing here changes the repository itself.
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      description: The repository, as owner/name.
+      placeholder: owner/name
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of link is it?
+      options:
+        - A demo video
+        - A blog post or article
+        - A paper
+        - A website or live app (we can read the repository's website setting instead)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: The link
+      description: A web address (https://…).
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: author
+    attributes:
+      label: Your connection to the project
+      options:
+        - I am an author of the project
+        - I am not an author
+    validations:
+      required: true

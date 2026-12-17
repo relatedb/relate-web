@@ -17,5 +17,5 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = ({ props }) => {
   const { label, message } = badgeText(props.def, props.event);
-  return new Response(badgeSvg(label, message, toneOf(props.def)), { headers: { 'Content-Type': 'image/svg+xml' } });
+  return new Response(badgeSvg(label, message, toneOf(props.def), props.def.icon), { headers: { 'Content-Type': 'image/svg+xml' } });
 };
