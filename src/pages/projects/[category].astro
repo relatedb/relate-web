@@ -8,7 +8,6 @@ import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES } from '../../lib/projects.ts';
 import LandingHero from '../../components/landing/LandingHero.astro';
 import LandingSection from '../../components/landing/LandingSection.astro';
-import { ICON_CREDIT } from '../../lib/badge-icons.ts';
 import { eventSections, heroSections, landingHero, listsFor, winnersOf } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 
@@ -56,7 +55,6 @@ const day = (iso: string) => fmt.format(new Date(iso));
       it is screened automatically and not otherwise reviewed or endorsed, and each is owned by its author.
       A project that should not be listed can be reported in an{' '}
       <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
-      {sections.length > 0 && <> {ICON_CREDIT}, <a href="https://github.com/jdecked/twemoji" rel="noopener">jdecked/twemoji</a>.</>}
     </p>
   </ProjectsBrowser>
 </Base>

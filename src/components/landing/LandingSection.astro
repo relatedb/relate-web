@@ -10,12 +10,12 @@ const { section } = Astro.props;
 ---
 <section class="lp-section" data-layout={section.layout} aria-labelledby={`lp-${section.id}`}>
   <header class="lp-section-head">
-    <h2 id={`lp-${section.id}`}>{section.title}</h2>
+    <h2 id={`lp-${section.id}`}>{section.emoji && <span class="lp-emoji" aria-hidden="true">{section.emoji}</span>}{section.title}</h2>
     {section.blurb && <p>{section.blurb}</p>}
   </header>
   {section.groups.map((g) => (
     <>
-      {g.label && <h3 class="lp-group">{g.label}</h3>}
+      {g.label && <h3 class="lp-group">{g.emoji && <span class="lp-emoji" aria-hidden="true">{g.emoji}</span>}{g.label}</h3>}
       <ol
         class="lp-cards"
         {...(section.layout === 'rail' ? { tabindex: 0, role: 'region', 'aria-label': g.label ?? section.title } : {})}

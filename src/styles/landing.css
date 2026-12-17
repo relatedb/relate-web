@@ -105,3 +105,6 @@
 .lp-awards img { height: 28px; width: auto; }
 .lp-awards p { margin: 10px 0 0; color: var(--ink-muted); }
 .lp-note { margin: 0 0 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+
+/* An emoji before a heading or kicker (the site's emoji font): decorative, a little apart from the words. */
+.lp-emoji { margin-right: .4em; font-style: normal; }

@@ -64,7 +64,7 @@ export interface Category {
   /** The event whose awards open the page with a hero of winners. */
   event?: string;
   /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
-  landing?: { kicker: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
+  landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
   /** A short paragraph about the category, with where to read more. */
   about?: { text: string; url: string; linkLabel: string };
   listed: boolean;
@@ -80,6 +80,7 @@ export const CATEGORIES: Category[] = [
     event: 'hackathon-26',
     landing: {
       kicker: 'The winners',
+      emoji: '🎉',
       lede: 'Builders from around the world put Relate to work on phones, in browsers, behind MCP servers and inside agent workflows. These are the projects that stood out.',
       art: { src: '/img/11-archie-relate-laptop.webp', alt: 'Archie, the Relate mascot, at a laptop', width: 640, height: 640 },
     },
@@ -107,6 +108,8 @@ export interface AwardDef {
   icon: IconKey;
   /** For a named award that has sections on the event's page: the heading its holders are listed under. */
   group?: string;
+  /** An emoji (scripts/emoji-font/emoji.txt) drawn beside the group's heading on the event's page. */
+  emoji?: string;
 }
 
 export const AWARDS: AwardDef[] = [
@@ -116,11 +119,11 @@ export const AWARDS: AwardDef[] = [
   { id: 'hackathon-26-community-choice', event: 'hackathon-26', title: 'Community choice', icon: 'heart' },
   // One award for every heading of the honorable mentions, so a project holds one badge that reads
   // "Honorable mention" and the page needs no field beside the award to know the section.
-  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Games and interactive worlds' },
-  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Agent memory' },
-  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Developer, security and ops tools' },
-  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Civic, legal and science' },
-  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Everyday life, health and hobbies' },
+  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Games and interactive worlds', emoji: '🎮' },
+  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Agent memory', emoji: '🧠' },
+  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Developer, security and ops tools', emoji: '🛠️' },
+  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Civic, legal and science', emoji: '🏛️' },
+  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Everyday life, health and hobbies', emoji: '🏡' },
 ];
 
 /** The awards of one event in the order a hero shows them: places by rank, then the named awards as listed. */

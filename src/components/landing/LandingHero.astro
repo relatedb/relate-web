@@ -10,7 +10,7 @@ const { hero } = Astro.props;
 ---
 <section class="lp-hero" aria-labelledby="lp-title">
   <div class="lp-hero-copy">
-    <p class="lp-kicker">{hero.kicker}</p>
+    <p class="lp-kicker">{hero.emoji && <span class="lp-emoji" aria-hidden="true">{hero.emoji}</span>}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>
     <p class="lp-lede">{hero.lede}</p>
     {hero.stats.length > 0 && (

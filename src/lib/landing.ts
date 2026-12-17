@@ -35,11 +35,13 @@ export interface LandingCard {
  */
 export type LandingLayout = 'podium' | 'rail' | 'grid';
 
-export interface LandingGroup { label?: string; cards: LandingCard[] }
-export interface LandingSection { id: string; title: string; blurb?: string; layout: LandingLayout; groups: LandingGroup[] }
+export interface LandingGroup { label?: string; emoji?: string; cards: LandingCard[] }
+export interface LandingSection { id: string; title: string; emoji?: string; blurb?: string; layout: LandingLayout; groups: LandingGroup[] }
 
 export interface LandingHero {
   kicker: string;
+  /** Drawn before the kicker, decorative (an emoji from the site's emoji font). */
+  emoji?: string;
   title: string;
   lede: string;
   art?: { src: string; alt: string; width: number; height: number };

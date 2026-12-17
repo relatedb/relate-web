@@ -34,7 +34,7 @@ export function winnersOf(everyone: Project[], event: string): Winner[] {
     .sort((a, b) => order.get(a.held[0].id)! - order.get(b.held[0].id)! || a.p.fullName.localeCompare(b.p.fullName));
 }
 
-export interface HeroGroup { label?: string; items: Winner[] }
+export interface HeroGroup { label?: string; emoji?: string; items: Winner[] }
 export interface HeroSection { id: string; title: string; ranked: boolean; groups: HeroGroup[] }
 
 /**
@@ -53,7 +53,7 @@ export function heroSections(winners: Winner[], event: string): HeroSection[] {
     const items = winners.filter((w) => w.held[0].id === d.id);
     if (items.length === 0) continue;
     if (d.rank) (s.groups[0] ??= { items: [] }).items.push(...items);
-    else s.groups.push({ label: d.group, items });
+    else s.groups.push({ label: d.group, emoji: d.emoji, items });
   }
   return sections.filter((s) => s.groups.length > 0);
 }
@@ -76,6 +76,8 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
 
 /** Places take the brand colours in turn; the named awards each have one of their own. */
 const PLACE_TONES: LandingTone[] = ['brand', 'rel', 'warm'];
+/** The emoji at the head of each section of an event's page; the awards' own `emoji` heads a group. */
+const SECTION_EMOJI: Record<string, string> = { winners: '🏆', 'community-choice': '💚', 'honorable-mention': '🎖️' };
 const toneOfSection = (id: string): LandingTone => (id === 'community-choice' ? 'success' : 'muted');
 
 /**
@@ -86,9 +88,11 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
   return sections.map((sec) => ({
     id: sec.id,
     title: sec.title,
+    emoji: SECTION_EMOJI[sec.id],
     layout: sec.ranked ? 'podium' : sec.groups.length === 1 && sec.groups[0].items.length <= 8 ? 'rail' : 'grid',
     groups: sec.groups.map((g) => ({
       label: g.label,
+      emoji: g.emoji,
       cards: g.items.map(({ p, held }) => {
         const best = held[0];
         return cardOf(p, {
@@ -115,9 +119,10 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
  */
 export function landingHero(category: Category, counts: { awards: number; projects: number }): LandingHero | undefined {
   if (!category.landing && counts.awards === 0) return undefined;
-  const { kicker, lede, art } = category.landing ?? { kicker: 'Projects', lede: category.description, art: undefined };
+  const { kicker, emoji, lede, art } = category.landing ?? { kicker: 'Projects', emoji: undefined, lede: category.description, art: undefined };
   return {
     kicker,
+    emoji,
     title: category.label,
     lede,
     art,
