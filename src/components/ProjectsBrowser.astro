@@ -5,7 +5,8 @@
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
 import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
-import { projectPath } from '../lib/project-page.ts';
+import { eventPath, projectPath } from '../lib/project-page.ts';
+import '../styles/stage.css';
 import '../styles/projects.css';
 
 interface Item { p: Project; activity: number; stars: number }
@@ -60,7 +61,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
   {landing && <h2 class="projects-all" id="all">{heading}</h2>}
 
   {spotlight && (
-    <aside class="projects-spotlight" aria-label="Project spotlight" hidden>
+    <aside class="projects-spotlight stage" aria-label="Project spotlight" hidden>
       <p class="projects-spotlight-head"><span><span class="projects-emoji" aria-hidden="true">✨</span>Spotlight</span> <button type="button" id="spotlight-next">Show another</button></p>
       <div id="spotlight-body"></div>
     </aside>
@@ -117,7 +118,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
           <h2><a href={p.url} rel="noopener">{p.fullName}</a></h2>
           {p.awards && p.awards.length > 0 && (
             <p class="projects-awards" aria-label="Awards">
-              {p.awards.map((id) => awardOf.get(id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99)).map((a) => <span class="projects-award" data-rank={a!.rank}>{a!.title}</span>)}
+              {p.awards.map((id) => awardOf.get(id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99)).map((a) => (eventPath(a!) ? <a class="projects-award" data-rank={a!.rank} href={eventPath(a!)}>{a!.title}</a> : <span class="projects-award" data-rank={a!.rank}>{a!.title}</span>))}
             </p>
           )}
           {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
@@ -129,7 +130,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
           )}
           <p class="projects-meta">
             {p.kind && p.kind !== 'app' && <span class="projects-kind" data-kind={p.kind}>{p.kind === 'integration' ? 'Integration' : 'Tool'}</span>}
-            <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
+            {p.stars > 0 && <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>}
             {p.language && <span>{p.language}</span>}
             <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
             <a class="projects-page-link" href={projectPath(p.fullName)}>Page</a>

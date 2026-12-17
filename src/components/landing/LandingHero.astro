@@ -3,12 +3,13 @@
 // are counted, two calls to action, and a mascot. The same for an event and a theme (ADR-0086); the
 // words come from the page's LandingHero data.
 import type { LandingHero } from '../../lib/landing.ts';
+import '../../styles/stage.css';
 import '../../styles/landing.css';
 
 interface Props { hero: LandingHero }
 const { hero } = Astro.props;
 ---
-<section class="lp-hero" aria-labelledby="lp-title">
+<section class="lp-hero stage" aria-labelledby="lp-title">
   <div class="lp-hero-copy">
     <p class="lp-kicker">{hero.emoji && <span class="lp-emoji" aria-hidden="true">{hero.emoji}</span>}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>

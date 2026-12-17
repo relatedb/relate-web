@@ -8,7 +8,7 @@ import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText, embedMarkdown } from '../../../lib/badges.ts';
 import { cardOf } from '../../../lib/projects-page.ts';
-import { KIND_EMOJI, PAGE_EMOJI, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, eventPath, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
 
@@ -35,7 +35,7 @@ const hero: Hero = {
   title: name,
   lede: p.description || p.summary || 'A project built with relate.',
   stats: [
-    { value: p.stars.toLocaleString('en-US'), label: p.stars === 1 ? 'star' : 'stars' },
+    ...(p.stars > 0 ? [{ value: p.stars.toLocaleString('en-US'), label: p.stars === 1 ? 'star' : 'stars' }] : []),
     ...(p.language ? [{ value: p.language, label: 'language' }] : []),
     { value: fmt.format(new Date(p.pushedAt)), label: 'last push' },
   ],
@@ -72,7 +72,11 @@ const sections: Section[] = related.length
             const label = CATEGORIES.find((c) => c.event === a!.event)?.label ?? a!.event;
             return (
               <li>
-                <img src={`${badgePath(a!.id, p.fullName)}.svg`} alt={`${label}: ${badgeText(a!, label).message}`} height="28" />
+                {eventPath(a!) ? (
+                  <a class="lp-award-badge" href={eventPath(a!)}><img src={`${badgePath(a!.id, p.fullName)}.svg`} alt={`${label}: ${badgeText(a!, label).message}`} height="28" /></a>
+                ) : (
+                  <img src={`${badgePath(a!.id, p.fullName)}.svg`} alt={`${label}: ${badgeText(a!, label).message}`} height="28" />
+                )}
                 <details>
                   <summary>Badge for the README</summary>
                   <pre><code>{embedMarkdown(a!, label, p.fullName, projectPath(p.fullName))}</code></pre>

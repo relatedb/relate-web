@@ -187,6 +187,7 @@
 :root {
   --promo: #8FCB62;      /* the banner's fill; its text and button invert it */
   --on-promo: #0A1114;   /* near-black on the fill: 10:1, where white is 1.9:1 */
+  --promo-hi: #D3EDB9;   /* the stage's highlight (stage.css): the fill, lightened */
 }
 
 

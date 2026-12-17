@@ -69,7 +69,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
     url: projectPath(p.fullName),
     github: p.url,
     blurb: p.description || p.summary || undefined,
-    facts: [`${p.stars.toLocaleString('en-US')} ${p.stars === 1 ? 'star' : 'stars'}`, ...(p.language ? [p.language] : [])],
+    facts: [...(p.stars > 0 ? [`${p.stars.toLocaleString('en-US')} ${p.stars === 1 ? 'star' : 'stars'}`] : []), ...(p.language ? [p.language] : [])],
     chips: (p.themes ?? []).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
     ...extra,
   };

@@ -88,7 +88,9 @@ the App Store's Today card: a tinted field with a label, the project's name and 
 with its facts and a button. The template draws a small data model (`src/lib/landing.ts`) and knows nothing
 of awards; an event fills it from its awards, and a theme page (ADR-0086) fills it from its featured,
 most active and most starred projects. Tints are the site's own colour tokens mixed into the surface, and
-motion is off for a visitor who asks for less.
+motion is off for a visitor who asks for less. The stage itself (a landing page's hero, and the Spotlight
+on `/projects/`) is filled with the campaign green of ADR-0065 and re-scopes the colour tokens to the
+pair that reads on it, so it looks the same in Day and Night; those tokens therefore outlast the banner.
 
 ## Alternatives considered
 
