@@ -336,7 +336,6 @@ test('eventSections: the places are the podium, a few of one award a rail, many 
   const landing = eventSections(sections, 'hackathon-26', 'Relate Hackathon 2026');
   assert.deepEqual(landing.map((s) => [s.id, s.layout]), [['winners', 'podium'], ['community-choice', 'rail']]);
   const first = landing[0].groups[0].cards[0];
-  assert.equal(first.glyph, '1');
   assert.equal(first.tone, 'brand');
   assert.match(first.badge!.src, /\.compact\.svg$/);
   assert.deepEqual(landing[1].groups[0].cards.map((c) => c.tone), ['success']);

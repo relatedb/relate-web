@@ -7,7 +7,7 @@ import type { LandingCard } from '../../lib/landing.ts';
 interface Props { card: LandingCard }
 const { card } = Astro.props;
 ---
-<li class="lp-card" data-tone={card.tone} data-glyph={card.glyph}>
+<li class="lp-card" data-tone={card.tone}>
   <div class="lp-card-art">
     {(card.badge || card.eyebrow) && (
       <p class="lp-top">

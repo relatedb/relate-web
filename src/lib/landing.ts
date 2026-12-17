@@ -17,8 +17,6 @@ export interface LandingCard {
   /** The small label above the title ("1st place", "Most starred"). */
   eyebrow?: string;
   tone: LandingTone;
-  /** A large glyph behind the card's art: a place's number. */
-  glyph?: string;
   /** The line under the title: the repository's full name, when the title is the project's own name. */
   subtitle?: string;
   /** Plain labels under the blurb (the project's themes). */

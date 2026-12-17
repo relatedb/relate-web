@@ -62,7 +62,7 @@ const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 
 /** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
-export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge'>> & { tone: LandingTone }): LandingCard {
+export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'badge'>> & { tone: LandingTone }): LandingCard {
   const named = displayName(p);
   return {
     id: p.fullName,
@@ -79,7 +79,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
 /** Places take the brand colours in turn; the named awards each have one of their own. */
 const PLACE_TONES: LandingTone[] = ['brand', 'rel', 'warm'];
 /** The emoji at the head of each section of an event's page; the awards' own `emoji` heads a group. */
-const SECTION_EMOJI: Record<string, string> = { winners: '🏆', 'community-choice': '💚', 'honorable-mention': '🎖️' };
+const SECTION_EMOJI: Record<string, string> = { winners: '🏆', 'community-choice': '❤️', 'honorable-mention': '🎖️' };
 const toneOfSection = (id: string): LandingTone => (id === 'community-choice' ? 'success' : 'muted');
 
 /**
@@ -100,7 +100,6 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
         return cardOf(p, {
           eyebrow: badgeText(best, event).message,
           tone: best.rank ? PLACE_TONES[Math.min(best.rank, 3) - 1] : toneOfSection(sec.id),
-          glyph: best.rank ? String(best.rank) : undefined,
           badge: { src: `${badgePath(best.id, p.fullName)}.compact.svg`, alt: `${eventLabel}: ${badgeText(best, event).message}` },
         });
       }),
