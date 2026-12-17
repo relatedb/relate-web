@@ -1,4 +1,4 @@
-// The page of one project, /projects/@<owner>/<repo>/, and of an owner, /projects/@<owner>/ (ADR-0087):
+// The page of one project, /projects/@<owner>/<repo>/, and of an owner, /projects/@<owner>/ (ADR-0086):
 // where they are, which pages are indexed, and the projects like it. Pure.
 //
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
@@ -16,7 +16,7 @@ export const ownerPath = (owner: string): string => `/projects/@${owner.toLowerC
 export const projectPath = (fullName: string): string => `/projects/@${fullName.toLowerCase()}/`;
 
 /**
- * Whether the page is indexed and in the sitemap (ADR-0087): the project's own, a curated one, or one
+ * Whether the page is indexed and in the sitemap (ADR-0086): the project's own, a curated one, or one
  * that holds an award. The rest are reachable by link only, so several hundred thin pages do not
  * outrank the repositories for their own names.
  */
@@ -36,7 +36,7 @@ export function relatedTo(everyone: Project[], p: Project, limit = 6): { p: Proj
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 /**
  * The themes a page draws for a project. A project is filed under up to two, but until the classifier is
- * reworked (with the theme pages, ADR-0086) only the first is shown; the filter and "projects like this"
+ * reworked (with the theme pages, ADR-0085) only the first is shown; the filter and "projects like this"
  * still use both. One place, so every page agrees.
  */
 export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);

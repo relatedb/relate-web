@@ -114,7 +114,7 @@
   }
 }
 
-/* A project's own page (ADR-0087): the awards it holds, each with its badge. */
+/* A project's own page (ADR-0086): the awards it holds, each with its badge. */
 .lp-awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .lp-awards li { padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
 .lp-awards img { height: 28px; width: auto; }

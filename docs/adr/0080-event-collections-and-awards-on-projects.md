@@ -86,7 +86,7 @@ that are read from the data, two calls to action, a mascot) opens it, and sectio
 of three layouts: the podium for ranked places, a sideways rail for a handful, a grid for many. A card is
 the App Store's Today card: a tinted field with a label, the project's name and a line about it, and a foot
 with its facts and a button. The template draws a small data model (`src/lib/landing.ts`) and knows nothing
-of awards; an event fills it from its awards, and a theme page (ADR-0086) fills it from its featured,
+of awards; an event fills it from its awards, and a theme page (ADR-0085) fills it from its featured,
 most active and most starred projects. Tints are the site's own colour tokens mixed into the surface, and
 motion is off for a visitor who asks for less. The stage itself (a landing page's hero, and the Spotlight
 on `/projects/`) is filled with the campaign green of ADR-0065 and re-scopes the colour tokens to the
@@ -118,5 +118,5 @@ pair that reads on it, so it looks the same in Day and Night; those tokens there
 - A test holds that a ranked place is not given twice, that the hero shows each winner once, in order,
   and that the list below omits them.
 - Winners are recorded after judging in a small pull request by the maintainers; no data waits on code.
-- Still open: whether a category other than an event shows a hero (a theme page will, ADR-0086), and how a past event
+- Still open: whether a category other than an event shows a hero (a theme page will, ADR-0085), and how a past event
   appears on the landing page once it is over.

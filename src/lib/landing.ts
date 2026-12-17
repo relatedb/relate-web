@@ -1,5 +1,5 @@
 // The data a project landing page is made of (ADR-0080): the hero, then sections of cards. The
-// template in src/components/landing/ draws only this, so an event, a theme (ADR-0086) or any other
+// template in src/components/landing/ draws only this, so an event, a theme (ADR-0085) or any other
 // category fills the same model and gets the same page. Nothing here knows about projects or awards.
 
 /** A card's colour, from the site's tokens (never a hex): the template maps each to a tint in landing.css. */
@@ -8,7 +8,7 @@ export type LandingTone = 'brand' | 'rel' | 'warm' | 'success' | 'muted';
 export interface LandingCard {
   id: string;
   title: string;
-  /** Where the card goes: our page for the project (ADR-0087). */
+  /** Where the card goes: our page for the project (ADR-0086). */
   url: string;
   /** The repository itself: the foot's button, so GitHub is one click from every card. */
   github: string;

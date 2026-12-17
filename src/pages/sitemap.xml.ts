@@ -18,7 +18,7 @@ import { PROJECTS_LISTED } from '../lib/projects.ts';
 import { fetchedAt, openStore, ranked } from '../lib/projects-store.ts';
 import { indexable, ownerOf, ownerPath, projectPath } from '../lib/project-page.ts';
 
-// The pages of the projects that are indexed (ADR-0087), with the day each was last pushed.
+// The pages of the projects that are indexed (ADR-0086), with the day each was last pushed.
 function projectEntries(fallback: string): { path: string; modified: string }[] {
   const store = openStore(undefined, { readOnly: true });
   const indexed = [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')].filter(indexable);
