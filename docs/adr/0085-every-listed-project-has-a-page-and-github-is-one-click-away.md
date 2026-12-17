@@ -60,7 +60,7 @@ repository:
 - A badge in a README points at the project's page, where the award is explained.
 
 **Only some pages are indexed.** A page is indexable and in the sitemap when the project is official,
-curated, holds an award or is featured; the rest are `noindex` and in no sitemap, reachable by link.
+curated, an entry of an event (it has its Devpost page), holds an award or is featured; the rest are `noindex` and in no sitemap, reachable by link.
 A thin page for each of several hundred repositories would be search noise, and a page of ours should
 not outrank the repository for its own name.
 

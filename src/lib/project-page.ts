@@ -17,11 +17,11 @@ export const ownerPath = (owner: string): string => `/projects/@${owner.toLowerC
 export const projectPath = (fullName: string): string => `/projects/@${fullName.toLowerCase()}/`;
 
 /**
- * Whether the page is indexed and in the sitemap (ADR-0085): the project's own, a curated one, or one
- * that holds an award. The rest are reachable by link only, so several hundred thin pages do not
- * outrank the repositories for their own names.
+ * Whether the page is indexed and in the sitemap (ADR-0085): the project's own, a curated one, an entry of
+ * an event (it has its Devpost page: someone checked it in), or one that holds an award. The rest are
+ * reachable by link only, so several hundred thin pages do not outrank the repositories for their own names.
  */
-export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards'>): boolean => !!p.official || p.source === 'curated' || (p.awards?.length ?? 0) > 0;
+export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'devpostUrl'>): boolean => !!p.official || p.source === 'curated' || !!p.devpostUrl || (p.awards?.length ?? 0) > 0;
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 /**

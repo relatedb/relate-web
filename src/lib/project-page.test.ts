@@ -23,6 +23,7 @@ test('only official, curated and awarded projects are indexed', () => {
   assert.equal(indexable({ awards: ['hackathon-26-first'] }), true);
   assert.equal(indexable({ official: true }), true);
   assert.equal(indexable({ source: 'curated' }), true);
+  assert.equal(indexable({ devpostUrl: 'https://relate.devpost.com/submissions/1-x' }), true);
 });
 
 test('displayName takes the name an entry opens its description with, else the repository name in words', async () => {
