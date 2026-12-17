@@ -109,11 +109,11 @@ export const AWARDS: AwardDef[] = [
   { id: 'hackathon-26-community-choice', event: 'hackathon-26', title: 'Community choice', icon: 'heart' },
   // One award for every heading of the honorable mentions, so a project holds one badge that reads
   // "Honorable mention" and the page needs no field beside the award to know the section.
-  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Games and interactive worlds' },
-  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Agent memory' },
-  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Developer, security and ops tools' },
-  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Civic, legal and science' },
-  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'medal', group: 'Everyday life, health and hobbies' },
+  { id: 'hackathon-26-honorable-games', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Games and interactive worlds' },
+  { id: 'hackathon-26-honorable-memory', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Agent memory' },
+  { id: 'hackathon-26-honorable-tools', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Developer, security and ops tools' },
+  { id: 'hackathon-26-honorable-civic', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Civic, legal and science' },
+  { id: 'hackathon-26-honorable-everyday', event: 'hackathon-26', title: 'Honorable mention', icon: 'ribbon', group: 'Everyday life, health and hobbies' },
 ];
 
 /** The awards of one event in the order a hero shows them: places by rank, then the named awards as listed. */
