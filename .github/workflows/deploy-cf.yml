@@ -7,19 +7,25 @@
 # from them, and all the jobs skip them. Never switch this workflow to
 # pull_request_target: that would hand the Cloudflare token to fork code.
 #
-# Three jobs, so the token never shares a runner with code it does not need:
-#   build   no Cloudflare secret. Installs the dependencies (their install
-#           scripts run here), runs the checks, builds dist/, uploads it.
-#   deploy  the only job that reads the token. Installs with --ignore-scripts
-#           (the Pages Functions need github-slugger to bundle), downloads
-#           dist/ and runs the pinned wrangler; no build, no dependency code.
-#   comment pull requests only. No secret and no checkout; posts the preview
-#           URLs on the pull request and edits that one comment on later pushes.
+# Four jobs, so no token ever shares a runner with code it does not need:
+#   build    no Cloudflare secret. Installs the dependencies (their install
+#            scripts run here), runs the checks, builds dist/, uploads it.
+#   deploy   the only job that reads the Cloudflare token. Installs with
+#            --ignore-scripts (the Pages Functions need github-slugger to bundle),
+#            downloads dist/ and runs the pinned wrangler; no build, no dependency
+#            code.
+#   comment  pull requests only. No secret and no checkout; posts the preview
+#            URLs on the pull request and edits that one comment on later pushes.
+#   announce cli relate-release dispatches with announce: true only (ADR-0084).
+#            No checkout and no Cloudflare secret; dispatches relatedb/relate's
+#            slack-announce.yml with RELATE_ANNOUNCE_TOKEN once the deploy is live.
 #
 # One-time setup:
 #   1. Create the project:  npx wrangler pages project create relate-web --production-branch main
 #   2. Repo secrets: CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit, this
-#      account only, nothing else), CLOUDFLARE_ACCOUNT_ID.
+#      account only, nothing else), CLOUDFLARE_ACCOUNT_ID, and optional
+#      RELATE_ANNOUNCE_TOKEN (fine-grained PAT on relatedb/relate with Actions:
+#      Read and write only, for post-deploy Slack release announcements).
 name: Deploy to Cloudflare Pages
 
 on:
@@ -43,7 +49,7 @@ on:
 
 concurrency:
   group: cf-pages-${{ github.ref }}
-  cancel-in-progress: true
+  queue: max
 
 # The jobs ask for what they need; nothing else gets a scope.
 permissions: {}
@@ -62,6 +68,8 @@ jobs:
     outputs:
       configured: ${{ steps.cf.outputs.configured }}
       sha: ${{ steps.sha.outputs.sha }}
+      discovery_fetched: ${{ steps.discovery.outputs.fetched }}
+      discovery_latest_tag: ${{ steps.discovery.outputs.latest_tag }}
     steps:
       # Secrets can't be used in a job-level `if`, so detect them here and gate the rest.
       # Until Cloudflare is set up, the run skips (green) instead of failing.
@@ -104,21 +112,19 @@ jobs:
       # previews keep the seed copies. It runs before `npm ci`, so the upstream
       # token is gone before any dependency's install script runs.
       - name: Fetch release-discovery files
+        id: discovery
         if: steps.cf.outputs.configured == 'true' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN || github.token }}
-          HAS_UPSTREAM_TOKEN: ${{ secrets.RELATE_UPSTREAM_TOKEN != '' }}
-          REQUIRED: ${{ vars.RELATE_DISCOVERY_REQUIRED }}
         run: |
-          # Without the upstream token the fetch is skipped and the seed copies deploy,
-          # unless the repository variable RELATE_DISCOVERY_REQUIRED=true makes a missing
-          # token fail the deploy. The repository is public, so the job's own token could
-          # read the releases too; the skip predates that.
-          if [ "$HAS_UPSTREAM_TOKEN" != true ] && [ "$REQUIRED" != true ]; then
-            echo "::notice::RELATE_UPSTREAM_TOKEN is not set: using the checked-in release-discovery files"
-            exit 0
-          fi
+          # Every production deploy fetches the live release-discovery files from
+          # upstream (using github.token when RELATE_UPSTREAM_TOKEN is unset; the
+          # upstream repo is public) so a later push can never roll back to the
+          # checked-in seed copies.
           bash scripts/fetch-discovery.sh
+          latest_tag=$(jq -r '.latest.tag // empty' public/releases.json)
+          echo "fetched=true" >> "$GITHUB_OUTPUT"
+          echo "latest_tag=$latest_tag" >> "$GITHUB_OUTPUT"
 
       - run: npm ci
         if: steps.cf.outputs.configured == 'true'
@@ -283,3 +289,52 @@ jobs:
             gh api --method POST "repos/$GH_REPO/issues/$PR/comments" -F body=@"$body" > /dev/null
             echo "Posted a new comment"
           fi
+
+  announce:
+    needs: [build, deploy]
+    if: >-
+      github.event_name == 'repository_dispatch' &&
+      github.event.client_payload.kind == 'cli' &&
+      github.event.client_payload.announce == true &&
+      needs.build.outputs.configured == 'true' &&
+      needs.build.outputs.discovery_fetched == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Dispatch Slack release announcement
+        env:
+          TAG: ${{ github.event.client_payload.tag }}
+          DEPLOYED_TAG: ${{ needs.build.outputs.discovery_latest_tag }}
+          RELATE_ANNOUNCE_TOKEN: ${{ secrets.RELATE_ANNOUNCE_TOKEN }}
+        run: |
+          version="${TAG#v}"
+          re='^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'
+          if ! [[ "$version" =~ $re ]]; then
+            echo "::error::Invalid release tag '$TAG'; expected vX.Y.Z"
+            exit 1
+          fi
+          if [ "${DEPLOYED_TAG:-}" != "v$version" ]; then
+            echo "::notice::Deployed releases.json latest is '${DEPLOYED_TAG:-<none>}', not 'v$version' (superseded release) — skipping Slack announcement dispatch."
+            exit 0
+          fi
+          if [ -z "${RELATE_ANNOUNCE_TOKEN:-}" ]; then
+            echo "::notice::RELATE_ANNOUNCE_TOKEN is not set — skipping Slack release announcement dispatch."
+            exit 0
+          fi
+          payload=$(jq -cn --arg version "$version" '{ref: "main", inputs: {version: $version}}')
+          resp="$RUNNER_TEMP/announce-response.txt"
+          status=$(curl -sS --connect-timeout 15 --max-time 30 -o "$resp" -w '%{http_code}' \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $RELATE_ANNOUNCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Content-Type: application/json" \
+            -d "$payload" \
+            "https://api.github.com/repos/relatedb/relate/actions/workflows/slack-announce.yml/dispatches")
+          if [ "$status" != "204" ]; then
+            echo "::error::Failed to dispatch slack-announce.yml for $version (HTTP $status)"
+            cat "$resp" >&2
+            exit 1
+          fi
+          echo "Dispatched relatedb/relate slack-announce.yml for version $version"

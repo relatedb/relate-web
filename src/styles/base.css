@@ -369,18 +369,28 @@ header.nav.scrolled { box-shadow: 0 1px 0 var(--line); }
 .fb-wrap .fb { margin: 0; border-top: 0; }
 @media (max-width: 900px) { .fb-wrap { padding: 0 calc(var(--edge) + 16px); } }
 
-/* Consent banner and the footer's reopen button (ADR-0063). */
-.consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 20px; max-width: 760px; margin: 0 auto; padding: 16px 20px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 32px rgb(0 0 0 / .35); font: 400 14px/20px var(--font); }
-.consent[hidden] { display: none; }
-.consent p { margin: 0; }
-.consent a { color: var(--brand); text-underline-offset: 3px; }
-.consent-actions { display: flex; gap: 8px; flex: none; }
-.consent-actions button { min-width: 88px; padding: 8px 16px; font: 500 14px/20px var(--font); color: var(--ink); background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
-.consent-actions button:hover { border-color: var(--brand); }
-.consent-actions button:focus-visible, .consent-open:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* The footer's button that reopens the Cookiebot banner (ADR-0083). */
+.consent-open:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .consent-open { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .consent-open:hover { color: var(--ink); }
-@media (max-width: 640px) { .consent { flex-direction: column; align-items: stretch; gap: 12px; } .consent-actions button { flex: 1; } }
+/* Cookiebot's banner (ADR-0083), drawn with this site's tokens. Its markup and base styles come from
+   the Cookiebot domain group's template; `body` outranks those rules, and `!important` is only for
+   the template's inline styles. Cookiebot moves the banner with `bottom` and hides it with `display`. */
+body #cookiebanner { left: 16px; right: 16px; width: auto; max-width: 1000px; margin: 0 auto 16px; padding: 16px 20px !important; background: var(--surface-2) !important; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 32px rgb(0 0 0 / .35); font: 400 14px/20px var(--font); }
+body #cookiebanner .grid-container { max-width: none; padding: 0; }
+body #cookiebanner .grid-x { flex-flow: row nowrap; align-items: center; gap: 20px; }
+body #cookiebanner .cell { width: auto; }
+body #cookiebanner #c-left { flex: 1; }
+body #cookiebanner #c-right { flex: none; }
+body #cookiebanner p { margin: 0; color: var(--ink); font: inherit; }
+body #cookiebanner .c-header { margin-bottom: 4px; font-weight: 600; }
+body #cookiebanner a { color: var(--brand); text-underline-offset: 3px; }
+body #cookiebanner .cta-container { display: flex; gap: 8px; }
+body #cookiebanner .button, body #cookiebanner .button.clear { min-width: 88px; margin: 0; padding: 8px 16px; font: 500 14px/20px var(--font); color: var(--ink); background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: 6px; text-decoration: none; white-space: nowrap; transition: none; }
+body #cookiebanner .button:hover, body #cookiebanner .button:active, body #cookiebanner .button:focus { color: var(--ink); background: var(--surface-3); }
+body #cookiebanner .button:hover { border-color: var(--brand); }
+body #cookiebanner .button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 640px) { body #cookiebanner .grid-x { flex-direction: column; align-items: stretch; gap: 12px; } body #cookiebanner #c-right { display: block; } body #cookiebanner .cta-container { flex-direction: column; } }
 
 /* Touch targets on the home page: at least 44px tall on phones and other coarse pointers.
    Component styles are scoped (higher specificity), hence !important on the sizing only. */
