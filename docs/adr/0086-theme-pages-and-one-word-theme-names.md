@@ -1,4 +1,4 @@
-# ADR-0083: Themes get pages of their own and one-word names
+# ADR-0086: Themes get pages of their own and one-word names
 
 Status: Proposed
 
