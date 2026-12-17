@@ -17,15 +17,15 @@ export function getStaticPaths() {
 
 const { category } = Astro.props;
 const store = openStore(undefined, { readOnly: true });
-const members = ranked(store, 'stars', 'community', category.topics, category.created);
-// A winner is shown whether or not it carries the event's topic: the topic is recommended, not required, of an entry.
+const members = ranked(store, 'stars', 'community', category.event);
+// A winner is shown whether or not it is recorded as an entry, so a prize is never lost to a missing edge.
 const everyone = ranked(store, 'stars', 'community');
-const winners = category.event ? winnersOf(everyone, category.event) : [];
-const sections = category.event ? heroSections(winners, category.event) : [];
+const winners = winnersOf(everyone, category.event);
+const sections = heroSections(winners, category.event);
 // A category with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
 const hero = landingHero(category, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: members.length });
-const landing = hero ? eventSections(sections, category.event ?? '', category.label) : [];
-const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)), category.created);
+const landing = hero ? eventSections(sections, category.event, category.label) : [];
+const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.event, new Set(winners.map((w) => w.p.fullName)));
 const total = members.length;
 const refreshed = fetchedAt(store);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -51,8 +51,8 @@ const day = (iso: string) => fmt.format(new Date(iso));
     </div>
     <p slot="foot" class="projects-foot">
       <span>{total} repositories</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
-      A project is listed here when its repository is tagged{' '}<code>relate</code> and{' '}{category.topics.map((t, i) => <>{i > 0 && (i === category.topics.length - 1 ? ' or ' : ', ')}<code>{t}</code></>)};
-      it is screened automatically and not otherwise reviewed or endorsed, and each is owned by its author.
+      A project is listed here when it was entered in {category.label}.
+      Each is screened automatically, not otherwise reviewed or endorsed, and owned by its author.
       A project that should not be listed can be reported in an{' '}
       <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
     </p>

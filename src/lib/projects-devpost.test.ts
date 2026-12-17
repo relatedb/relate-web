@@ -25,8 +25,8 @@ test('readSubmissions keeps the public columns only, one per repository, with th
   const { submissions, skipped } = readSubmissions(CSV);
   assert.equal(skipped, 1);
   assert.deepEqual(submissions, [
-    { fullName: 'O/A', devpostUrl: 'https://relate.devpost.com/submissions/1-a', videoUrl: 'https://youtu.be/abc', links: ['https://a.example.com/demo'] },
-    { fullName: 'o/c', devpostUrl: 'https://relate.devpost.com/submissions/2-c', videoUrl: null, links: [] },
+    { fullName: 'O/A', entryUrl: 'https://relate.devpost.com/submissions/1-a', videos: ['https://youtu.be/abc'], links: ['https://a.example.com/demo'] },
+    { fullName: 'o/c', entryUrl: 'https://relate.devpost.com/submissions/2-c', videos: [], links: [] },
   ]);
   assert.ok(!JSON.stringify(submissions).includes('example.com/x'), 'no email in the result');
 });

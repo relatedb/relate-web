@@ -4,6 +4,8 @@ Status: Proposed
 
 Date: 2026-12-10
 
+> Amended by ADR-0085: an event's category now holds the projects recorded as taking part in it (a `PARTICIPATED_IN` edge); the topic and the creation window below no longer admit a project.
+
 ## Context
 
 ADR-0080 selects an event's members by topic: a project belongs to `/projects/hackathon-26/` when it

@@ -33,10 +33,10 @@ export interface Project {
   /** For a curated project, one sentence on how it supports relate and where that is documented. */
   note?: string | null;
   docsUrl?: string | null;
-  /** The project's page on Devpost, for an entry in an event that ran there. */
-  devpostUrl?: string | null;
-  /** Its demo video. */
-  videoUrl?: string | null;
+  /** Its demo videos (addresses). */
+  videos?: string[] | null;
+  /** The events it took part in, each with the address of its entry there (Devpost, for the hackathon; empty when it has none): the `PARTICIPATED_IN` edges. */
+  events?: { id: string; url: string }[];
   /** Where to try it: a live demo, a package, a write-up by its authors (never the repository itself). */
   links?: string[] | null;
   /** Reading about it: blog posts, papers, anything linkable. A layer of ours over GitHub's facts; nothing refreshes it. */
@@ -53,27 +53,21 @@ export const KINDS = ['integration', 'tool', 'app'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /**
- * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). It
- * takes the projects that carry any of its topics (an event, ADR-0080), a theme or a kind; layout,
- * not data, so it is defined here and not in the graph. `listed` is whether the page is linked from
- * the site and indexed: off, it is reachable by its address only.
+ * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
+ * event's category holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
+ * project to the event (ADR-0085), never deduced from a tag or a date. Layout, not data, so it is defined
+ * here and not in the graph. `listed` is whether the page is linked from the site and indexed: off, it is
+ * reachable by its address only.
  */
 export interface Category {
   id: string;
   label: string;
   description: string;
-  /** GitHub topics that put a project in the category, the event's own tag first and then the spellings people use instead. */
-  topics: string[];
-  /**
-   * A window of creation dates (UTC days, both ends included) that also puts a community project in the
-   * category, with or without a topic: an event's entry is not always tagged, but it was made during the event.
-   */
-  created?: { from: string; to: string };
-  /** The event whose awards open the page with a hero of winners. */
-  event?: string;
+  /** The event the category is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
+  event: string;
   /** How many builders took part, from the organisers (Devpost): the figures the home banner and the landing page both quote. Not derivable from the catalogue. */
   participants?: number;
-  /** How many projects were submitted, from the organisers (Devpost). The catalogue lists the GitHub repositories found, which is a different count. */
+  /** How many projects were submitted, from the organisers (Devpost): the figure the banner and the hero quote. The catalogue's own count of entries can differ (a few submissions have no public repository). */
   submissions?: number;
   /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
   landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
@@ -87,8 +81,6 @@ export const CATEGORIES: Category[] = [
     id: 'hackathon-26',
     label: 'Relate Hackathon 2026',
     description: 'Projects built for the Relate Hackathon 2026, with its winners.',
-    topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
-    created: { from: '2026-11-11', to: '2026-12-12' },
     event: 'hackathon-26',
     participants: 1976,
     submissions: 732,

@@ -23,7 +23,8 @@ test('only official, curated and awarded projects are indexed', () => {
   assert.equal(indexable({ awards: ['hackathon-26-first'] }), true);
   assert.equal(indexable({ official: true }), true);
   assert.equal(indexable({ source: 'curated' }), true);
-  assert.equal(indexable({ devpostUrl: 'https://relate.devpost.com/submissions/1-x' }), true);
+  assert.equal(indexable({ events: [{ id: 'hackathon-26', url: '' }] }), true);
+  assert.equal(indexable({ events: [] }), false);
 });
 
 test('displayName takes the name an entry opens its description with, else the repository name in words', async () => {
@@ -40,9 +41,10 @@ test('shownThemes draws only the first theme of a project', async () => {
   assert.deepEqual(shownThemes({}), []);
 });
 
-test('projectLinks: the video first, then where to try it, what is written about it, and the Devpost entry', () => {
+test('projectLinks: the videos first, then where to try it, what is written about it, and the entries in events; the words and the mark come from the address', () => {
   assert.deepEqual(projectLinks({}), []);
-  const links = projectLinks({ devpostUrl: 'https://relate.devpost.com/submissions/1-x', videoUrl: 'https://youtu.be/abc', links: ['https://www.demo.example.com/app'], publications: ['https://dev.to/a/post'] });
-  assert.deepEqual(links.map((l) => [l.kind, l.host, l.icon]), [['video', 'youtu.be', 'youtube'], ['try', 'demo.example.com', 'link'], ['read', 'dev.to', 'read'], ['devpost', 'relate.devpost.com', 'devpost']]);
-  assert.equal(projectLinks({ videoUrl: 'https://vimeo.com/1' })[0].icon, 'play');
+  const links = projectLinks({ events: [{ id: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' }], videos: ['https://youtu.be/abc'], links: ['https://www.demo.example.com/app'], publications: ['https://dev.to/a/post'] });
+  assert.deepEqual(links.map((l) => [l.kind, l.host, l.icon]), [['video', 'youtu.be', 'youtube'], ['try', 'demo.example.com', 'link'], ['read', 'dev.to', 'read'], ['event', 'relate.devpost.com', 'devpost']]);
+  assert.equal(projectLinks({ videos: ['https://vimeo.com/1'] })[0].icon, 'play');
+  assert.deepEqual(projectLinks({ events: [{ id: 'x', url: '' }] }), [], 'an entry with no page of its own draws no link');
 });

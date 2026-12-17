@@ -39,14 +39,22 @@ reader (below); and a line saying the page is generated, the project is its auth
 report it. The badges and the theme are not sections of the page: a project wears the same badge, name,
 repository, description, theme and GitHub mark in a row of the long list, on a card and on its stage.
 
-**Our own facts about a project** are properties of the project in the graph, beside GitHub's, and nothing
-refreshes them: `devpostUrl`, `videoUrl` and `links` (where to try it) come from an event's Devpost export
-(`npm run projects -- devpost <export.csv>`, which reads the public columns only and adds an entry whose
-repository is not stored as a curated app), and `publications`, a list of addresses of anything linkable
-to read (a blog post, a paper), is set by hand (`set <owner/name> publications=<url>,<url>`). The page's
-section lists the video first (with the YouTube mark when it is one), then the places to try it, the
-publications and the Devpost entry. An event's category also admits any project with a Devpost page,
-whatever its tags and dates.
+**Our own facts about a project** are in the graph beside GitHub's, and nothing refreshes them. They are all
+addresses, so no platform is a field of its own: `videos`, `publications` and `links` (where to try it) are
+lists of addresses on the project, and taking part in an event is an edge,
+`(:Project)-[:PARTICIPATED_IN {url}]->(:Event {id})`, whose `url` is the entry's page. The page's section lists
+the videos first, then the places to try it, the publications and the entries in events, and draws each mark
+and label from where the address goes (the YouTube mark for a YouTube video, "The Devpost entry" for Devpost).
+They are set by hand (`set <owner/name> videos=<url>,<url>`, `links=`, `publications=`; `participate
+<owner/name> <event> [url]`) or from an event's Devpost export (`devpost <export.csv> <event>`, which reads the
+public columns only, records each submission as an entry and adds a repository that is not stored as a curated
+app). Beside `links` and the repository's own address, nothing is a special case.
+
+**An event's category holds the projects that took part in it, by that edge and nothing else.** A tag and a
+creation date only suggest an entry, and a suggestion is not a fact: ADR-0080's topic selection and ADR-0081's
+window no longer admit a project to an event's category, and `topics` and `created` leave the category
+definition. A project is indexed when it took part in an event. A winner is shown on its event's page
+whether or not it is recorded as an entry, so a prize is never lost to a missing edge.
 
 **GitHub is never more than one click.** The stage carries the GitHub mark in its top-right corner,
 before anything else on the page, and the same link closes the page. The page has no interstitial, no sign-in and no script

@@ -4,17 +4,20 @@ import { readFileSync } from 'node:fs';
 import { readSubmissions } from './projects-devpost.ts';
 import { runQuery, transaction } from './projects-queries.ts';
 import { contentKey, type Store } from './projects-store.ts';
-import { AWARDS, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
+import { AWARDS, CATEGORIES, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
 
 export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   add <owner/name> --kind integration|tool|app [--note "how it supports relate"] [--docs <url>] [--fork <owner/fork>]
                                         add a repository on purpose, read from GitHub (updates it if stored); a fork
                                         that maintains the integration is added with it as one entry
-  devpost <export.csv>                  read a Devpost export (its public columns only): each submission's Devpost page, video and
-                                        places to try it go on its repository, and a repository not stored is added as an app
+  devpost <export.csv> <event>          read a Devpost export (its public columns only): each submission's repository takes part in
+                                        the event (its Devpost page on the edge), and gets its video and places to try it; a
+                                        repository not stored is added as an app
+  participate <owner/name> <event> [url]  record that a project took part in an event, with the address of its entry
+  unparticipate <owner/name> <event>    take it out
   list [--only shown|hidden|pending|excluded|curated|official]   the stored projects (default: shown)
   show <owner/name>                     one project's fields and edges
-  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, publications=<url>,<url>; note, docs, description (an added project only)
+  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, videos=, links=, publications= (each <url>,<url>); note, docs, description (an added project only)
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
@@ -31,6 +34,8 @@ export class UsageError extends Error {}
 const NAME = /^[\w.-]+\/[\w.-]+$/;
 const ONLY = ['shown', 'hidden', 'pending', 'excluded', 'curated', 'official'];
 const REFRESH_OWNED = 'url, stars, pushedAt, createdAt, language, topics, and for a discovered project the description';
+
+const eventId = (id?: string): string => CATEGORIES.find((c) => c.event === id)?.event ?? (() => { throw new UsageError(`the event is one of ${CATEGORIES.map((c) => c.event).join(', ')}`); })();
 
 const awardDef = (id?: string) => AWARDS.find((d) => d.id === id) ?? (() => { throw new UsageError(`the award is one of ${AWARDS.map((d) => d.id).join(', ')}`); })();
 
@@ -68,7 +73,9 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
       return [`added ${upstream}${fork ? ` with its fork ${stored(fork.fullName)}` : ''} as ${kind}: listed now, and reviewed for themes by the next refresh`];
     }
     case 'devpost': {
-      if (!a.name) throw new UsageError('devpost needs the path of a Devpost export');
+      if (!a.name) throw new UsageError('devpost needs the path of a Devpost export and an event');
+      const event = eventId(a.rest[0]);
+      runQuery(store, 'schema-event');
       const { submissions, skipped } = readSubmissions(readFileSync(a.name, 'utf8'));
       const missing = submissions.filter((s) => !find(store, s.fullName));
       const added = new Map<string, Project>();
@@ -88,11 +95,27 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           }
           const fullName = r?.fullName ?? find(store, s.fullName)?.fullName;
           if (!fullName) continue;
-          run('set-devpost', { fullName, devpostUrl: s.devpostUrl, videoUrl: s.videoUrl, links: s.links });
+          run('participate', { fullName, event, url: s.entryUrl });
+          run('set-videos', { fullName, videos: s.videos });
+          run('set-links', { fullName, links: s.links });
           set++;
         }
       });
-      return [`${set} of ${submissions.length} submissions set (${skipped} rows had no GitHub repository)`, `${added.size} repositories added as apps; they are reviewed for themes by the next refresh`, ...failed.map((f) => `not added: ${f}`)];
+      return [`${set} of ${submissions.length} submissions recorded as entries of ${event} (${skipped} rows had no GitHub repository)`, `${added.size} repositories added as apps; they are reviewed for themes by the next refresh`, ...failed.map((f) => `not added: ${f}`)];
+    }
+    case 'participate': {
+      const cur = must(store, needName(a));
+      const event = eventId(a.rest[0]);
+      const url = a.rest[1] ?? '';
+      if (url && !/^https?:\/\/\S+$/.test(url)) throw new UsageError('the entry is a web address');
+      runQuery(store, 'schema-event');
+      runQuery(store, 'participate', { fullName: cur.fullName, event, url });
+      return [`${cur.fullName} took part in ${event}`];
+    }
+    case 'unparticipate': {
+      const cur = must(store, needName(a));
+      runQuery(store, 'unparticipate', { fullName: cur.fullName, event: eventId(a.rest[0]) });
+      return [`${cur.fullName} did not take part in ${eventId(a.rest[0])}`];
     }
     case 'list': {
       const only = a.only ?? 'shown';
@@ -128,11 +151,11 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           if (cur.source !== 'curated') throw new UsageError(`${field} is for an added project; ${cur.fullName} was not added on purpose`);
           if (field === 'note') runQuery(store, 'set-note', { fullName: cur.fullName, note: value || null });
           else runQuery(store, 'set-docs', { fullName: cur.fullName, docsUrl: value || null });
-        } else if (field === 'publications') {
+        } else if (field === 'publications' || field === 'videos' || field === 'links') {
           const urls = value.split(',').map((u) => u.trim()).filter(Boolean);
           const bad = urls.filter((u) => !/^https?:\/\/\S+$/.test(u));
-          if (bad.length) throw new UsageError(`publications are web addresses, comma-separated; not ${bad.join(', ')}`);
-          runQuery(store, 'set-publications', { fullName: cur.fullName, publications: urls });
+          if (bad.length) throw new UsageError(`${field} are web addresses, comma-separated; not ${bad.join(', ')}`);
+          runQuery(store, `set-${field}`, { fullName: cur.fullName, [field]: urls });
         } else if (field === 'themes') {
           const themes = value.split(',').map((t) => t.trim()).filter(Boolean);
           const bad = themes.filter((t) => !THEME_IDS.includes(t));
@@ -142,7 +165,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
             run('pin-themes-clear', { fullName: cur.fullName });
             if (themes.length) run('pin-themes-add', { fullName: cur.fullName, themes });
           });
-        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
+        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, videos, links, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
         out.push(`set ${field} of ${cur.fullName}`);
       }
       return out;

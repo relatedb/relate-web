@@ -18,10 +18,10 @@ export const projectPath = (fullName: string): string => `/projects/@${fullName.
 
 /**
  * Whether the page is indexed and in the sitemap (ADR-0085): the project's own, a curated one, an entry of
- * an event (it has its Devpost page: someone checked it in), or one that holds an award. The rest are
+ * an event (someone recorded it as taking part), or one that holds an award. The rest are
  * reachable by link only, so several hundred thin pages do not outrank the repositories for their own names.
  */
-export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'devpostUrl'>): boolean => !!p.official || p.source === 'curated' || !!p.devpostUrl || (p.awards?.length ?? 0) > 0;
+export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'events'>): boolean => !!p.official || p.source === 'curated' || (p.events?.length ?? 0) > 0 || (p.awards?.length ?? 0) > 0;
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 /**
@@ -41,25 +41,30 @@ export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' 
   return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a) };
 }
 
-export type LinkKind = 'video' | 'devpost' | 'try' | 'read';
+export type LinkKind = 'video' | 'try' | 'read' | 'event';
 export interface PageLink { kind: LinkKind; href: string; /** What the link says it is. */ label: string; /** Where it goes: the site's name, to read before following it. */ host: string; /** Which mark to draw. */ icon: 'youtube' | 'play' | 'devpost' | 'link' | 'read' }
 
 const hostOf = (href: string): string => new URL(href).hostname.replace(/^www\./, '');
+const is = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`);
 
 /**
- * The places a project's page sends a reader besides its repository, in the order to read them: the demo
- * video, the places to try it, what has been written about it, and its entry on Devpost. Only what the
- * store holds; a project with none has no such section.
+ * The places a project's page sends a reader besides its repository, in the order to read them: its demo
+ * videos, the places to try it, what has been written about it, and its entries in events. Every one is an
+ * address; the mark and the words come from where it goes, so no platform is a field of its own.
  */
-export function projectLinks(p: Pick<Project, 'videoUrl' | 'links' | 'publications' | 'devpostUrl'>): PageLink[] {
+export function projectLinks(p: Pick<Project, 'videos' | 'links' | 'publications' | 'events'>): PageLink[] {
   const out: PageLink[] = [];
-  if (p.videoUrl) {
-    const host = hostOf(p.videoUrl);
-    out.push({ kind: 'video', href: p.videoUrl, label: 'Watch the demo', host, icon: /(^|\.)youtu(\.be|be\.com)$/.test(host) ? 'youtube' : 'play' });
+  for (const href of p.videos ?? []) {
+    const host = hostOf(href);
+    out.push({ kind: 'video', href, label: 'Watch the demo', host, icon: is(host, 'youtube.com') || host === 'youtu.be' ? 'youtube' : 'play' });
   }
   for (const href of p.links ?? []) out.push({ kind: 'try', href, label: 'Try it', host: hostOf(href), icon: 'link' });
   for (const href of p.publications ?? []) out.push({ kind: 'read', href, label: 'Read', host: hostOf(href), icon: 'read' });
-  if (p.devpostUrl) out.push({ kind: 'devpost', href: p.devpostUrl, label: 'The Devpost entry', host: hostOf(p.devpostUrl), icon: 'devpost' });
+  for (const e of p.events ?? []) {
+    if (!e.url) continue;
+    const host = hostOf(e.url);
+    out.push({ kind: 'event', href: e.url, label: is(host, 'devpost.com') ? 'The Devpost entry' : 'The entry', host, icon: is(host, 'devpost.com') ? 'devpost' : 'link' });
+  }
   return out;
 }
 

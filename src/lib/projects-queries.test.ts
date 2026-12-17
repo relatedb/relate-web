@@ -121,6 +121,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'link-topics': { fullName: 'a/plain', topics: ['x'] },
   'link-fork': { fullName: 'c/added', fork: 'a/plain' },
   list: {},
+  participate: { fullName: 'a/plain', event: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' },
   'pin-themes-add': { fullName: 'a/plain', themes: ['media'] },
   'pin-themes-clear': { fullName: 'a/plain' },
   'ranked-activity': { official: false },
@@ -130,9 +131,10 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'refresh-day': {},
   remove: { fullName: 'c/added' },
   'remove-fork': { fullName: 'u/framework' },
-  'schema-award': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
+  'schema-award': {}, 'schema-event': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
-  'set-devpost': { fullName: 'a/plain', devpostUrl: 'https://relate.devpost.com/submissions/1-x', videoUrl: null, links: [] },
+  'set-links': { fullName: 'a/plain', links: ['https://example.com/app'] },
+  'set-videos': { fullName: 'a/plain', videos: ['https://youtu.be/abc'] },
   'set-docs': { fullName: 'c/added', docsUrl: null },
   'set-kind': { fullName: 'a/plain', kind: 'tool' },
   'set-note': { fullName: 'c/added', note: null },
@@ -143,6 +145,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'theme-counts': {},
   'to-review': {},
   'touch-refresh': { at: '2026-12-02' },
+  unparticipate: { fullName: 'a/plain', event: 'hackathon-26' },
   unaward: { fullName: 'a/shown', award: 'hackathon-26-first' },
   'unlist-missing': { names: ['a/shown'] },
   unthemed: {},
@@ -281,33 +284,18 @@ test('award warns when the project is not shown, and a refresh leaves awards alo
   assert.deepEqual(ranked(store, 'stars').find((p) => p.fullName === 'a/shown')?.awards, ['hackathon-26-first']);
 });
 
-test('ranked takes a topic scope, matching any of the topics case-insensitively', async () => {
-  const store = openStore(':memory:');
-  const tagged = (n: string, topics: string[]) => ({ ...repo(n), topics });
-  upsert(store, select([tagged('a/x', ['relate', 'relate-neo4j-hackathon']), tagged('a/y', ['relate', 'Hackathon']), tagged('a/z', ['relate'])]), '2026-11-27');
-  applyVerdicts(store, ['a/x', 'a/y', 'a/z'].map((n) => ok(n)), '2026-11-27');
-  const names = (t?: string[]) => ranked(store, 'stars', 'community', t).map((p) => p.fullName).sort();
-  assert.deepEqual(names(), ['a/x', 'a/y', 'a/z']);
-  assert.deepEqual(names(['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon']), ['a/x', 'a/y']);
-  assert.deepEqual(names(['nothing']), []);
-});
-
-test('ranked takes a creation window that also admits a project without a topic, by UTC day, ends included', async () => {
-  const store = openStore(':memory:');
-  const made = (n: string, created_at?: string, topics = ['relate']) => ({ ...repo(n), topics, created_at });
-  upsert(store, select([
-    made('a/tagged', '2026-09-01T00:00:00Z', ['relate', 'hackathon']),
-    made('a/first-day', '2026-11-11T00:00:00Z'),
-    made('a/last-day', '2026-12-12T23:59:59Z'),
-    made('a/before', '2026-11-10T23:59:59Z'),
-    made('a/after', '2026-12-13T00:00:00Z'),
-    made('a/unknown'),
-  ]), '2026-12-10');
-  applyVerdicts(store, ['a/tagged', 'a/first-day', 'a/last-day', 'a/before', 'a/after', 'a/unknown'].map((n) => ok(n)), '2026-12-10');
-  const window = { from: '2026-11-11', to: '2026-12-12' };
-  const names = (w?: typeof window) => ranked(store, 'stars', 'community', ['hackathon'], w).map((p) => p.fullName).sort();
-  assert.deepEqual(names(), ['a/tagged']);
-  assert.deepEqual(names(window), ['a/first-day', 'a/last-day', 'a/tagged']);
+test('ranked takes an event: only the projects recorded as taking part, whatever their tags and dates, and their entry address comes with them', async () => {
+  const store = await fixture();
+  assert.deepEqual(ranked(store, 'stars', 'community', 'hackathon-26').map((p) => p.fullName), []);
+  await verb(store, 'participate', 'a/shown', { rest: ['hackathon-26', 'https://relate.devpost.com/submissions/1-x'] });
+  await verb(store, 'participate', 'a/plain', { rest: ['hackathon-26'] });
+  const entries = ranked(store, 'stars', 'community', 'hackathon-26');
+  assert.deepEqual(entries.map((p) => [p.fullName, p.events]).sort(), [['a/plain', [{ id: 'hackathon-26', url: '' }]], ['a/shown', [{ id: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' }]]]);
+  assert.deepEqual(ranked(store, 'stars', 'community', 'another-event'), []);
+  await assert.rejects(verb(store, 'participate', 'a/shown', { rest: ['not-an-event'] }), /the event is one of/);
+  await verb(store, 'unparticipate', 'a/plain', { rest: ['hackathon-26'] });
+  assert.deepEqual(ranked(store, 'stars', 'community', 'hackathon-26').map((p) => p.fullName), ['a/shown']);
+  assert.equal(ranked(store, 'stars').find((p) => p.fullName === 'a/plain')?.events?.length, 0);
 });
 
 test('winnersOf places a project by its best award, once, whatever its topics', async () => {

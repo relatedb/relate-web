@@ -5,8 +5,9 @@
 export interface Submission {
   /** The repository as owner/name, as the submitter wrote it. */
   fullName: string;
-  devpostUrl: string;
-  videoUrl: string | null;
+  /** The submission's page on Devpost: the address of the entry. */
+  entryUrl: string;
+  videos: string[];
   /** Where to try it: not the repository, not the video. */
   links: string[];
 }
@@ -68,9 +69,9 @@ export function readSubmissions(csv: string): { submissions: Submission[]; skipp
     if (!fullName || !devpostUrl) { skipped++; continue; }
     if (seen.has(fullName.toLowerCase())) continue;
     seen.add(fullName.toLowerCase());
-    const videoUrl = web(r[at.video] ?? '');
-    const links = (r[at.tryIt] ?? '').split(/[\s,]+/).map(web).filter((u): u is string => !!u && repoOf(u)?.toLowerCase() !== fullName.toLowerCase() && u !== videoUrl);
-    submissions.push({ fullName, devpostUrl, videoUrl, links: [...new Set(links)] });
+    const video = web(r[at.video] ?? '');
+    const links = (r[at.tryIt] ?? '').split(/[\s,]+/).map(web).filter((u): u is string => !!u && repoOf(u)?.toLowerCase() !== fullName.toLowerCase() && u !== video);
+    submissions.push({ fullName, entryUrl: devpostUrl, videos: video ? [video] : [], links: [...new Set(links)] });
   }
   return { submissions, skipped };
 }
