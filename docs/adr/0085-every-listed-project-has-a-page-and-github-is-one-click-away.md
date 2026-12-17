@@ -1,4 +1,4 @@
-# ADR-0086: Every listed project has a page, and GitHub is one click from every place it is named
+# ADR-0085: Every listed project has a page, and GitHub is one click from every place it is named
 
 Status: Proposed
 
@@ -26,7 +26,7 @@ cards. A project that is hidden or excluded has none.
 
 **An owner is always written with its `@`, and has a page too: `/projects/@<owner>/`**, which lists the
 projects that owner has listed, in the same template, with the GitHub mark to the account. A GitHub login
-cannot contain `@`, so no owner can take the address of a theme (ADR-0085), an event or any other page of
+cannot contain `@`, so no owner can take the address of a theme (ADR-0086), an event or any other page of
 ours, whatever it is called; the pages we name never begin with it, which a test holds. The convention is
 the one package registries use for a scope (`@scope/package`). The cost is that `/projects/<owner>/<repo>/`
 without the `@` is not an address. A project page and an owner page carry a breadcrumb
@@ -35,7 +35,7 @@ without the `@` is not an address. A project page and an owner page carry a brea
 **The page is made of data, in this order:** the stage (owner above, repository as the title, the
 description or the review's sentence, stars, language and last push); the awards it holds, each with its
 badge; the themes it is filed under, each a link to that theme's page when
-one is listed (ADR-0085); a rail of projects that share a theme, most starred first; and a line saying the
+one is listed (ADR-0086); a rail of projects that share a theme, most starred first; and a line saying the
 page is generated, the project is its author's, and an issue can report it.
 
 **GitHub is never more than one click.** The stage carries the GitHub mark in its top-right corner,
@@ -61,7 +61,7 @@ not outrank the repository for its own name.
 - **The name goes to GitHub in the long list, and a "Page" link to ours.** Fastest to the star. Rejected:
   one name that leads two places by context is confusing, and a text link for the page reads as an
   afterthought; the mark is a recognisable way to the repository from anywhere.
-- **Pages only for winners.** Least to build. Rejected: a theme page (ADR-0085) features projects that
+- **Pages only for winners.** Least to build. Rejected: a theme page (ADR-0086) features projects that
   hold no award, and a rule by data is the same code.
 - **Show the README on the page.** The richest page. Rejected: it copies the author's text, needs the
   store to keep it, and sends readers away from the repository that has the live version.

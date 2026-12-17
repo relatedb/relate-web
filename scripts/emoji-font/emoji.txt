@@ -13,7 +13,7 @@
 # Data, graphs and finding things
 🕸️ 🔗 🧠 🧬 📊 📈 🗺️ 🧭 🗂️ 📚 📖 🔎 🔦 🔭 🔬 🧵 🪢
 
-# The fifteen themes (ADR-0085): Code, Memory, Guardrails, Security, Compliance, Research, Health,
+# The fifteen themes (ADR-0086): Code, Memory, Guardrails, Security, Compliance, Research, Health,
 # Business, Operations, Teams, Learning, Culture, Civic, Life, Graphs
 🛡️ 🔐 🔒 ⚖️ 🩺 🫀 💼 🚚 👥 🎓 🎭 🎮 🕹️ 🏛️ 🏡 🧳
 
