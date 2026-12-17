@@ -160,3 +160,4 @@ Copy `template.md`.
 | [0080](0080-event-collections-and-awards-on-projects.md) | Events are collections selected by topic, and awards are badges on projects | Proposed |
 | [0081](0081-event-categories-also-admit-projects-created-in-the-event-window.md) | Event categories also admit projects created in the event's window | Proposed |
 | [0082](0082-setup-prompt-installs-in-reviewable-steps.md) | The setup prompt installs in reviewable steps and says what to do when one is refused | Proposed |
+| [0083](0083-cookiebot-is-the-consent-banner.md) | Cookiebot is the consent banner | Proposed |

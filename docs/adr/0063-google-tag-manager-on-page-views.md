@@ -57,3 +57,8 @@ embedding-model download in the docs is unchanged and remains a user-initiated r
 - A preview build (`PUBLIC_INDEXABLE=false`) loads no third-party script and shows no banner.
 - A page that bypasses `Base.astro` must include the loader and the banner itself.
 - The container ID is in the loader; changing containers is a one-line change.
+
+## Later references
+
+- Amended by ADR-0083: Cookiebot replaces the banner and the stored choice; the
+  container still loads only after consent.
