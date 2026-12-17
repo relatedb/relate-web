@@ -47,7 +47,7 @@
 .lp-card-art > h3 { position: static; z-index: auto; }
 .lp-card h3 { font: 500 clamp(20px, 2vw, 26px) / 1.15 var(--font); letter-spacing: -.025em; overflow-wrap: anywhere; margin-top: auto; padding-top: 28px; }
 .lp-card h3 a { color: var(--ink); text-decoration: none; }
-.lp-card h3 a::after { content: ''; position: absolute; inset: 0; z-index: 0; } /* the whole card is the link; the details below stay clickable */
+.lp-card h3 a::after { content: ''; position: absolute; inset: 0; z-index: 0; } /* the whole card is the link; the badge and the GitHub button stay clickable */
 .lp-card:hover h3 a { text-decoration: underline; text-underline-offset: 4px; }
 .lp-blurb { color: var(--ink); opacity: .82; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -55,10 +55,6 @@
 .lp-card-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; background: color-mix(in srgb, var(--tint) 34%, var(--surface-2)); }
 .lp-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font: 400 13px/18px var(--mono); color: var(--ink); }
 .lp-view { flex: none; padding: 5px 16px; border-radius: 999px; background: var(--ink); color: var(--surface-0) !important; font: 600 13px/20px var(--font); text-decoration: none; }
-.lp-details { position: relative; z-index: 1; padding: 10px 22px 14px; background: var(--surface-2); font-size: 13px; }
-.lp-details summary { cursor: pointer; color: var(--ink-muted); }
-.lp-details pre { margin: 6px 0 10px; overflow-x: auto; }
-.lp-details-img { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 0; }
 
 /* Layout: the podium. The first place is raised in the middle; a phone gets the places in order. */
 .lp-section[data-layout='podium'] .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
@@ -78,8 +74,7 @@
 .lp-section[data-layout='grid'] .lp-card-art { min-height: 0; padding: 16px 18px 14px; }
 .lp-section[data-layout='grid'] .lp-card h3 { padding-top: 10px; font-size: 17px; }
 .lp-section[data-layout='grid'] .lp-card-foot { padding: 9px 18px; }
-.lp-section[data-layout='grid'] .lp-details { padding: 8px 18px 12px; }
-
+.lp-section[data-layout='grid'] 
 @media (max-width: 820px) {
   .lp-hero { grid-template-columns: 1fr; }
   .lp-art { max-width: 240px; order: -1; justify-self: start; }
@@ -98,7 +93,7 @@
   }
 }
 
-/* A project's own page (ADR-0087): the awards it holds, with the badge to embed. */
+/* A project's own page (ADR-0087): the awards it holds, each with its badge. */
 .lp-awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .lp-awards li { padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
 .lp-awards img { height: 28px; width: auto; }

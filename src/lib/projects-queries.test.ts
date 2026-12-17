@@ -333,13 +333,12 @@ test('eventSections: the places are the podium, a few of one award a rail, many 
   const store = await fixture();
   await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-community-choice'] });
   const sections = heroSections(winnersOf(ranked(store, 'stars'), 'hackathon-26'), 'hackathon-26');
-  const landing = eventSections(sections, 'hackathon-26', 'Relate Hackathon 2026', '/projects/hackathon-26/');
+  const landing = eventSections(sections, 'hackathon-26', 'Relate Hackathon 2026');
   assert.deepEqual(landing.map((s) => [s.id, s.layout]), [['winners', 'podium'], ['community-choice', 'rail']]);
   const first = landing[0].groups[0].cards[0];
   assert.equal(first.glyph, '1');
   assert.equal(first.tone, 'brand');
   assert.match(first.badge!.src, /\.compact\.svg$/);
-  assert.equal(first.details!.items[0].code.length, 2);
   assert.deepEqual(landing[1].groups[0].cards.map((c) => c.tone), ['success']);
   const category = { id: 'e', label: 'E', description: 'd', topics: [], event: 'hackathon-26', listed: false };
   assert.equal(landingHero(category, { awards: 0, projects: 5 }), undefined);

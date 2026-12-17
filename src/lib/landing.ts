@@ -24,8 +24,6 @@ export interface LandingCard {
   /** Plain labels under the blurb (the project's themes). */
   chips: { label: string; emoji?: string }[];
   badge?: { src: string; alt: string };
-  /** A disclosure under the foot: pictures, each with the text that makes it (the award's badge and its Markdown). */
-  details?: { summary: string; items: { images: string[]; code: string[] }[] };
 }
 
 /**

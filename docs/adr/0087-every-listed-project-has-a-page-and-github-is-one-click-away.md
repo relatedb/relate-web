@@ -26,7 +26,7 @@ cards. A project that is hidden or excluded has none.
 
 **The page is made of data, in this order:** the stage (owner above, repository as the title, the
 description or the review's sentence, stars, language and last push); the awards it holds, each with its
-badge and the Markdown to embed it; the themes it is filed under, each a link to that theme's page when
+badge; the themes it is filed under, each a link to that theme's page when
 one is listed (ADR-0086); a rail of projects that share a theme, most starred first; and a line saying the
 page is generated, the project is its author's, and an issue can report it.
 

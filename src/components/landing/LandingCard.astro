@@ -25,15 +25,4 @@ const { card } = Astro.props;
     <p class="lp-facts">{card.facts.map((f) => <span>{f}</span>)}</p>
     <a class="lp-view" href={card.github} rel="noopener" aria-label={`View ${card.title} on GitHub`}>GitHub<span aria-hidden="true">&nbsp;&#8599;</span></a>
   </div>
-  {card.details && (
-    <details class="lp-details">
-      <summary>{card.details.summary}</summary>
-      {card.details.items.map((it) => (
-        <>
-          <p class="lp-details-img">{it.images.map((src) => <img src={src} alt="" height="28" loading="lazy" />)}</p>
-          {it.code.map((c) => <pre><code>{c}</code></pre>)}
-        </>
-      ))}
-    </details>
-  )}
 </li>

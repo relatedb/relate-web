@@ -3,7 +3,7 @@
 // page carries no duplicate list).
 import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
 import { projectPath } from './project-page.ts';
-import { badgePath, badgeText, embedMarkdown } from './badges.ts';
+import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
 
@@ -62,7 +62,7 @@ const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 
 /** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
-export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge' | 'details'>> & { tone: LandingTone }): LandingCard {
+export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge'>> & { tone: LandingTone }): LandingCard {
   return {
     id: p.fullName,
     title: p.fullName,
@@ -85,7 +85,7 @@ const toneOfSection = (id: string): LandingTone => (id === 'community-choice' ? 
  * An event's hero sections as a landing page's: the ranked places as the podium, a named award with a
  * few holders as a rail, one with many as a grid. The place's number and badge come from its award.
  */
-export function eventSections(sections: HeroSection[], event: string, eventLabel: string, page: string): LandingSection[] {
+export function eventSections(sections: HeroSection[], event: string, eventLabel: string): LandingSection[] {
   return sections.map((sec) => ({
     id: sec.id,
     title: sec.title,
@@ -101,13 +101,6 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
           tone: best.rank ? PLACE_TONES[Math.min(best.rank, 3) - 1] : toneOfSection(sec.id),
           glyph: best.rank ? String(best.rank) : undefined,
           badge: { src: `${badgePath(best.id, p.fullName)}.compact.svg`, alt: `${eventLabel}: ${badgeText(best, event).message}` },
-          details: {
-            summary: 'Badge for the README',
-            items: held.map((d) => ({
-              images: [`${badgePath(d.id, p.fullName)}.svg`, `${badgePath(d.id, p.fullName)}.compact.svg`],
-              code: [embedMarkdown(d, eventLabel, p.fullName, page), embedMarkdown(d, eventLabel, p.fullName, page, true)],
-            })),
-          },
         });
       }),
     })),

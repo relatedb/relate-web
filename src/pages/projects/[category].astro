@@ -24,7 +24,7 @@ const winners = category.event ? winnersOf(everyone, category.event) : [];
 const sections = category.event ? heroSections(winners, category.event) : [];
 // A category with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
 const hero = landingHero(category, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: members.length });
-const landing = hero ? eventSections(sections, category.event ?? '', category.label, `/projects/${category.id}/`) : [];
+const landing = hero ? eventSections(sections, category.event ?? '', category.label) : [];
 const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)), category.created);
 const total = members.length;
 const refreshed = fetchedAt(store);
