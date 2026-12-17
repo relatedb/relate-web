@@ -8,7 +8,7 @@ import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText } from '../../../lib/badges.ts';
 import { cardOf } from '../../../lib/projects-page.ts';
-import { KIND_EMOJI, PAGE_EMOJI, eventPath, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
 
@@ -22,7 +22,7 @@ export function getStaticPaths() {
 }
 
 const { p, everyone } = Astro.props;
-const [owner, name] = p.fullName.split('/');
+const named = displayName(p);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
@@ -30,10 +30,11 @@ const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ?
 const held = (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99));
 
 const hero: Hero = {
-  kicker: `${owner} · ${kindLabel}`,
+  // The repository's full name stays in view, under the project's own name.
+  kicker: `${p.fullName} · ${kindLabel}`,
   emoji: KIND_EMOJI[p.kind ?? 'app'],
-  title: name,
-  lede: p.description || p.summary || 'A project built with relate.',
+  title: named.name,
+  lede: named.blurb || 'A project built with relate.',
   stats: [
     ...(p.stars > 0 ? [{ value: p.stars.toLocaleString('en-US'), label: p.stars === 1 ? 'star' : 'stars' }] : []),
     ...(p.language ? [{ value: p.language, label: 'language' }] : []),
@@ -49,14 +50,14 @@ const sections: Section[] = related.length
       id: 'related',
       title: 'Projects like this',
       emoji: PAGE_EMOJI.related,
-      blurb: `They share a theme with ${name}.`,
+      blurb: `They share a theme with ${named.name}.`,
       layout: 'rail',
       groups: [{ cards: related.map((r) => cardOf(r.p, { eyebrow: `${themeEmoji.get(r.theme)} ${themeLabel.get(r.theme)}`, tone: 'brand' })) }],
     }]
   : [];
 ---
 <Base
-  title={`${p.fullName}: a project built with relate`}
+  title={`${named.name} (${p.fullName}): a project built with relate`}
   description={`${p.description || p.summary || p.fullName}`.slice(0, 200)}
   path={projectPath(p.fullName)}
   noindex={!indexable(p)}
