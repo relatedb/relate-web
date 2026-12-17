@@ -13,12 +13,17 @@
    the signed `extensions.json` pair to an extension release
    (`relate-extensions-<name>-<X.Y.Z>`). Signing happens upstream only.
 2. Upstream sends `repository_dispatch` `relate-release` to this repo with
-   `{"kind": "cli"|"extension", "tag": "..."}`, using `RELATE_WEB_DISPATCH_TOKEN`.
+   `{"kind": "cli"|"extension", "tag": "..."}` (and `"announce": true` for a
+   core release from `release.yml`, omitted on manual backfills), using
+   `RELATE_WEB_DISPATCH_TOKEN`.
 3. `deploy-cf.yml` runs on it. Before the build they run
    `scripts/fetch-discovery.sh`, which pulls the newest release's files
    (newest by publish date, never by the poke's tag), checks them and writes
    them into `public/`. The deploy then publishes `dist/`. No pull request, no
-   review: a release is never held up by the website.
+   review: a release is never held up by the website. When `kind == 'cli'` and
+   `announce == true`, the post-deploy `announce` job then dispatches
+   `relatedb/relate`'s `slack-announce.yml` with `RELATE_ANNOUNCE_TOKEN`
+   (ADR-0084; skips with a notice when unset).
 4. Separately, a `cli` poke also runs `engine-release.yml`, which opens a
    reviewed pull request for the docs, WASM and skill refresh. It does not gate
    the files above.
@@ -69,7 +74,10 @@ or the summary it writes. Messages come from `scripts/fetch-discovery.sh`.
 | `no pinned SIGNING_KEY in install.sh to verify extensions.json` | Same, hit from the extensions step. | As above. |
 | `extensions.json.sig … does not verify` | Signed with a different key or namespace, or the pair is mismatched. | Do not bypass. Backfill `publish-extensions-json` upstream. Known: the pre-release seed `.sig` verifies only under the old `cypherlite-release` namespace. |
 | `… is not JSON` | Corrupt asset. | Backfill upstream. |
-| `RELATE_UPSTREAM_TOKEN is not set: using the checked-in …` (notice) | Fetch was skipped; the seed copies were deployed. Fine pre-launch. | Set the token. At launch set repo variable `RELATE_DISCOVERY_REQUIRED=true` so this fails instead of skipping. |
+
+Every production deploy fetches live discovery files using
+`RELATE_UPSTREAM_TOKEN` (falling back to `github.token`, since upstream is
+public), so subsequent pushes to `main` never revert to checked-in seed copies.
 
 A deploy that races a release (a push to `main` lands after the release but
 before upstream attaches the files) fails closed with the "no assets" message;
