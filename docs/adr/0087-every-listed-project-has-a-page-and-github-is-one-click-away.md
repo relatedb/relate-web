@@ -7,7 +7,7 @@ Date: 2026-12-17
 ## Context
 
 `/projects/` and its category pages (ADR-0079, ADR-0080) send a visitor straight to a repository: a
-project's name is a link to GitHub. That is right for the long list. It leaves nowhere to say more about
+project's name is a link to GitHub. It leaves nowhere to say more about
 a project that earned it (an award, a place in a theme, the projects like it), nowhere to share that is
 ours rather than GitHub's, and no address for a winner's badge to point at. The landing template
 (ADR-0080) draws cards that could lead to such a page.
@@ -32,12 +32,13 @@ page is generated, the project is its author's, and an issue can report it.
 
 **GitHub is never more than one click.** The stage's first button is "Open on GitHub", before anything
 else on the page, and the same link closes it. The page has no interstitial, no sign-in and no script
-needed to reach it. Where a project is named elsewhere the rule is by how many there are:
+needed to reach it. Wherever a project is named, its name goes to its page and the GitHub mark beside it goes to the
+repository:
 
-- In a list of hundreds (`/projects/`, the full list of a category) the name still goes to GitHub, and a
-  quiet "Page" link beside the facts goes to ours.
-- In a curated place of a few (a hero's podium, rail or grid; featured projects) the card goes to our
-  page, and its foot has a "View on GitHub" button. These are projects we chose to say something about.
+- In a list (`/projects/`, the full list of a category) the name goes to our page, and a GitHub mark at
+  the end of the row's facts goes to the repository.
+- On a card (a hero's podium, rail or grid; featured projects) the card goes to our page, and its foot
+  has a GitHub button.
 - A badge in a README points at the project's page, where the award is explained.
 
 **Only some pages are indexed.** A page is indexable and in the sitemap when the project is official,
@@ -49,8 +50,9 @@ not outrank the repository for its own name.
 
 - **No pages: link only to GitHub.** Nothing new to build. Rejected: awards, related projects and a
   shareable address have no home.
-- **Every card goes to our page.** Consistent, and best for our traffic. Rejected: it adds a hop to the
-  star, and the long list is used to reach repositories.
+- **The name goes to GitHub in the long list, and a "Page" link to ours.** Fastest to the star. Rejected:
+  one name that leads two places by context is confusing, and a text link for the page reads as an
+  afterthought; the mark is a recognisable way to the repository from anywhere.
 - **Pages only for winners.** Least to build. Rejected: a theme page (ADR-0086) features projects that
   hold no award, and a rule by data is the same code.
 - **Show the README on the page.** The richest page. Rejected: it copies the author's text, needs the
@@ -66,5 +68,5 @@ not outrank the repository for its own name.
 - A person can remove a page with the existing exclude. The page's own link to report it is an issue.
 - The badge address and its Markdown change to the project's page once this lands (ADR-0080 amended).
 - Still open: whether a project's author can ask for their page to be indexed, a graph of a project's
-  neighbours on the page (the site's own engine can draw it), and whether the long list's "Page" link
-  is worth its weight.
+  neighbours on the page (the site's own engine can draw it), and whether the long list sends fewer
+  visitors to GitHub now that its names lead to our pages.

@@ -6,6 +6,7 @@
 import { HERO_MASCOT } from '../lib/home/brand-art.ts';
 import { HERO, installTabs, setupPrompt, type InstallTab } from '../lib/home/content.ts';
 import engine from '../content/docs/_data/engine.json';
+import '../styles/stage.css';
 
 const version = `v${engine.version}`;
 const PROMPT = setupPrompt();
@@ -18,12 +19,12 @@ const first = tabs[0];
     <!-- The hackathon banner (ADR-0065): one campaign surface, the same fill in both themes.
          The winners are announced: it now sends visitors to them at /projects/hackathon-26/ and
          comes down some weeks after the announcement. -->
-    <aside class="hbanner" aria-label="Hackathon">
+    <aside class="hbanner stage" aria-label="Hackathon">
       <img class="hb-img" src="/img/11-archie-relate-laptop.webp" alt="" width="640" height="640" decoding="async" />
       <div class="hb-copy">
-        <p class="hb-kicker">A community showed up</p>
-        <p class="hb-text">2,000 builders from around the world made 762 projects in the Relate by Neo4j Hackathon: on phones, in browsers, behind MCP servers and inside agent workflows. Meet the winners, and everything the community built.</p>
-        <p class="hb-text">Show some love by sprinkling GitHub Stars on the projects you like!</p>
+        <p class="hb-kicker">Relate Hackathon Winners!</p>
+        <p class="hb-text">2,000 builders from around the world made 762 projects in the Relate Hackathon: on phones, in browsers, behind MCP servers and inside agent workflows.</p>
+        <p class="hb-text">Meet the winners, and see everything the community built.</p>
         <a class="hb-join" href="/projects/hackathon-26/">Meet the winners<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
       </div>
     </aside>
@@ -66,8 +67,7 @@ const first = tabs[0];
   .hbanner {
     display: flex; flex-direction: column; align-items: center; gap: 10px;
     width: 100%; margin: 0 0 40px; padding: 16px 18px 18px;
-    background: var(--promo); color: var(--on-promo);
-    border-radius: 12px; text-align: left;
+    text-align: left;   /* fill, colours and corners: the shared stage (stage.css, ADR-0080) */
   }
   .hb-img { flex: none; width: 144px; height: auto; }
   .hb-copy { min-width: 0; }

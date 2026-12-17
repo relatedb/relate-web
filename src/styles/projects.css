@@ -83,8 +83,10 @@ a.projects-award:hover { filter: brightness(1.1); text-decoration: underline; te
 .projects.wide :is(.projects-controls, .projects-list, .projects-empty, .projects-foot, .projects-about, .projects-all) { max-width: 760px; margin-inline: auto; }
 .projects-all { margin: 0; padding-top: 8px; font: 500 clamp(24px, 3vw, 34px) / 1.15 var(--font); letter-spacing: -.03em; color: var(--ink); scroll-margin-top: 80px; }
 
-/* The quiet link from a row of the long list to the project's page (ADR-0087); the name still goes to GitHub. */
-.projects-page-link { color: var(--ink-muted); text-underline-offset: 3px; }
+/* The GitHub mark at the end of a row's facts (ADR-0087): the name goes to the project's page, this to the repository. */
+.projects-gh { display: inline-flex; align-items: center; color: var(--ink-muted); }
+.projects-gh:hover { color: var(--ink); }
+.projects-gh:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
 
 /* An emoji before a theme's name on a chip (the site's emoji font): decorative. */
 .projects-emoji { margin-right: .35em; font-style: normal; }

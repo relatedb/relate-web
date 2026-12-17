@@ -115,7 +115,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
     <ol class={`projects-list projects-in-${l.scope.id}`} aria-label={`${l.scope.label} projects`}>
       {l.items.map(({ p, activity, stars }) => (
         <li data-lang={langId(langOf(p.language))} data-themes={(p.themes ?? []).join(' ')} style={`--r-activity:${activity};--r-stars:${stars}`}>
-          <h2><a href={p.url} rel="noopener">{p.fullName}</a></h2>
+          <h2><a href={projectPath(p.fullName)}>{p.fullName}</a></h2>
           {p.awards && p.awards.length > 0 && (
             <p class="projects-awards" aria-label="Awards">
               {p.awards.map((id) => awardOf.get(id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99)).map((a) => (eventPath(a!) ? <a class="projects-award" data-rank={a!.rank} href={eventPath(a!)}>{a!.title}</a> : <span class="projects-award" data-rank={a!.rank}>{a!.title}</span>))}
@@ -133,7 +133,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
             {p.stars > 0 && <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>}
             {p.language && <span>{p.language}</span>}
             <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
-            <a class="projects-page-link" href={projectPath(p.fullName)}>Page</a>
+            <a class="projects-gh" href={p.url} rel="noopener" aria-label={`${p.fullName} on GitHub`} title="Open on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg></a>
             {p.fork && <span>Maintained in <a href={p.fork.url} rel="noopener">{p.fork.fullName}</a></span>}
           </p>
         </li>
