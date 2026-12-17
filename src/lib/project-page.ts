@@ -22,27 +22,15 @@ export const projectPath = (fullName: string): string => `/projects/@${fullName.
  */
 export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards'>): boolean => !!p.official || p.source === 'curated' || (p.awards?.length ?? 0) > 0;
 
-/** Projects that share a theme with `p`, the most starred first, never `p`; `by` is the theme they share. */
-export function relatedTo(everyone: Project[], p: Project, limit = 6): { p: Project; theme: string }[] {
-  const mine = new Set(p.themes ?? []);
-  return everyone
-    .filter((q) => q.fullName !== p.fullName)
-    .map((q) => ({ p: q, theme: (q.themes ?? []).find((t) => mine.has(t)) }))
-    .filter((r): r is { p: Project; theme: string } => !!r.theme)
-    .sort((a, b) => b.p.stars - a.p.stars || a.p.fullName.localeCompare(b.p.fullName))
-    .slice(0, limit);
-}
-
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 /**
  * The themes a page draws for a project. A project is filed under up to two, but until the classifier is
- * reworked (with the theme pages, ADR-0086) only the first is shown; the filter and "projects like this"
- * still use both. One place, so every page agrees.
+ * reworked (with the theme pages, ADR-0086) only the first is shown; the filter still uses both. One place, so every page agrees.
  */
 export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);
 
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
-export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️', related: '🕸️' } as const;
+export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️' } as const;
 
 /** The landing page of the event an award belongs to: where its badge leads back to (undefined when the event has no page). */
 export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined => {

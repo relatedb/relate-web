@@ -35,7 +35,7 @@ without the `@` is not an address. A project page and an owner page carry a brea
 **The page is made of data, in this order:** the stage (owner above, repository as the title, the
 description or the review's sentence, stars, language and last push); the awards it holds, each with its
 badge; the themes it is filed under, each a link to that theme's page when
-one is listed (ADR-0086); a rail of projects that share a theme, most starred first; and a line saying the
+one is listed (ADR-0086); and a line saying the
 page is generated, the project is its author's, and an issue can report it.
 
 **GitHub is never more than one click.** The stage carries the GitHub mark in its top-right corner,
@@ -56,7 +56,7 @@ not outrank the repository for its own name.
 
 ## Alternatives considered
 
-- **No pages: link only to GitHub.** Nothing new to build. Rejected: awards, related projects and a
+- **No pages: link only to GitHub.** Nothing new to build. Rejected: awards and a
   shareable address have no home.
 - **The name goes to GitHub in the long list, and a "Page" link to ours.** Fastest to the star. Rejected:
   one name that leads two places by context is confusing, and a text link for the page reads as an
@@ -71,10 +71,13 @@ not outrank the repository for its own name.
 
 - A route `/projects/@[owner]/[repo]` is built for each listed project (the store has several hundred);
   build time grows with it and is watched.
-- The page needs no new data: `summary`, `themes`, `kind`, `awards` and the ranking queries exist. Related
-  projects are a query on shared themes.
+- The page needs no new data: `summary`, `themes`, `kind` and `awards` exist.
 - A person can remove a page with the existing exclude. The page's own link to report it is an issue.
 - The badge address and its Markdown change to the project's page once this lands (ADR-0080 amended).
+- **No "Projects like this".** A rail of projects that share a theme was drawn at first and taken out: it reads
+  as a shopping comparison, which the site does not want. A **"Pairs well with"** section (projects that
+  work together, not projects that resemble each other) is the intent, and it is deferred: it needs a
+  different signal than a shared theme, and nothing is built for it yet.
 - Still open: whether a project's author can ask for their page to be indexed, a graph of a project's
   neighbours on the page (the site's own engine can draw it), and whether the long list sends fewer
   visitors to GitHub now that its names lead to our pages.

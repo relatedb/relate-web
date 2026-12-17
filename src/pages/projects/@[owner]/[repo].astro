@@ -5,13 +5,11 @@
 import Base from '../../../layouts/Base.astro';
 import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
-import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText } from '../../../lib/badges.ts';
-import { cardOf } from '../../../lib/projects-page.ts';
-import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, ownerOf, ownerPath, projectPath, relatedTo, shownThemes } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, ownerOf, ownerPath, projectPath, shownThemes } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
-import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
+import type { LandingHero as Hero } from '../../../lib/landing.ts';
 
 export function getStaticPaths() {
   const store = openStore(undefined, { readOnly: true });
@@ -19,11 +17,11 @@ export function getStaticPaths() {
   return everyone.map((p) => {
     const [, , at, repo] = projectPath(p.fullName).split('/'); // the route's own "@" is not part of the parameter
     const owner = at.slice(1);
-    return { params: { owner, repo }, props: { p, everyone } };
+    return { params: { owner, repo }, props: { p } };
   });
 }
 
-const { p, everyone } = Astro.props;
+const { p } = Astro.props;
 const named = displayName(p);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
@@ -48,17 +46,6 @@ const hero: Hero = {
   github: { href: p.url, label: `${p.fullName} on GitHub` },
 };
 
-const related = relatedTo(everyone, p, 6);
-const sections: Section[] = related.length
-  ? [{
-      id: 'related',
-      title: 'Projects like this',
-      emoji: PAGE_EMOJI.related,
-      blurb: `They share a theme with ${named.name}.`,
-      layout: 'rail',
-      groups: [{ cards: related.map((r) => cardOf(r.p, { eyebrow: `${themeEmoji.get(r.theme)} ${themeLabel.get(r.theme)}`, tone: 'brand' })) }],
-    }]
-  : [];
 ---
 <Base
   title={`${named.name} (${p.fullName}): a project built with relate`}
@@ -97,7 +84,6 @@ const sections: Section[] = related.length
       </section>
     )}
 
-    {sections.map((s) => <LandingSection section={s} />)}
 
     <p class="lp-note">
       This page is generated from GitHub and a screen by a model; the project belongs to its author and is not reviewed or endorsed.
