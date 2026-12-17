@@ -19,7 +19,7 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
     <p class="lp-kicker">{hero.emoji && <span class="lp-emoji" aria-hidden="true">{hero.emoji}</span>}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>
     <p class="lp-lede">{hero.lede}</p>
-    {((hero.badges?.length ?? 0) > 0 || (hero.chips?.length ?? 0) > 0) && (
+    {(hero.badges?.length ?? 0) > 0 && (
       <p class="lp-marks">
         {hero.badges?.map((b) => {
           // On a narrow screen the short badge (the medal and the place) takes the room of the long one.
@@ -27,6 +27,10 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
           const label = b.label && <span class="lp-badge-label" aria-hidden="true">{b.label}</span>;
           return b.href ? <a class="lp-award-badge lp-badge-link" href={b.href}>{pic}{label}</a> : <span class="lp-badge-link">{pic}{label}</span>;
         })}
+      </p>
+    )}
+    {(hero.chips?.length ?? 0) > 0 && (
+      <p class="lp-marks lp-marks-themes">
         {hero.chips?.map((c) => <span class="lp-chip">{c.emoji && <span class="lp-emoji" aria-hidden="true">{c.emoji}</span>}{c.label}</span>)}
       </p>
     )}
