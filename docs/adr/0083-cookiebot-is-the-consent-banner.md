@@ -42,11 +42,11 @@ banner. A preview build loads neither script, and the playground is unchanged.
 
 ## Consequences
 
-- Every indexable page now requests one third-party script, from `consent.cookiebot.com`,
-  before any choice; the privacy page says so.
-- Whether a visitor is asked first or told and allowed to opt out follows the domain group's
-  per-region settings, not this repository. Where the group implies consent, the container
-  loads without a click, which ADR-0063's banner never did.
+- Every indexable page now requests Cookiebot's scripts, from `consent.cookiebot.com` and
+  `consentcdn.cookiebot.com`, before any choice; the privacy page says so.
+- Every visitor is asked first, in every region, as with ADR-0063's banner. That follows the
+  domain group's settings, not this repository: if the group ever implied consent for a
+  region, the container would load there without a click.
 - The banner's wording and markup come from the domain group's template. The site's styles
   sit on top of it, so a change to that template can break the banner's look here.
 - The domain must be listed in the domain group before release, or no banner shows and the
