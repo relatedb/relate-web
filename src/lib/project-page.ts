@@ -4,7 +4,8 @@
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
 // account can take the address of a theme or an event, whatever it is called; the pages we name
 // (`/projects/<theme>/`, `/projects/<event>/`) never begin with it.
-import { CATEGORIES, type AwardDef, type Project } from './projects.ts';
+import { AWARDS, CATEGORIES, type AwardDef, type Project } from './projects.ts';
+import { badgePath, badgeText } from './badges.ts';
 
 /** The owner of a repository, as GitHub spells it. */
 export const ownerOf = (fullName: string): string => fullName.split('/')[0];
@@ -28,6 +29,39 @@ export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards'>): b
  * reworked (with the theme pages, ADR-0086) only the first is shown; the filter still uses both. One place, so every page agrees.
  */
 export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);
+
+/** The awards a project holds, the best first. */
+export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
+  (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a): a is AwardDef => !!a).sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99));
+
+/** An award as a badge: the picture, what it says, and the event's page it leads to (none when the event has no page). Every presentation of a project draws these the same way. */
+export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string } {
+  const event = CATEGORIES.find((c) => c.event === a.event)?.label ?? a.event;
+  const label = badgeText(a, event).message;
+  return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a) };
+}
+
+export type LinkKind = 'video' | 'devpost' | 'try' | 'read';
+export interface PageLink { kind: LinkKind; href: string; /** What the link says it is. */ label: string; /** Where it goes: the site's name, to read before following it. */ host: string; /** Which mark to draw. */ icon: 'youtube' | 'play' | 'devpost' | 'link' | 'read' }
+
+const hostOf = (href: string): string => new URL(href).hostname.replace(/^www\./, '');
+
+/**
+ * The places a project's page sends a reader besides its repository, in the order to read them: the demo
+ * video, the places to try it, what has been written about it, and its entry on Devpost. Only what the
+ * store holds; a project with none has no such section.
+ */
+export function projectLinks(p: Pick<Project, 'videoUrl' | 'links' | 'publications' | 'devpostUrl'>): PageLink[] {
+  const out: PageLink[] = [];
+  if (p.videoUrl) {
+    const host = hostOf(p.videoUrl);
+    out.push({ kind: 'video', href: p.videoUrl, label: 'Watch the demo', host, icon: /(^|\.)youtu(\.be|be\.com)$/.test(host) ? 'youtube' : 'play' });
+  }
+  for (const href of p.links ?? []) out.push({ kind: 'try', href, label: 'Try it', host: hostOf(href), icon: 'link' });
+  for (const href of p.publications ?? []) out.push({ kind: 'read', href, label: 'Read', host: hostOf(href), icon: 'read' });
+  if (p.devpostUrl) out.push({ kind: 'devpost', href: p.devpostUrl, label: 'The Devpost entry', host: hostOf(p.devpostUrl), icon: 'devpost' });
+  return out;
+}
 
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
 export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️' } as const;

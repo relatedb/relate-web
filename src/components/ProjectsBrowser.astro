@@ -4,8 +4,8 @@
 // position under both rankings; the ranking switch, the language filter and the theme filter are
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
-import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
-import { eventPath, projectPath, shownThemes } from '../lib/project-page.ts';
+import { THEMES, type Project } from '../lib/projects.ts';
+import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from '../lib/project-page.ts';
 import '../styles/stage.css';
 import '../styles/projects.css';
 
@@ -17,7 +17,6 @@ const sorts = [
   { id: 'activity', label: 'Activity' },
   { id: 'stars', label: 'Stars' },
 ] as const;
-const awardOf = new Map(AWARDS.map((a) => [a.id, a]));
 // The languages that appear, most projects first; a project with no language is "Other".
 const langOf = (language: string | null) => language ?? 'Other';
 const counts = new Map<string, number>();
@@ -115,12 +114,17 @@ const day = (iso: string) => fmt.format(new Date(iso));
     <ol class={`projects-list projects-in-${l.scope.id}`} aria-label={`${l.scope.label} projects`}>
       {l.items.map(({ p, activity, stars }) => (
         <li data-lang={langId(langOf(p.language))} data-themes={(p.themes ?? []).join(' ')} style={`--r-activity:${activity};--r-stars:${stars}`}>
-          <h2><a href={projectPath(p.fullName)}>{p.fullName}</a></h2>
-          {p.awards && p.awards.length > 0 && (
+          {heldAwards(p).length > 0 && (
             <p class="projects-awards" aria-label="Awards">
-              {p.awards.map((id) => awardOf.get(id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99)).map((a) => (eventPath(a!) ? <a class="projects-award" data-rank={a!.rank} href={eventPath(a!)}>{a!.title}</a> : <span class="projects-award" data-rank={a!.rank}>{a!.title}</span>))}
+              {heldAwards(p).map((a) => {
+                const b = badgeOf(p, a, 'compact');
+                const inner = <><img src={b.src} alt="" height="26" loading="lazy" /><span class="projects-award-label">{b.label}</span></>;
+                return b.href ? <a class="projects-award" href={b.href} aria-label={b.alt}>{inner}</a> : <span class="projects-award" aria-label={b.alt}>{inner}</span>;
+              })}
             </p>
           )}
+          <h2><a href={projectPath(p.fullName)}>{displayName(p).name}</a></h2>
+          <p class="projects-sub">{p.fullName}</p>
           {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
           {shownThemes(p).length > 0 && (

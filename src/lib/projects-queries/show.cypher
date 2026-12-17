@@ -18,6 +18,10 @@
 // @returns kind string 'integration', 'tool' or 'app'.
 // @returns note string? How a curated project supports relate.
 // @returns docsUrl string? Where that support is documented.
+// @returns devpostUrl string? The project's page on Devpost.
+// @returns videoUrl string? Its demo video.
+// @returns links string[]? Where to try it.
+// @returns publications string[]? Reading about it.
 // @returns fork string? The fork that maintains the integration, for a pair.
 // @returns awards string[] Ids of the awards it holds.
 MATCH (p:Project {fullName: $fullName})
@@ -29,4 +33,4 @@ OPTIONAL MATCH (p)-[:AWARDED]->(aw:Award)
 WITH p, l, themes, topics, collect(aw.id) AS awards
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
 RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.summary AS summary, p.stars AS stars, p.pushedAt AS pushedAt, l.name AS language, themes, topics,
-       coalesce(p.excluded, false) AS excluded, p.excludedReason AS excludedReason, coalesce(p.hidden, false) AS hidden, p.hiddenReason AS hiddenReason, coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, f.fullName AS fork, awards
+       coalesce(p.excluded, false) AS excluded, p.excludedReason AS excludedReason, coalesce(p.hidden, false) AS hidden, p.hiddenReason AS hiddenReason, coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, p.devpostUrl AS devpostUrl, p.videoUrl AS videoUrl, p.links AS links, p.publications AS publications, f.fullName AS fork, awards

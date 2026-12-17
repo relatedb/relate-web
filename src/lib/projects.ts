@@ -33,6 +33,14 @@ export interface Project {
   /** For a curated project, one sentence on how it supports relate and where that is documented. */
   note?: string | null;
   docsUrl?: string | null;
+  /** The project's page on Devpost, for an entry in an event that ran there. */
+  devpostUrl?: string | null;
+  /** Its demo video. */
+  videoUrl?: string | null;
+  /** Where to try it: a live demo, a package, a write-up by its authors (never the repository itself). */
+  links?: string[] | null;
+  /** Reading about it: blog posts, papers, anything linkable. A layer of ours over GitHub's facts; nothing refreshes it. */
+  publications?: string[] | null;
   /** For a curated pair: the fork that maintains the integration. `pushedAt` is then the fork's. */
   fork?: { fullName: string; url: string } | null;
   /** Ids of the awards it holds (AWARDS), set by a person. */

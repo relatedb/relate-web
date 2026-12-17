@@ -2,7 +2,7 @@
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
 import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
-import { displayName, projectPath, shownThemes } from './project-page.ts';
+import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
@@ -64,8 +64,12 @@ const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 /** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
 export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'badge'>> & { tone: LandingTone }): LandingCard {
   const named = displayName(p);
+  // A project that holds an award wears its badge wherever it is drawn; a page that says more (an event's podium) passes its own.
+  const best = heldAwards(p)[0];
+  const worn = best && badgeOf(p, best, 'compact');
   return {
     id: p.fullName,
+    ...(worn ? { eyebrow: worn.label, badge: { src: worn.src, alt: worn.alt } } : {}),
     title: named.name,
     subtitle: p.fullName,
     url: projectPath(p.fullName),

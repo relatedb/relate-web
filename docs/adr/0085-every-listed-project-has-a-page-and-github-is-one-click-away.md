@@ -32,11 +32,21 @@ the one package registries use for a scope (`@scope/package`). The cost is that 
 without the `@` is not an address. A project page and an owner page carry a breadcrumb
 (Projects, the owner, the project) whose steps are links.
 
-**The page is made of data, in this order:** the stage (owner above, repository as the title, the
-description or the review's sentence, stars, language and last push); the awards it holds, each with its
-badge; the themes it is filed under, each a link to that theme's page when
-one is listed (ADR-0086); and a line saying the
-page is generated, the project is its author's, and an issue can report it.
+**The page is made of data, in this order:** the stage (owner above, repository as the subhead, the
+project's own name as the title, the description or the review's sentence, then the awards it holds as badges
+and the theme it is filed under, then stars, language and last push); a section of the places it sends a
+reader (below); and a line saying the page is generated, the project is its author's, and an issue can
+report it. The badges and the theme are not sections of the page: a project wears the same badge, name,
+repository, description, theme and GitHub mark in a row of the long list, on a card and on its stage.
+
+**Our own facts about a project** are properties of the project in the graph, beside GitHub's, and nothing
+refreshes them: `devpostUrl`, `videoUrl` and `links` (where to try it) come from an event's Devpost export
+(`npm run projects -- devpost <export.csv>`, which reads the public columns only and adds an entry whose
+repository is not stored as a curated app), and `publications`, a list of addresses of anything linkable
+to read (a blog post, a paper), is set by hand (`set <owner/name> publications=<url>,<url>`). The page's
+section lists the video first (with the YouTube mark when it is one), then the places to try it, the
+publications and the Devpost entry. An event's category also admits any project with a Devpost page,
+whatever its tags and dates.
 
 **GitHub is never more than one click.** The stage carries the GitHub mark in its top-right corner,
 before anything else on the page, and the same link closes the page. The page has no interstitial, no sign-in and no script
@@ -74,6 +84,8 @@ not outrank the repository for its own name.
 - The page needs no new data: `summary`, `themes`, `kind` and `awards` exist.
 - A person can remove a page with the existing exclude. The page's own link to report it is an issue.
 - The badge address and its Markdown change to the project's page once this lands (ADR-0080 amended).
+- The official blog post about an event is added to each entry's `publications` when it is out; the list
+  is a property, so a later post is one more address.
 - **No "Projects like this".** A rail of projects that share a theme was drawn at first and taken out: it reads
   as a shopping comparison, which the site does not want. A **"Pairs well with"** section (projects that
   work together, not projects that resemble each other) is the intent, and it is deferred: it needs a

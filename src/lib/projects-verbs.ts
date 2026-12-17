@@ -1,5 +1,7 @@
 // The verbs of `npm run projects -- <verb>` (ADR-0078). A verb picks query files and checks what a
 // file cannot (who owns a field, the GitHub lookup); it holds no Cypher. Each returns the lines to print.
+import { readFileSync } from 'node:fs';
+import { readSubmissions } from './projects-devpost.ts';
 import { runQuery, transaction } from './projects-queries.ts';
 import { contentKey, type Store } from './projects-store.ts';
 import { AWARDS, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
@@ -8,9 +10,11 @@ export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   add <owner/name> --kind integration|tool|app [--note "how it supports relate"] [--docs <url>] [--fork <owner/fork>]
                                         add a repository on purpose, read from GitHub (updates it if stored); a fork
                                         that maintains the integration is added with it as one entry
+  devpost <export.csv>                  read a Devpost export (its public columns only): each submission's Devpost page, video and
+                                        places to try it go on its repository, and a repository not stored is added as an app
   list [--only shown|hidden|pending|excluded|curated|official]   the stored projects (default: shown)
   show <owner/name>                     one project's fields and edges
-  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind; note, docs, description (an added project only)
+  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, publications=<url>,<url>; note, docs, description (an added project only)
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
@@ -63,6 +67,33 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
       });
       return [`added ${upstream}${fork ? ` with its fork ${stored(fork.fullName)}` : ''} as ${kind}: listed now, and reviewed for themes by the next refresh`];
     }
+    case 'devpost': {
+      if (!a.name) throw new UsageError('devpost needs the path of a Devpost export');
+      const { submissions, skipped } = readSubmissions(readFileSync(a.name, 'utf8'));
+      const missing = submissions.filter((s) => !find(store, s.fullName));
+      const added = new Map<string, Project>();
+      const failed: string[] = [];
+      for (const s of missing) {
+        try { added.set(s.fullName.toLowerCase(), await deps.lookup(s.fullName)); } catch (e) { failed.push(`${s.fullName}: ${(e as Error).message}`); }
+      }
+      let set = 0;
+      transaction(store, (run) => {
+        for (const s of submissions) {
+          const r = added.get(s.fullName.toLowerCase());
+          if (r) {
+            run('add', { fullName: r.fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, key: contentKey({ ...r, fullName: r.fullName }), kind: 'app', note: null, docsUrl: null });
+            run('link-owner', { fullName: r.fullName, owner: r.fullName.split('/')[0] });
+            if (r.language) run('link-language', { fullName: r.fullName, language: r.language });
+            if (r.topics?.length) run('link-topics', { fullName: r.fullName, topics: r.topics });
+          }
+          const fullName = r?.fullName ?? find(store, s.fullName)?.fullName;
+          if (!fullName) continue;
+          run('set-devpost', { fullName, devpostUrl: s.devpostUrl, videoUrl: s.videoUrl, links: s.links });
+          set++;
+        }
+      });
+      return [`${set} of ${submissions.length} submissions set (${skipped} rows had no GitHub repository)`, `${added.size} repositories added as apps; they are reviewed for themes by the next refresh`, ...failed.map((f) => `not added: ${f}`)];
+    }
     case 'list': {
       const only = a.only ?? 'shown';
       if (!ONLY.includes(only)) throw new UsageError(`--only is one of ${ONLY.join(', ')}`);
@@ -97,6 +128,11 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           if (cur.source !== 'curated') throw new UsageError(`${field} is for an added project; ${cur.fullName} was not added on purpose`);
           if (field === 'note') runQuery(store, 'set-note', { fullName: cur.fullName, note: value || null });
           else runQuery(store, 'set-docs', { fullName: cur.fullName, docsUrl: value || null });
+        } else if (field === 'publications') {
+          const urls = value.split(',').map((u) => u.trim()).filter(Boolean);
+          const bad = urls.filter((u) => !/^https?:\/\/\S+$/.test(u));
+          if (bad.length) throw new UsageError(`publications are web addresses, comma-separated; not ${bad.join(', ')}`);
+          runQuery(store, 'set-publications', { fullName: cur.fullName, publications: urls });
         } else if (field === 'themes') {
           const themes = value.split(',').map((t) => t.trim()).filter(Boolean);
           const bad = themes.filter((t) => !THEME_IDS.includes(t));
@@ -106,7 +142,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
             run('pin-themes-clear', { fullName: cur.fullName });
             if (themes.length) run('pin-themes-add', { fullName: cur.fullName, themes });
           });
-        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
+        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
         out.push(`set ${field} of ${cur.fullName}`);
       }
       return out;

@@ -68,10 +68,13 @@
 .projects-chips-live .projects-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* Awards (ADR-0080): a badge on a project wherever it is listed. The hero of an event's winners is the landing template (landing.css). */
-.projects-awards { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
-.projects-award { padding: 2px 10px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font: 600 12px/18px var(--mono); letter-spacing: .02em; }
-a.projects-award { color: var(--on-brand); text-decoration: none; }
-a.projects-award:not([data-rank]) { color: var(--ink); }
+.projects-awards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
+.projects-award { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-muted); text-decoration: none; }
+.projects-award img { display: block; height: 26px; width: auto; }
+.projects-award-label { font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+a.projects-award:hover .projects-award-label { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+a.projects-award:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+.projects-sub { margin: 4px 0 0; font: 400 12px/18px var(--mono); color: var(--ink-muted); overflow-wrap: anywhere; }
 a.projects-award:hover { filter: brightness(1.1); text-decoration: underline; text-underline-offset: 3px; }
 .projects-award:not([data-rank]) { background: transparent; color: var(--ink); border: 1px solid var(--brand); }
 .projects-about { margin: 28px 0 56px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, transparent); }

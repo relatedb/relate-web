@@ -5,7 +5,7 @@
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
 //              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?,
-//              source?, kind?, note?, docsUrl?})
+//              source?, kind?, note?, docsUrl?, devpostUrl?, videoUrl?, links?, publications?})
 //     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
@@ -169,15 +169,17 @@ export type Scope = 'community' | 'official';
 /**
  * The listed, not hidden projects of a scope (the community's by default) in the order of a ranking.
  * With `topics`, only those that carry any of them (a category selected by topic, ADR-0080), or, with
- * `created`, were created in that window of days.
+ * `created`, were created in that window of days, or are entries of the event (have a Devpost page).
  */
 export function ranked(store: Store, by: Ranking, scope: Scope = 'community', topics?: string[], created?: { from: string; to: string }): Project[] {
   const rows = runQuery(store, `ranked-${by}`, { official: scope === 'official' });
   const want = topics && new Set(topics.map((t) => t.toLowerCase()));
   // Created within the window's UTC days, both ends included: an ISO timestamp compares with a day as text.
   const inWindow = (at: unknown) => !!created && typeof at === 'string' && at.slice(0, 10) >= created.from && at.slice(0, 10) <= created.to;
+  // An event's own entry (it has its Devpost page) is in an event's category whatever its tags or dates.
+  const entered = (p: Record<string, unknown>) => !!created && typeof p.devpostUrl === 'string';
   return rows
-    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())) || inWindow(p.createdAt))
+    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())) || inWindow(p.createdAt) || entered(p))
     .map(({ forkFullName, forkUrl, ...p }) => ({
       ...p,
       themes: ((p.themes as string[] | null) ?? []).slice().sort(),

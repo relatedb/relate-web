@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { indexable, ownerOf, ownerPath, projectPath } from './project-page.ts';
+import { indexable, ownerOf, ownerPath, projectLinks, projectPath } from './project-page.ts';
 import type { Project } from './projects.ts';
 
 const proj = (fullName: string, stars: number, themes: string[], extra: Partial<Project> = {}): Project => ({ fullName, url: `https://github.com/${fullName}`, description: '', stars, language: null, pushedAt: '2026-12-01T00:00:00Z', themes, ...extra });
@@ -37,4 +37,11 @@ test('shownThemes draws only the first theme of a project', async () => {
   assert.deepEqual(shownThemes({ themes: ['memory', 'team'] }), ['memory']);
   assert.deepEqual(shownThemes({ themes: ['memory'] }), ['memory']);
   assert.deepEqual(shownThemes({}), []);
+});
+
+test('projectLinks: the video first, then where to try it, what is written about it, and the Devpost entry', () => {
+  assert.deepEqual(projectLinks({}), []);
+  const links = projectLinks({ devpostUrl: 'https://relate.devpost.com/submissions/1-x', videoUrl: 'https://youtu.be/abc', links: ['https://www.demo.example.com/app'], publications: ['https://dev.to/a/post'] });
+  assert.deepEqual(links.map((l) => [l.kind, l.host, l.icon]), [['video', 'youtu.be', 'youtube'], ['try', 'demo.example.com', 'link'], ['read', 'dev.to', 'read'], ['devpost', 'relate.devpost.com', 'devpost']]);
+  assert.equal(projectLinks({ videoUrl: 'https://vimeo.com/1' })[0].icon, 'play');
 });
