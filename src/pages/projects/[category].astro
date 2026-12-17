@@ -6,9 +6,10 @@
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES } from '../../lib/projects.ts';
-import HeroCard from '../../components/HeroCard.astro';
+import LandingHero from '../../components/landing/LandingHero.astro';
+import LandingSection from '../../components/landing/LandingSection.astro';
 import { ICON_CREDIT } from '../../lib/badge-icons.ts';
-import { heroSections, listsFor, winnersOf } from '../../lib/projects-page.ts';
+import { eventSections, heroSections, landingHero, listsFor, winnersOf } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 
 export function getStaticPaths() {
@@ -22,6 +23,9 @@ const members = ranked(store, 'stars', 'community', category.topics, category.cr
 const everyone = ranked(store, 'stars', 'community');
 const winners = category.event ? winnersOf(everyone, category.event) : [];
 const sections = category.event ? heroSections(winners, category.event) : [];
+// A category with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
+const hero = landingHero(category, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: members.length });
+const landing = hero ? eventSections(sections, category.event ?? '', category.label, `/projects/${category.id}/`) : [];
 const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)), category.created);
 const total = members.length;
 const refreshed = fetchedAt(store);
@@ -34,25 +38,10 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path={`/projects/${category.id}/`}
   noindex={!category.listed}
 >
-  <ProjectsBrowser lists={lists} heading={category.label} spotlight={false}>
+  <ProjectsBrowser lists={lists} heading={hero ? 'Every project' : category.label} spotlight={false} landing={!!hero}>
     <div slot="hero">
-      {sections.length > 0 && (
-        <div class="projects-hero" aria-label="Awards">
-          {sections.map((sec) => (
-            <section class:list={['projects-hero-section', { ranked: sec.ranked }]} aria-labelledby={`hero-${sec.id}`}>
-              <h2 id={`hero-${sec.id}`}>{sec.title}</h2>
-              {sec.groups.map((g) => (
-                <>
-                  {g.label && <h3 class="projects-hero-group">{g.label}</h3>}
-                  <ol>
-                    {g.items.map(({ p, held }) => <HeroCard p={p} held={held} event={category.label} page={`/projects/${category.id}/`} big={sec.ranked} />)}
-                  </ol>
-                </>
-              ))}
-            </section>
-          ))}
-        </div>
-      )}
+      {hero && <LandingHero hero={hero} />}
+      {hero && landing.map((section) => <LandingSection section={section} />)}
       {category.about && (
         <section class="projects-about" aria-label="About">
           <h2>About</h2>

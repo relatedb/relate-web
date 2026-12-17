@@ -3,13 +3,13 @@
 // by /projects/ and a category's page (ADR-0079). The lists are server-rendered, each project once with its
 // position under both rankings; the ranking switch, the language filter and the theme filter are
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
-// controls (and may turn the spotlight off to use that place for something else) and its own `foot`.
+// controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
 import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
 import '../styles/projects.css';
 
 interface Item { p: Project; activity: number; stars: number }
-interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean }
-const { lists, heading, spotlight = true } = Astro.props;
+interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean; landing?: boolean }
+const { lists, heading, spotlight = true, landing = false } = Astro.props;
 const scopes = lists.map((l) => l.scope);
 const sorts = [
   { id: 'activity', label: 'Activity' },
@@ -46,12 +46,16 @@ const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
 ---
-<div class="projects">
-  <header class="projects-head">
-    <h1>{heading}</h1>
-  </header>
+<div class:list={['projects', { wide: landing }]}>
+  {!landing && (
+    <header class="projects-head">
+      <h1>{heading}</h1>
+    </header>
+  )}
 
   <slot name="hero" />
+
+  {landing && <h2 class="projects-all" id="all">{heading}</h2>}
 
   {spotlight && (
     <aside class="projects-spotlight" aria-label="Project spotlight" hidden>

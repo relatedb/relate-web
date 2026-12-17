@@ -63,6 +63,8 @@ export interface Category {
   created?: { from: string; to: string };
   /** The event whose awards open the page with a hero of winners. */
   event?: string;
+  /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
+  landing?: { kicker: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
   /** A short paragraph about the category, with where to read more. */
   about?: { text: string; url: string; linkLabel: string };
   listed: boolean;
@@ -76,6 +78,11 @@ export const CATEGORIES: Category[] = [
     topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
     created: { from: '2026-11-11', to: '2026-12-12' },
     event: 'hackathon-26',
+    landing: {
+      kicker: 'The winners',
+      lede: 'Builders from around the world put Relate to work on phones, in browsers, behind MCP servers and inside agent workflows. These are the projects that stood out.',
+      art: { src: '/img/11-archie-relate-laptop.webp', alt: 'Archie, the Relate mascot, at a laptop', width: 640, height: 640 },
+    },
     about: {
       text: 'A month-long online event celebrating the launch of Relate by Neo4j at NODES 2026. The challenge, "Context, connected": build a project that shows how connected data helps agents, apps, or people find and use the relationships that matter.',
       url: 'https://relate.devpost.com',

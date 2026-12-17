@@ -1,0 +1,39 @@
+---
+// One card of a project landing page, in the manner of the App Store's Today cards: a tinted field
+// with a label, a headline and a line, and a foot with the facts and a button. It is a list item; the
+// section decides its size.
+import type { LandingCard } from '../../lib/landing.ts';
+
+interface Props { card: LandingCard }
+const { card } = Astro.props;
+---
+<li class="lp-card" data-tone={card.tone} data-glyph={card.glyph}>
+  <div class="lp-card-art">
+    {(card.badge || card.eyebrow) && (
+      <p class="lp-top">
+        {card.badge && <img class="lp-card-badge" src={card.badge.src} alt={card.eyebrow ? '' : card.badge.alt} height="30" loading="lazy" />}
+        {card.eyebrow && <span class="lp-eyebrow">{card.eyebrow}</span>}
+      </p>
+    )}
+    <h3><a href={card.url} rel="noopener">{card.title}</a></h3>
+    {card.blurb && <p class="lp-blurb">{card.blurb}</p>}
+    {card.chips.length > 0 && (
+      <p class="lp-chips" aria-label="Themes">{card.chips.map((c) => <span>{c}</span>)}</p>
+    )}
+  </div>
+  <div class="lp-card-foot">
+    <p class="lp-facts">{card.facts.map((f) => <span>{f}</span>)}</p>
+    <a class="lp-view" href={card.url} rel="noopener" aria-label={`View ${card.title} on GitHub`}>View</a>
+  </div>
+  {card.details && (
+    <details class="lp-details">
+      <summary>{card.details.summary}</summary>
+      {card.details.items.map((it) => (
+        <>
+          <p class="lp-details-img">{it.images.map((src) => <img src={src} alt="" height="28" loading="lazy" />)}</p>
+          {it.code.map((c) => <pre><code>{c}</code></pre>)}
+        </>
+      ))}
+    </details>
+  )}
+</li>

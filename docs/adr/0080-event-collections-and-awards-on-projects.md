@@ -81,6 +81,15 @@ the mentions under, so a project holds one badge that reads "Honorable mention" 
 heading from the award. The hero is therefore a mini landing page: the places, each in full, then a
 section for every other named award, then the complete list without them.
 
+**The landing page is a template, not a page of the event.** A stage (kicker, title, one sentence, counts
+that are read from the data, two calls to action, a mascot) opens it, and sections of cards follow in one
+of three layouts: the podium for ranked places, a sideways rail for a handful, a grid for many. A card is
+the App Store's Today card: a tinted field with a label, the project's name and a line about it, and a foot
+with its facts and a button. The template draws a small data model (`src/lib/landing.ts`) and knows nothing
+of awards; an event fills it from its awards, and a theme page (ADR-0086) fills it from its featured,
+most active and most starred projects. Tints are the site's own colour tokens mixed into the surface, and
+motion is off for a visitor who asks for less.
+
 ## Alternatives considered
 
 - **A badge as a list of strings on the project.** The least to store. Rejected: nothing validates a
@@ -102,8 +111,10 @@ section for every other named award, then the complete list without them.
   the sitemap when a person turns the flag on.
 - The graph gains `Award` nodes and `AWARDED` edges, three query files for the verbs (ADR-0078), and
   checks that the refresh leaves an award on a project that falls out of the search.
+- The template's components and styles live in `src/components/landing/` and `src/styles/landing.css`;
+  a category opens as a landing page when it has words for it (`landing`) or awards.
 - A test holds that a ranked place is not given twice, that the hero shows each winner once, in order,
   and that the list below omits them.
 - Winners are recorded after judging in a small pull request by the maintainers; no data waits on code.
-- Still open: whether a category other than an event shows a hero, and how a past event
+- Still open: whether a category other than an event shows a hero (a theme page will, ADR-0086), and how a past event
   appears on the landing page once it is over.

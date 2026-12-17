@@ -1,0 +1,99 @@
+/* The project landing page template (ADR-0080): the stage, the Today-style cards and the three
+   layouts of a section. Colours come from base.css tokens only; a card's tint is one token mixed into
+   the surface, so both themes follow. */
+.lp-hero, .lp-section { --lp-radius: 22px; }
+
+/* Tints: a card's `data-tone` picks the token its field and foot are mixed from. */
+.lp-card { --tint: var(--brand); }
+.lp-card[data-tone='rel'] { --tint: var(--rel); }
+.lp-card[data-tone='warm'] { --tint: var(--danger); }
+.lp-card[data-tone='success'] { --tint: var(--success); }
+.lp-card[data-tone='muted'] { --tint: var(--ink-muted); }
+
+/* The stage. */
+.lp-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 16px 32px; margin: 8px 0 56px; padding: clamp(28px, 5vw, 56px); border-radius: 28px; overflow: hidden;
+  background: radial-gradient(120% 140% at 85% 20%, color-mix(in srgb, var(--brand) 26%, transparent), transparent 62%), var(--surface-2); border: 1px solid var(--line); }
+.lp-kicker { margin: 0 0 14px; font: 500 12px/18px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
+.lp-hero h1 { margin: 0; font: 500 clamp(36px, 5.4vw, 68px) / 1.02 var(--font); letter-spacing: -.045em; color: var(--ink); text-wrap: balance; }
+.lp-lede { max-width: 46ch; margin: 18px 0 0; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; color: var(--ink-muted); }
+.lp-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 26px 0 0; }
+.lp-stats div { display: flex; flex-direction: column-reverse; }
+.lp-stats dd { margin: 0; font: 500 34px/1.1 var(--font); letter-spacing: -.03em; color: var(--ink); }
+.lp-stats dt { font: 500 12px/18px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.lp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.lp-btn { display: inline-flex; align-items: center; padding: 10px 20px; border-radius: 999px; background: var(--brand); color: var(--on-brand) !important; font: 500 15px/22px var(--font); text-decoration: none; }
+.lp-btn:hover { background: var(--brand-hover); }
+.lp-btn-quiet { background: transparent; color: var(--ink) !important; border: 1px solid var(--line-strong); }
+.lp-btn-quiet:hover { background: var(--surface-3); }
+.lp-btn:focus-visible, .lp-view:focus-visible, .lp-cards:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lp-art { width: 100%; max-width: 420px; height: auto; justify-self: center; }
+
+/* Sections. */
+.lp-section { margin: 0 0 56px; }
+.lp-section-head { margin: 0 0 18px; }
+.lp-section-head h2 { margin: 0; font: 500 clamp(24px, 3vw, 34px) / 1.15 var(--font); letter-spacing: -.03em; color: var(--ink); }
+.lp-section-head p { margin: 6px 0 0; color: var(--ink-muted); }
+.lp-group { margin: 28px 0 12px; font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.lp-cards { list-style: none; margin: 0; padding: 0; }
+
+/* The card: a tinted field, a foot. */
+.lp-card { position: relative; display: flex; flex-direction: column; border-radius: var(--lp-radius); overflow: hidden; background: color-mix(in srgb, var(--tint) 22%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--tint) 34%, var(--line)); }
+.lp-card-art { position: relative; flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 18px; min-height: 200px; }
+.lp-card-art > * { position: relative; z-index: 1; margin: 0; }
+.lp-card[data-glyph]::before { content: attr(data-glyph); position: absolute; right: 16px; bottom: 44px; font: 400 clamp(90px, 10vw, 140px) / .8 var(--pixel); color: color-mix(in srgb, var(--tint) 60%, transparent); opacity: .3; pointer-events: none; }
+.lp-top { display: flex; align-items: center; gap: 10px; }
+.lp-card-badge { height: 30px; width: auto; flex: none; }
+.lp-eyebrow { font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.lp-card-art > h3 { position: static; z-index: auto; }
+.lp-card h3 { font: 500 clamp(20px, 2vw, 26px) / 1.15 var(--font); letter-spacing: -.025em; overflow-wrap: anywhere; margin-top: auto; padding-top: 28px; }
+.lp-card h3 a { color: var(--ink); text-decoration: none; }
+.lp-card h3 a::after { content: ''; position: absolute; inset: 0; z-index: 0; } /* the whole card is the link; the details below stay clickable */
+.lp-card:hover h3 a { text-decoration: underline; text-underline-offset: 4px; }
+.lp-blurb { color: var(--ink); opacity: .82; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lp-chips span { padding: 2px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tint) 40%, var(--line)); font: 500 12px/18px var(--mono); color: var(--ink-muted); }
+.lp-card-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; background: color-mix(in srgb, var(--tint) 34%, var(--surface-2)); }
+.lp-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font: 400 13px/18px var(--mono); color: var(--ink); }
+.lp-view { flex: none; padding: 5px 16px; border-radius: 999px; background: var(--ink); color: var(--surface-0) !important; font: 600 13px/20px var(--font); text-decoration: none; }
+.lp-details { position: relative; z-index: 1; padding: 10px 22px 14px; background: var(--surface-2); font-size: 13px; }
+.lp-details summary { cursor: pointer; color: var(--ink-muted); }
+.lp-details pre { margin: 6px 0 10px; overflow-x: auto; }
+.lp-details-img { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 0; }
+
+/* Layout: the podium. The first place is raised in the middle; a phone gets the places in order. */
+.lp-section[data-layout='podium'] .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.lp-section[data-layout='podium'] .lp-card:nth-child(1) { order: 2; }
+.lp-section[data-layout='podium'] .lp-card:nth-child(2) { order: 1; }
+.lp-section[data-layout='podium'] .lp-card:nth-child(3) { order: 3; }
+.lp-section[data-layout='podium'] .lp-card-art { min-height: 250px; }
+.lp-section[data-layout='podium'] .lp-card:nth-child(1) .lp-card-art { min-height: 330px; }
+.lp-section[data-layout='podium'] .lp-card:nth-child(1) h3 { font-size: clamp(24px, 2.6vw, 32px); }
+
+/* Layout: the rail, a row that scrolls sideways and snaps to a card. */
+.lp-section[data-layout='rail'] .lp-cards { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 0 0 14px; scrollbar-width: thin; }
+.lp-section[data-layout='rail'] .lp-card { flex: 0 0 min(320px, 82%); scroll-snap-align: start; }
+
+/* Layout: the grid, compact. */
+.lp-section[data-layout='grid'] .lp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.lp-section[data-layout='grid'] .lp-card-art { min-height: 0; padding: 16px 18px 14px; }
+.lp-section[data-layout='grid'] .lp-card h3 { padding-top: 10px; font-size: 17px; }
+.lp-section[data-layout='grid'] .lp-card-foot { padding: 9px 18px; }
+.lp-section[data-layout='grid'] .lp-details { padding: 8px 18px 12px; }
+
+@media (max-width: 820px) {
+  .lp-hero { grid-template-columns: 1fr; }
+  .lp-art { max-width: 240px; order: -1; justify-self: start; }
+  .lp-section[data-layout='podium'] .lp-cards { grid-template-columns: 1fr; align-items: stretch; }
+  .lp-section[data-layout='podium'] .lp-card:nth-child(n) { order: 0; }
+  .lp-section[data-layout='podium'] .lp-card-art, .lp-section[data-layout='podium'] .lp-card:nth-child(1) .lp-card-art { min-height: 190px; }
+}
+
+/* Motion: Archie bobs; cards rise as they scroll into view (where the browser can tell, and only if asked for). */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-art { animation: lp-bob 5s ease-in-out infinite; }
+  @keyframes lp-bob { 50% { transform: translateY(-8px) rotate(-1.5deg); } }
+  @supports (animation-timeline: view()) {
+    .lp-card { animation: lp-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    @keyframes lp-rise { from { opacity: 0; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: none; } }
+  }
+}

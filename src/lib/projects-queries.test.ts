@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.ts';
 import { applyVerdicts, badgeFlags, curatedNames, excludedNames, heldBadges, openStore, ranked, recordBadgeClaims, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
-import { heroSections, winnersOf } from './projects-page.ts';
+import { eventSections, heroSections, landingHero, winnersOf } from './projects-page.ts';
 import { AWARDS, select, type Project, type RawRepo } from './projects.ts';
 
 const repo = (full_name: string): RawRepo => ({
@@ -327,6 +327,25 @@ test('heroSections: the places, then each named award, the honorable mentions un
     ['Community choice', [[undefined, ['a/plain']]]],
     ['Honorable mentions', [['Agent memory', ['a/shown']]]],
   ]);
+});
+
+test('eventSections: the places are the podium, a few of one award a rail, many a grid; landingHero counts and never types', async () => {
+  const store = await fixture();
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-community-choice'] });
+  const sections = heroSections(winnersOf(ranked(store, 'stars'), 'hackathon-26'), 'hackathon-26');
+  const landing = eventSections(sections, 'hackathon-26', 'Relate Hackathon 2026', '/projects/hackathon-26/');
+  assert.deepEqual(landing.map((s) => [s.id, s.layout]), [['winners', 'podium'], ['community-choice', 'rail']]);
+  const first = landing[0].groups[0].cards[0];
+  assert.equal(first.glyph, '1');
+  assert.equal(first.tone, 'brand');
+  assert.match(first.badge!.src, /\.compact\.svg$/);
+  assert.equal(first.details!.items[0].code.length, 2);
+  assert.deepEqual(landing[1].groups[0].cards.map((c) => c.tone), ['success']);
+  const category = { id: 'e', label: 'E', description: 'd', topics: [], event: 'hackathon-26', listed: false };
+  assert.equal(landingHero(category, { awards: 0, projects: 5 }), undefined);
+  const hero = landingHero(category, { awards: 3, projects: 1200 })!;
+  assert.deepEqual(hero.stats, [{ value: '3', label: 'awards' }, { value: '1,200', label: 'projects' }]);
+  assert.equal(hero.lede, 'd');
 });
 
 test('every award has an id of its event, and a ranked place a rank', () => {

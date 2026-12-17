@@ -1,0 +1,45 @@
+// The data a project landing page is made of (ADR-0080): the hero, then sections of cards. The
+// template in src/components/landing/ draws only this, so an event, a theme (ADR-0086) or any other
+// category fills the same model and gets the same page. Nothing here knows about projects or awards.
+
+/** A card's colour, from the site's tokens (never a hex): the template maps each to a tint in landing.css. */
+export type LandingTone = 'brand' | 'rel' | 'warm' | 'success' | 'muted';
+
+export interface LandingCard {
+  id: string;
+  title: string;
+  url: string;
+  /** The line under the title. */
+  blurb?: string;
+  /** The small label above the title ("1st place", "Most starred"). */
+  eyebrow?: string;
+  tone: LandingTone;
+  /** A large glyph behind the card's art: a place's number. */
+  glyph?: string;
+  /** The facts on the foot of the card ("3 stars", "TypeScript"). */
+  facts: string[];
+  /** Plain labels under the blurb (the project's themes). */
+  chips: string[];
+  badge?: { src: string; alt: string };
+  /** A disclosure under the foot: pictures, each with the text that makes it (the award's badge and its Markdown). */
+  details?: { summary: string; items: { images: string[]; code: string[] }[] };
+}
+
+/**
+ * How a section lays its cards out. `podium`: the ranked places, the first raised in the middle (a
+ * column on a phone). `rail`: a row that scrolls sideways, for a handful of cards. `grid`: compact
+ * cards in a grid, for many.
+ */
+export type LandingLayout = 'podium' | 'rail' | 'grid';
+
+export interface LandingGroup { label?: string; cards: LandingCard[] }
+export interface LandingSection { id: string; title: string; blurb?: string; layout: LandingLayout; groups: LandingGroup[] }
+
+export interface LandingHero {
+  kicker: string;
+  title: string;
+  lede: string;
+  art?: { src: string; alt: string; width: number; height: number };
+  stats: { value: string; label: string }[];
+  actions: { label: string; href: string; external?: boolean }[];
+}

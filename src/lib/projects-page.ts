@@ -1,7 +1,9 @@
 // What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
-import { awardsOf, type AwardDef, type Project } from './projects.ts';
+import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
+import { badgePath, badgeText, embedMarkdown } from './badges.ts';
+import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
 
 export interface Item { p: Project; activity: number; stars: number }
@@ -53,4 +55,77 @@ export function heroSections(winners: Winner[], event: string): HeroSection[] {
     else s.groups.push({ label: d.group, items });
   }
   return sections.filter((s) => s.groups.length > 0);
+}
+
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+
+/** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
+export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge' | 'details'>> & { tone: LandingTone }): LandingCard {
+  return {
+    id: p.fullName,
+    title: p.fullName,
+    url: p.url,
+    blurb: p.description || p.summary || undefined,
+    facts: [`${p.stars.toLocaleString('en-US')} ${p.stars === 1 ? 'star' : 'stars'}`, ...(p.language ? [p.language] : [])],
+    chips: (p.themes ?? []).map((t) => themeLabel.get(t) ?? t),
+    ...extra,
+  };
+}
+
+/** Places take the brand colours in turn; the named awards each have one of their own. */
+const PLACE_TONES: LandingTone[] = ['brand', 'rel', 'warm'];
+const toneOfSection = (id: string): LandingTone => (id === 'community-choice' ? 'success' : 'muted');
+
+/**
+ * An event's hero sections as a landing page's: the ranked places as the podium, a named award with a
+ * few holders as a rail, one with many as a grid. The place's number and badge come from its award.
+ */
+export function eventSections(sections: HeroSection[], event: string, eventLabel: string, page: string): LandingSection[] {
+  return sections.map((sec) => ({
+    id: sec.id,
+    title: sec.title,
+    layout: sec.ranked ? 'podium' : sec.groups.length === 1 && sec.groups[0].items.length <= 8 ? 'rail' : 'grid',
+    groups: sec.groups.map((g) => ({
+      label: g.label,
+      cards: g.items.map(({ p, held }) => {
+        const best = held[0];
+        return cardOf(p, {
+          eyebrow: badgeText(best, event).message,
+          tone: best.rank ? PLACE_TONES[Math.min(best.rank, 3) - 1] : toneOfSection(sec.id),
+          glyph: best.rank ? String(best.rank) : undefined,
+          badge: { src: `${badgePath(best.id, p.fullName)}.compact.svg`, alt: `${eventLabel}: ${badgeText(best, event).message}` },
+          details: {
+            summary: 'Badge for the README',
+            items: held.map((d) => ({
+              images: [`${badgePath(d.id, p.fullName)}.svg`, `${badgePath(d.id, p.fullName)}.compact.svg`],
+              code: [embedMarkdown(d, eventLabel, p.fullName, page), embedMarkdown(d, eventLabel, p.fullName, page, true)],
+            })),
+          },
+        });
+      }),
+    })),
+  }));
+}
+
+/**
+ * The hero of a category's landing page: its own words (`landing`) and counts that are read, never typed.
+ * A category with awards but no words of its own gets its description; one with neither has no landing page.
+ */
+export function landingHero(category: Category, counts: { awards: number; projects: number }): LandingHero | undefined {
+  if (!category.landing && counts.awards === 0) return undefined;
+  const { kicker, lede, art } = category.landing ?? { kicker: 'Projects', lede: category.description, art: undefined };
+  return {
+    kicker,
+    title: category.label,
+    lede,
+    art,
+    stats: [
+      ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
+      { value: counts.projects.toLocaleString('en-US'), label: 'projects' },
+    ],
+    actions: [
+      { label: 'Browse every project', href: '#all' },
+      ...(category.about ? [{ label: category.about.linkLabel, href: category.about.url, external: true }] : []),
+    ],
+  };
 }
