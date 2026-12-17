@@ -42,7 +42,7 @@ const hero: Hero = {
   ],
   actions: [],
   // What the project holds and is filed under are the hero's, as they are a card's and a row's.
-  badges: heldAwards(p).map((a) => badgeOf(p, a)),
+  badges: heldAwards(p).map((a) => { const b = badgeOf(p, a); return { src: b.src, alt: b.alt, href: b.href, compact: b.compact, label: b.label }; }),
   chips: shownThemes(p).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
   // The repository first: the star can only be given there.
   github: { href: p.url, label: `${p.fullName} on GitHub` },

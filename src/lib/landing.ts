@@ -44,7 +44,7 @@ export interface LandingHero {
   stats: { value: string; label: string }[];
   actions: { label: string; href: string; external?: boolean }[];
   /** The awards the page's subject holds, as badges (each leads to its event's page when it has one). */
-  badges?: { src: string; alt: string; href?: string }[];
+  badges?: { src: string; alt: string; href?: string; /** The same badge in its short form, drawn on a narrow screen. */ compact?: string; /** What it says ("1st place"), shown beside the short form. */ label?: string }[];
   /** Plain labels under the lede (the project's theme). */
   chips?: { label: string; emoji?: string }[];
   /** The repository, as the GitHub mark in the stage's top-right corner. */

@@ -117,6 +117,10 @@
 /* A project's own page (ADR-0085): the badges and the theme under the stage's words, and the places it sends a reader. */
 .lp-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 0; }
 .lp-marks img { height: 28px; width: auto; display: block; }
+.lp-marks picture { display: block; }
+.lp-marks .lp-badge-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.lp-badge-label { display: none; font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+@media (max-width: 560px) { .lp-badge-label { display: inline; } }
 .lp-chip { padding: 2px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); background: color-mix(in srgb, var(--surface-0) 40%, transparent); font: 500 12px/18px var(--mono); letter-spacing: .02em; color: var(--ink); }
 .lp-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .lp-links a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); color: var(--ink); text-decoration: none; }

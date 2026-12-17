@@ -35,10 +35,10 @@ export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
   (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a): a is AwardDef => !!a).sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99));
 
 /** An award as a badge: the picture, what it says, and the event's page it leads to (none when the event has no page). Every presentation of a project draws these the same way. */
-export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string } {
+export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string; compact: string } {
   const event = CATEGORIES.find((c) => c.event === a.event)?.label ?? a.event;
   const label = badgeText(a, event).message;
-  return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a) };
+  return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a), compact: `${badgePath(a.id, p.fullName)}.compact.svg` };
 }
 
 export type LinkKind = 'video' | 'try' | 'read' | 'event';
