@@ -5,7 +5,7 @@
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
 //              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?,
-//              source?, kind?, note?, docsUrl?, videos?, links?, publications?})
+//              source?, kind?, note?, docsUrl?, homepage?, videos?, publications?})
 //     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
@@ -96,7 +96,7 @@ export function upsert(store: Store, all: Project[], fetchedAt: string): void {
       // The project's own repositories are not screened by the model.
       const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
       const fullName = p.fullName;
-      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
+      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, homepage: p.homepage ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
       if (p.readme) run('set-readme', { fullName, key: p.readme.key, at: p.readme.pushedAt });
       run('link-owner', { fullName, owner });
       if (p.language) run('link-language', { fullName, language: p.language });
@@ -199,7 +199,7 @@ export function refreshCurated(store: Store, found: Project[]): void {
   transaction(store, (run) => {
     for (const p of found) {
       const fullName = p.fullName;
-      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null });
+      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, homepage: p.homepage ?? null });
       if (p.language) run('link-language', { fullName, language: p.language });
       if (p.topics?.length) run('link-topics', { fullName, topics: p.topics });
     }

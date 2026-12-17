@@ -8,8 +8,6 @@ export interface Submission {
   /** The submission's page on Devpost: the address of the entry. */
   entryUrl: string;
   videos: string[];
-  /** Where to try it: not the repository, not the video. */
-  links: string[];
 }
 
 /** RFC 4180: quoted fields with commas, doubled quotes and line breaks inside. */
@@ -38,7 +36,7 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const COLUMNS = { devpost: 'Submission Url', video: 'Video Demo Link', tryIt: '"Try it out" Links', repo: 'Public Git Hub Repo Url' } as const;
+const COLUMNS = { devpost: 'Submission Url', video: 'Video Demo Link', repo: 'Public Git Hub Repo Url' } as const;
 
 const web = (u: string): string | null => {
   try {
@@ -70,8 +68,7 @@ export function readSubmissions(csv: string): { submissions: Submission[]; skipp
     if (seen.has(fullName.toLowerCase())) continue;
     seen.add(fullName.toLowerCase());
     const video = web(r[at.video] ?? '');
-    const links = (r[at.tryIt] ?? '').split(/[\s,]+/).map(web).filter((u): u is string => !!u && repoOf(u)?.toLowerCase() !== fullName.toLowerCase() && u !== video);
-    submissions.push({ fullName, entryUrl: devpostUrl, videos: video ? [video] : [], links: [...new Set(links)] });
+    submissions.push({ fullName, entryUrl: devpostUrl, videos: video ? [video] : [] });
   }
   return { submissions, skipped };
 }

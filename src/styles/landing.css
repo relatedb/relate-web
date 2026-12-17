@@ -126,6 +126,7 @@
 .lp-links a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); color: var(--ink); text-decoration: none; }
 .lp-links a:hover { border-color: var(--ink-muted); }
 .lp-links a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.lp-links-add a { border-style: dashed; background: transparent; }
 .lp-link-icon { flex: none; display: inline-flex; color: var(--ink-muted); }
 .lp-link-text { display: flex; flex-direction: column; min-width: 0; }
 .lp-link-text b { font-weight: 500; }

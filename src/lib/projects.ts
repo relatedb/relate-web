@@ -37,8 +37,8 @@ export interface Project {
   videos?: string[] | null;
   /** The events it took part in, each with the address of its entry there (Devpost, for the hackathon; empty when it has none): the `PARTICIPATED_IN` edges. */
   events?: { id: string; url: string }[];
-  /** Where to try it: a live demo, a package, a write-up by its authors (never the repository itself). */
-  links?: string[] | null;
+  /** The website its author set on the repository (GitHub's own `homepage`), read by the refresh; null when none or when it only points back at the repository. */
+  homepage?: string | null;
   /** Reading about it: blog posts, papers, anything linkable. A layer of ours over GitHub's facts; nothing refreshes it. */
   publications?: string[] | null;
   /** For a curated pair: the fork that maintains the integration. `pushedAt` is then the fork's. */
@@ -141,6 +141,7 @@ export interface RawRepo {
   full_name: string;
   html_url: string;
   description: string | null;
+  homepage?: string | null;
   stargazers_count: number;
   language: string | null;
   pushed_at: string;
@@ -199,6 +200,24 @@ export const DESCRIPTION_MAX = 200;
 const clip = (s: string) => (s.length > DESCRIPTION_MAX ? `${s.slice(0, DESCRIPTION_MAX - 1).trimEnd()}…` : s);
 
 /**
+ * The website an author set on a repository, as an address to link to: a bare domain gets https, anything
+ * that is not a web address is dropped, and so is one that only points back at GitHub (the repository's own page).
+ */
+export function cleanHomepage(raw: string | null | undefined): string | null {
+  const text = (raw ?? '').trim();
+  if (!text || /\s/.test(text)) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (!u.hostname.includes('.')) return null;
+    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The repositories worth listing: not a fork, archived or private, and not owned by the project.
  * A description is not required: the README says what a project is for, and a repository with
  * neither is left out by the refresh once it has looked (scripts/projects.ts). Names compare case-insensitively, as GitHub's do.
@@ -222,6 +241,7 @@ export function select(raw: RawRepo[]): Project[] {
       language: r.language,
       pushedAt: r.pushed_at,
       createdAt: r.created_at,
+      homepage: cleanHomepage(r.homepage),
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
     });
   }
@@ -245,6 +265,7 @@ export function selectOfficial(raw: RawRepo[]): Project[] {
       stars: r.stargazers_count,
       language: r.language,
       pushedAt: r.pushed_at,
+      homepage: cleanHomepage(r.homepage),
       topics: [...new Set((r.topics ?? []).map((t) => t.toLowerCase()))].sort(),
       official: true,
     });

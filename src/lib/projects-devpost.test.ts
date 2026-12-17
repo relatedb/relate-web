@@ -21,12 +21,12 @@ test('repoOf takes owner/name from a repository address and nothing else', () =>
   assert.equal(repoOf('https://d.github.io/'), null);
 });
 
-test('readSubmissions keeps the public columns only, one per repository, with the repository and video left out of the links', () => {
+test('readSubmissions keeps the public columns only, one per repository, never the columns about people', () => {
   const { submissions, skipped } = readSubmissions(CSV);
   assert.equal(skipped, 1);
   assert.deepEqual(submissions, [
-    { fullName: 'O/A', entryUrl: 'https://relate.devpost.com/submissions/1-a', videos: ['https://youtu.be/abc'], links: ['https://a.example.com/demo'] },
-    { fullName: 'o/c', entryUrl: 'https://relate.devpost.com/submissions/2-c', videos: [], links: [] },
+    { fullName: 'O/A', entryUrl: 'https://relate.devpost.com/submissions/1-a', videos: ['https://youtu.be/abc'] },
+    { fullName: 'o/c', entryUrl: 'https://relate.devpost.com/submissions/2-c', videos: [] },
   ]);
   assert.ok(!JSON.stringify(submissions).includes('example.com/x'), 'no email in the result');
 });

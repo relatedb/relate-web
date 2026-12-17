@@ -6,7 +6,7 @@ import Base from '../../../layouts/Base.astro';
 import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
 import { THEMES } from '../../../lib/projects.ts';
-import { KIND_EMOJI, badgeOf, displayName, heldAwards, indexable, ownerOf, ownerPath, projectLinks, projectPath, shownThemes } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, badgeOf, displayName, heldAwards, indexable, ownerOf, ownerPath, addLinkUrl, projectLinks, projectPath, shownThemes } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero } from '../../../lib/landing.ts';
 
@@ -59,7 +59,7 @@ const hero: Hero = {
     <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${ownerOf(p.fullName)}`, href: ownerPath(ownerOf(p.fullName)) }, { label: named.name }]} />
     <LandingHero hero={hero} />
 
-    {links.length > 0 && (
+    {(
       <section class="lp-section" aria-labelledby="lp-links">
         <header class="lp-section-head"><h2 id="lp-links"><span class="lp-emoji" aria-hidden="true">🔗</span>Around the project</h2></header>
         <ul class="lp-links">
@@ -77,6 +77,12 @@ const hero: Hero = {
               </a>
             </li>
           ))}
+          <li class="lp-links-add">
+            <a href={addLinkUrl(p.fullName)} rel="noopener">
+              <span class="lp-link-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="lp-link-text"><b>Add a link</b><small>a video, a post, the live app: tell us on GitHub</small></span>
+            </a>
+          </li>
         </ul>
       </section>
     )}

@@ -1,6 +1,6 @@
 // A repository's facts from GitHub, for `npm run projects -- add` (ADR-0078): what the refresh
 // would have read had the search found it.
-import type { Project } from './projects.ts';
+import { cleanHomepage, type Project } from './projects.ts';
 
 type Fetch = (url: string, init?: { headers?: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
@@ -8,6 +8,7 @@ interface Repo {
   full_name: string;
   html_url: string;
   description: string | null;
+  homepage?: string | null;
   stargazers_count: number;
   language: string | null;
   pushed_at: string;
@@ -33,6 +34,7 @@ export async function lookupRepo(fullName: string, headers: Record<string, strin
     language: r.language,
     pushedAt: r.pushed_at,
     createdAt: r.created_at,
+    homepage: cleanHomepage(r.homepage),
     topics: (r.topics ?? []).map((t) => t.toLowerCase()),
   };
 }

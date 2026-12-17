@@ -17,7 +17,7 @@ export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   unparticipate <owner/name> <event>    take it out
   list [--only shown|hidden|pending|excluded|curated|official]   the stored projects (default: shown)
   show <owner/name>                     one project's fields and edges
-  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, videos=, links=, publications= (each <url>,<url>); note, docs, description (an added project only)
+  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, videos=, publications= (each <url>,<url>); note, docs, description (an added project only)
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
@@ -33,7 +33,7 @@ export class UsageError extends Error {}
 
 const NAME = /^[\w.-]+\/[\w.-]+$/;
 const ONLY = ['shown', 'hidden', 'pending', 'excluded', 'curated', 'official'];
-const REFRESH_OWNED = 'url, stars, pushedAt, createdAt, language, topics, and for a discovered project the description';
+const REFRESH_OWNED = 'url, stars, pushedAt, createdAt, homepage, language, topics, and for a discovered project the description';
 
 const eventId = (id?: string): string => CATEGORIES.find((c) => c.event === id)?.event ?? (() => { throw new UsageError(`the event is one of ${CATEGORIES.map((c) => c.event).join(', ')}`); })();
 
@@ -59,7 +59,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
       const stored = (n: string) => find(store, n)?.fullName ?? n; // keep the stored spelling: no duplicate by case
       const put = (run: (q: string, args: Record<string, string | number | boolean | null | string[]>) => unknown, r: Project, note: string | null) => {
         const fullName = stored(r.fullName);
-        run('add', { fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, key: contentKey({ ...r, fullName }), kind, note, docsUrl: a.docs ?? null });
+        run('add', { fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, homepage: r.homepage ?? null, key: contentKey({ ...r, fullName }), kind, note, docsUrl: a.docs ?? null });
         run('link-owner', { fullName, owner: fullName.split('/')[0] });
         if (r.language) run('link-language', { fullName, language: r.language });
         if (r.topics?.length) run('link-topics', { fullName, topics: r.topics });
@@ -88,7 +88,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
         for (const s of submissions) {
           const r = added.get(s.fullName.toLowerCase());
           if (r) {
-            run('add', { fullName: r.fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, key: contentKey({ ...r, fullName: r.fullName }), kind: 'app', note: null, docsUrl: null });
+            run('add', { fullName: r.fullName, url: r.url, description: r.description, stars: r.stars, pushedAt: r.pushedAt, createdAt: r.createdAt ?? null, homepage: r.homepage ?? null, key: contentKey({ ...r, fullName: r.fullName }), kind: 'app', note: null, docsUrl: null });
             run('link-owner', { fullName: r.fullName, owner: r.fullName.split('/')[0] });
             if (r.language) run('link-language', { fullName: r.fullName, language: r.language });
             if (r.topics?.length) run('link-topics', { fullName: r.fullName, topics: r.topics });
@@ -97,7 +97,6 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           if (!fullName) continue;
           run('participate', { fullName, event, url: s.entryUrl });
           run('set-videos', { fullName, videos: s.videos });
-          run('set-links', { fullName, links: s.links });
           set++;
         }
       });
@@ -151,7 +150,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           if (cur.source !== 'curated') throw new UsageError(`${field} is for an added project; ${cur.fullName} was not added on purpose`);
           if (field === 'note') runQuery(store, 'set-note', { fullName: cur.fullName, note: value || null });
           else runQuery(store, 'set-docs', { fullName: cur.fullName, docsUrl: value || null });
-        } else if (field === 'publications' || field === 'videos' || field === 'links') {
+        } else if (field === 'publications' || field === 'videos') {
           const urls = value.split(',').map((u) => u.trim()).filter(Boolean);
           const bad = urls.filter((u) => !/^https?:\/\/\S+$/.test(u));
           if (bad.length) throw new UsageError(`${field} are web addresses, comma-separated; not ${bad.join(', ')}`);
@@ -165,7 +164,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
             run('pin-themes-clear', { fullName: cur.fullName });
             if (themes.length) run('pin-themes-add', { fullName: cur.fullName, themes });
           });
-        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, videos, links, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
+        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, videos, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
         out.push(`set ${field} of ${cur.fullName}`);
       }
       return out;

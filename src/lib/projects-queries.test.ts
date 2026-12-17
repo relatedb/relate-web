@@ -133,7 +133,6 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'remove-fork': { fullName: 'u/framework' },
   'schema-award': {}, 'schema-event': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
-  'set-links': { fullName: 'a/plain', links: ['https://example.com/app'] },
   'set-videos': { fullName: 'a/plain', videos: ['https://youtu.be/abc'] },
   'set-docs': { fullName: 'c/added', docsUrl: null },
   'set-kind': { fullName: 'a/plain', kind: 'tool' },

@@ -17,7 +17,7 @@
 // @returns note string? How a curated project supports relate.
 // @returns docsUrl string? Where that support is documented.
 // @returns videos string[]? Its demo videos.
-// @returns links string[]? Where to try it: a live demo, a package, a write-up by its authors.
+// @returns homepage string? The website its author set on the repository.
 // @returns publications string[]? Reading about it: blog posts, papers, anything linkable.
 // @returns eventIds string[] The events it took part in.
 // @returns eventUrls string[] The address of its entry in each, in the same order (empty when it has none).
@@ -35,5 +35,5 @@ OPTIONAL MATCH (p)-[pi:PARTICIPATED_IN]->(ev:Event)
 WITH p, l, themes, topics, awards, collect(ev.id) AS eventIds, collect(pi.url) AS eventUrls
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
 RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.createdAt AS createdAt, p.summary AS summary, themes, topics, awards,
-       coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, p.videos AS videos, p.links AS links, p.publications AS publications, eventIds, eventUrls, f.fullName AS forkFullName, f.url AS forkUrl
+       coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, p.videos AS videos, p.homepage AS homepage, p.publications AS publications, eventIds, eventUrls, f.fullName AS forkFullName, f.url AS forkUrl
 ORDER BY pushedAt DESC, stars DESC, fullName

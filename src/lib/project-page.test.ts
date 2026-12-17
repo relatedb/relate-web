@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { indexable, ownerOf, ownerPath, projectLinks, projectPath } from './project-page.ts';
+import { addLinkUrl, indexable, ownerOf, ownerPath, projectLinks, projectPath } from './project-page.ts';
 import type { Project } from './projects.ts';
 
 const proj = (fullName: string, stars: number, themes: string[], extra: Partial<Project> = {}): Project => ({ fullName, url: `https://github.com/${fullName}`, description: '', stars, language: null, pushedAt: '2026-12-01T00:00:00Z', themes, ...extra });
@@ -41,10 +41,16 @@ test('shownThemes draws only the first theme of a project', async () => {
   assert.deepEqual(shownThemes({}), []);
 });
 
-test('projectLinks: the videos first, then where to try it, what is written about it, and the entries in events; the words and the mark come from the address', () => {
+test('projectLinks: the website first, then the videos, what is written about it, and the entries in events; the words and the mark come from the address', () => {
   assert.deepEqual(projectLinks({}), []);
-  const links = projectLinks({ events: [{ id: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' }], videos: ['https://youtu.be/abc'], links: ['https://www.demo.example.com/app'], publications: ['https://dev.to/a/post'] });
-  assert.deepEqual(links.map((l) => [l.kind, l.host, l.icon]), [['video', 'youtu.be', 'youtube'], ['try', 'demo.example.com', 'link'], ['read', 'dev.to', 'read'], ['event', 'relate.devpost.com', 'devpost']]);
+  const links = projectLinks({ homepage: 'https://www.demo.example.com/app', events: [{ id: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' }], videos: ['https://youtu.be/abc'], publications: ['https://dev.to/a/post'] });
+  assert.deepEqual(links.map((l) => [l.kind, l.host, l.icon]), [['site', 'demo.example.com', 'link'], ['video', 'youtu.be', 'youtube'], ['read', 'dev.to', 'read'], ['event', 'relate.devpost.com', 'devpost']]);
   assert.equal(projectLinks({ videos: ['https://vimeo.com/1'] })[0].icon, 'play');
   assert.deepEqual(projectLinks({ events: [{ id: 'x', url: '' }] }), [], 'an entry with no page of its own draws no link');
+});
+
+test('addLinkUrl opens the form with the repository in the title and the field', () => {
+  const u = new URL(addLinkUrl('o/r'));
+  assert.equal(u.pathname, '/relatedb/relate-web/issues/new');
+  assert.deepEqual([u.searchParams.get('template'), u.searchParams.get('project'), u.searchParams.get('title')], ['add-a-link.yml', 'o/r', 'Add a link to o/r']);
 });

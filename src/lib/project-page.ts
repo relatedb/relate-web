@@ -41,24 +41,24 @@ export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' 
   return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a), compact: `${badgePath(a.id, p.fullName)}.compact.svg` };
 }
 
-export type LinkKind = 'video' | 'try' | 'read' | 'event';
+export type LinkKind = 'site' | 'video' | 'read' | 'event';
 export interface PageLink { kind: LinkKind; href: string; /** What the link says it is. */ label: string; /** Where it goes: the site's name, to read before following it. */ host: string; /** Which mark to draw. */ icon: 'youtube' | 'play' | 'devpost' | 'link' | 'read' }
 
 const hostOf = (href: string): string => new URL(href).hostname.replace(/^www\./, '');
 const is = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`);
 
 /**
- * The places a project's page sends a reader besides its repository, in the order to read them: its demo
- * videos, the places to try it, what has been written about it, and its entries in events. Every one is an
+ * The places a project's page sends a reader besides its repository, in the order to read them: the website
+ * its author set on the repository, its demo videos, what has been written about it, and its entries in events. Every one is an
  * address; the mark and the words come from where it goes, so no platform is a field of its own.
  */
-export function projectLinks(p: Pick<Project, 'videos' | 'links' | 'publications' | 'events'>): PageLink[] {
+export function projectLinks(p: Pick<Project, 'homepage' | 'videos' | 'publications' | 'events'>): PageLink[] {
   const out: PageLink[] = [];
+  if (p.homepage) out.push({ kind: 'site', href: p.homepage, label: 'Website', host: hostOf(p.homepage), icon: 'link' });
   for (const href of p.videos ?? []) {
     const host = hostOf(href);
     out.push({ kind: 'video', href, label: 'Watch the demo', host, icon: is(host, 'youtube.com') || host === 'youtu.be' ? 'youtube' : 'play' });
   }
-  for (const href of p.links ?? []) out.push({ kind: 'try', href, label: 'Try it', host: hostOf(href), icon: 'link' });
   for (const href of p.publications ?? []) out.push({ kind: 'read', href, label: 'Read', host: hostOf(href), icon: 'read' });
   for (const e of p.events ?? []) {
     if (!e.url) continue;
@@ -90,3 +90,7 @@ export function displayName(p: Pick<Project, 'fullName' | 'description' | 'summa
   const name = repo.split(/[-_.]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
   return { name, blurb: text || undefined };
 }
+
+/** The issue form that asks us to add a link to a project's page: the repository is filled in, and we decide what goes on the page. */
+export const addLinkUrl = (fullName: string): string =>
+  `https://github.com/relatedb/relate-web/issues/new?${new URLSearchParams({ template: 'add-a-link.yml', title: `Add a link to ${fullName}`, project: fullName }).toString()}`;
