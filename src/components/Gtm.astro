@@ -2,7 +2,9 @@
 // Cookiebot consent and Google Tag Manager behind it (ADR-0063, ADR-0083). Goes last in <head>.
 // Cookiebot shows the banner, stores the choice and sets the consent signals. The container
 // loads only once Cookiebot reports consent for statistics or marketing, and a later withdrawal
-// reloads the page so it stops. The footer's "Cookie settings" button reopens the banner.
+// reloads the page so it stops. The footer's "Cookie settings" button reopens the banner; it stays
+// hidden unless Cookiebot loaded. Test for `renew`, not `Cookiebot`: the script tag's id also
+// defines `window.Cookiebot`, so that exists even when the script is blocked.
 // Renders nothing on a non-indexable build (a preview).
 import { indexable } from '../lib/seo.ts';
 const id = 'GTM-WJZF33JM';
@@ -10,6 +12,7 @@ const cbid = '0c2ea320-7217-4e6b-91f2-77765fc83255';
 const code = `(function(w,d){var loaded=false;w.dataLayer=w.dataLayer||[];
 function load(){if(loaded)return;loaded=true;w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=${id}';d.head.appendChild(s)}
 w.addEventListener('CookiebotOnConsentReady',function(){var c=w.Cookiebot&&w.Cookiebot.consent;if(c&&(c.statistics||c.marketing))load();else if(loaded)location.reload()});
+w.addEventListener('load',function(){var e=d.querySelector('[data-consent-settings]');if(e&&w.Cookiebot&&typeof w.Cookiebot.renew==='function')e.hidden=false});
 d.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-consent-open]')&&w.Cookiebot)w.Cookiebot.renew()})})(window,document);`;
 ---
 {indexable() && (
