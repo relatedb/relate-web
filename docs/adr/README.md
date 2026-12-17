@@ -160,4 +160,4 @@ Copy `template.md`.
 | [0080](0080-event-collections-and-awards-on-projects.md) | Events are collections selected by topic, and awards are badges on projects | Proposed |
 | [0081](0081-event-categories-also-admit-projects-created-in-the-event-window.md) | Event categories also admit projects created in the event's window | Proposed |
 | [0082](0082-setup-prompt-installs-in-reviewable-steps.md) | The setup prompt installs in reviewable steps and says what to do when one is refused | Proposed |
-| [0086](0086-theme-pages-and-one-word-theme-names.md) | Themes get pages of their own and one-word names | Proposed |
+| [0085](0085-theme-pages-and-one-word-theme-names.md) | Themes get pages of their own and one-word names | Proposed |
