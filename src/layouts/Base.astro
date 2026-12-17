@@ -7,7 +7,6 @@ import Footer from '../components/Footer.astro';
 import SiteSearch from '../components/SiteSearch.astro';
 import SeoHead from '../components/SeoHead.astro';
 import Gtm from '../components/Gtm.astro';
-import ConsentBanner from '../components/ConsentBanner.astro';
 import type { JsonLd } from '../lib/seo.ts';
 import '../styles/base.css';
 interface Props {
@@ -58,7 +57,6 @@ const notFound = Astro.url.pathname.replace(/\/$/, '') === '/404';
     <Gtm />
   </head>
   <body>
-    <ConsentBanner />
     {chrome === 'docs' ? <slot name="header" /> : <Header playgroundHref={playgroundHref} />}
     <main class={chrome === 'docs' ? 'page' : 'page container'} id="main">
       <slot />
