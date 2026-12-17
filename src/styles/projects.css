@@ -78,3 +78,6 @@
 .projects.wide { max-width: 1080px; }
 .projects.wide :is(.projects-controls, .projects-list, .projects-empty, .projects-foot, .projects-about, .projects-all) { max-width: 760px; margin-inline: auto; }
 .projects-all { margin: 0; padding-top: 8px; font: 500 clamp(24px, 3vw, 34px) / 1.15 var(--font); letter-spacing: -.03em; color: var(--ink); scroll-margin-top: 80px; }
+
+/* The quiet link from a row of the long list to the project's page (ADR-0087); the name still goes to GitHub. */
+.projects-page-link { color: var(--ink-muted); text-underline-offset: 3px; }

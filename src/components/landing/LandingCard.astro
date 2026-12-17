@@ -15,7 +15,7 @@ const { card } = Astro.props;
         {card.eyebrow && <span class="lp-eyebrow">{card.eyebrow}</span>}
       </p>
     )}
-    <h3><a href={card.url} rel="noopener">{card.title}</a></h3>
+    <h3><a href={card.url}>{card.title}</a></h3>
     {card.blurb && <p class="lp-blurb">{card.blurb}</p>}
     {card.chips.length > 0 && (
       <p class="lp-chips" aria-label="Themes">{card.chips.map((c) => <span>{c}</span>)}</p>
@@ -23,7 +23,7 @@ const { card } = Astro.props;
   </div>
   <div class="lp-card-foot">
     <p class="lp-facts">{card.facts.map((f) => <span>{f}</span>)}</p>
-    <a class="lp-view" href={card.url} rel="noopener" aria-label={`View ${card.title} on GitHub`}>View</a>
+    <a class="lp-view" href={card.github} rel="noopener" aria-label={`View ${card.title} on GitHub`}>GitHub<span aria-hidden="true">&nbsp;&#8599;</span></a>
   </div>
   {card.details && (
     <details class="lp-details">

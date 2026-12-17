@@ -1,0 +1,100 @@
+---
+// /projects/<owner>/<repo>/ (ADR-0087): one project's page, built from the store with the site, in the
+// landing template (ADR-0080). GitHub is the first button and the last line: the page adds to the
+// repository and never stands in front of it. Lowercase paths; the repository's own spelling is shown.
+import Base from '../../../layouts/Base.astro';
+import LandingHero from '../../../components/landing/LandingHero.astro';
+import LandingSection from '../../../components/landing/LandingSection.astro';
+import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
+import { badgePath, badgeText, embedMarkdown } from '../../../lib/badges.ts';
+import { cardOf } from '../../../lib/projects-page.ts';
+import { indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
+import { openStore, ranked } from '../../../lib/projects-store.ts';
+import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
+
+export function getStaticPaths() {
+  const store = openStore(undefined, { readOnly: true });
+  const everyone = [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')];
+  return everyone.map((p) => {
+    const [, , owner, repo] = projectPath(p.fullName).split('/');
+    return { params: { owner, repo }, props: { p, everyone } };
+  });
+}
+
+const { p, everyone } = Astro.props;
+const [owner, name] = p.fullName.split('/');
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ? 'Tool' : 'Built with relate';
+const held = (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99));
+
+const hero: Hero = {
+  kicker: `${owner} · ${kindLabel}`,
+  title: name,
+  lede: p.description || p.summary || 'A project built with relate.',
+  stats: [
+    { value: p.stars.toLocaleString('en-US'), label: p.stars === 1 ? 'star' : 'stars' },
+    ...(p.language ? [{ value: p.language, label: 'language' }] : []),
+    { value: fmt.format(new Date(p.pushedAt)), label: 'last push' },
+  ],
+  // The repository first: the star can only be given there.
+  actions: [{ label: 'Open on GitHub ↗', href: p.url, external: true }, { label: 'All projects', href: '/projects/' }],
+};
+
+const related = relatedTo(everyone, p, 6);
+const sections: Section[] = related.length
+  ? [{
+      id: 'related',
+      title: 'Projects like this',
+      blurb: `They share a theme with ${name}.`,
+      layout: 'rail',
+      groups: [{ cards: related.map((r) => cardOf(r.p, { eyebrow: themeLabel.get(r.theme), tone: 'brand' })) }],
+    }]
+  : [];
+---
+<Base
+  title={`${p.fullName}: a project built with relate`}
+  description={`${p.description || p.summary || p.fullName}`.slice(0, 200)}
+  path={projectPath(p.fullName)}
+  noindex={!indexable(p)}
+>
+  <div class="projects wide">
+    <LandingHero hero={hero} />
+
+    {held.length > 0 && (
+      <section class="lp-section" aria-labelledby="lp-awards">
+        <header class="lp-section-head"><h2 id="lp-awards">{held.length === 1 ? 'Award' : 'Awards'}</h2></header>
+        <ul class="lp-awards">
+          {held.map((a) => {
+            const label = CATEGORIES.find((c) => c.event === a!.event)?.label ?? a!.event;
+            return (
+              <li>
+                <img src={`${badgePath(a!.id, p.fullName)}.svg`} alt={`${label}: ${badgeText(a!, label).message}`} height="28" />
+                <details>
+                  <summary>Badge for the README</summary>
+                  <pre><code>{embedMarkdown(a!, label, p.fullName, projectPath(p.fullName))}</code></pre>
+                  <pre><code>{embedMarkdown(a!, label, p.fullName, projectPath(p.fullName), true)}</code></pre>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    {(p.themes ?? []).length > 0 && (
+      <section class="lp-section" aria-labelledby="lp-themes">
+        <header class="lp-section-head"><h2 id="lp-themes">Filed under</h2></header>
+        <p class="lp-chips">{(p.themes ?? []).map((t) => <span>{themeLabel.get(t) ?? t}</span>)}</p>
+      </section>
+    )}
+
+    {sections.map((s) => <LandingSection section={s} />)}
+
+    <p class="lp-note">
+      This page is generated from GitHub and a screen by a model; the project belongs to its author and is not reviewed or endorsed.
+      Something wrong? <a href="https://github.com/relatedb/relate-web/issues">Open an issue</a>.{' '}
+      <a href={p.url} rel="noopener">{p.fullName} on GitHub ↗</a>
+    </p>
+  </div>
+</Base>

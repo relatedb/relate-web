@@ -15,7 +15,16 @@ import { lastUpdated } from '../lib/docs/content.ts';
 import { docsSite } from '../lib/docs/site.ts';
 import { isListed, isoDate, postPath, posts } from '../lib/blog.ts';
 import { PROJECTS_LISTED } from '../lib/projects.ts';
-import { fetchedAt, openStore } from '../lib/projects-store.ts';
+import { fetchedAt, openStore, ranked } from '../lib/projects-store.ts';
+import { indexable, projectPath } from '../lib/project-page.ts';
+
+// The pages of the projects that are indexed (ADR-0087), with the day each was last pushed.
+function projectEntries(fallback: string): { path: string; modified: string }[] {
+  const store = openStore(undefined, { readOnly: true });
+  return [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')]
+    .filter(indexable)
+    .map((p) => ({ path: projectPath(p.fullName), modified: p.pushedAt?.slice(0, 10) ?? fallback }));
+}
 
 export const GET: APIRoute = async () => {
   const { pages } = await cookbook();
@@ -34,6 +43,7 @@ export const GET: APIRoute = async () => {
       ? [{ path: '/blog/', modified: isoDate(blog[0].data.updated ?? blog[0].data.date) }, ...blog.map((p) => ({ path: postPath(p), modified: isoDate(p.data.updated ?? p.data.date) }))]
       : []),
     ...(PROJECTS_LISTED ? [{ path: '/projects/', modified: fetchedAt(openStore(undefined, { readOnly: true })) ?? release }] : []),
+    ...(PROJECTS_LISTED ? projectEntries(release) : []),
     { path: '/playground/', modified: release },
   ];
   const urls = entries

@@ -5,6 +5,7 @@
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
 import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
+import { projectPath } from '../lib/project-page.ts';
 import '../styles/projects.css';
 
 interface Item { p: Project; activity: number; stars: number }
@@ -130,6 +131,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
             <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
             {p.language && <span>{p.language}</span>}
             <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
+            <a class="projects-page-link" href={projectPath(p.fullName)}>Page</a>
             {p.fork && <span>Maintained in <a href={p.fork.url} rel="noopener">{p.fork.fullName}</a></span>}
           </p>
         </li>

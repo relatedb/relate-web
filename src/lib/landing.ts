@@ -8,7 +8,10 @@ export type LandingTone = 'brand' | 'rel' | 'warm' | 'success' | 'muted';
 export interface LandingCard {
   id: string;
   title: string;
+  /** Where the card goes: our page for the project (ADR-0087). */
   url: string;
+  /** The repository itself: the foot's button, so GitHub is one click from every card. */
+  github: string;
   /** The line under the title. */
   blurb?: string;
   /** The small label above the title ("1st place", "Most starred"). */

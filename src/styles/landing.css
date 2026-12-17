@@ -1,7 +1,7 @@
 /* The project landing page template (ADR-0080): the stage, the Today-style cards and the three
    layouts of a section. Colours come from base.css tokens only; a card's tint is one token mixed into
    the surface, so both themes follow. */
-.lp-hero, .lp-section { --lp-radius: 22px; }
+.lp-hero, .lp-section { --lp-radius: 22px; --tint: var(--brand); }
 
 /* Tints: a card's `data-tone` picks the token its field and foot are mixed from. */
 .lp-card { --tint: var(--brand); }
@@ -26,6 +26,7 @@
 .lp-btn-quiet { background: transparent; color: var(--ink) !important; border: 1px solid var(--line-strong); }
 .lp-btn-quiet:hover { background: var(--surface-3); }
 .lp-btn:focus-visible, .lp-view:focus-visible, .lp-cards:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lp-hero:not(:has(.lp-art)) { grid-template-columns: 1fr; }
 .lp-art { width: 100%; max-width: 420px; height: auto; justify-self: center; }
 
 /* Sections. */
@@ -97,3 +98,10 @@
     @keyframes lp-rise { from { opacity: 0; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: none; } }
   }
 }
+
+/* A project's own page (ADR-0087): the awards it holds, with the badge to embed. */
+.lp-awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.lp-awards li { padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
+.lp-awards img { height: 28px; width: auto; }
+.lp-awards p { margin: 10px 0 0; color: var(--ink-muted); }
+.lp-note { margin: 0 0 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; line-height: 22px; }

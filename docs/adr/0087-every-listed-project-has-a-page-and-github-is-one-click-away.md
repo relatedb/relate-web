@@ -1,0 +1,70 @@
+# ADR-0087: Every listed project has a page, and GitHub is one click from every place it is named
+
+Status: Proposed
+
+Date: 2026-12-17
+
+## Context
+
+`/projects/` and its category pages (ADR-0079, ADR-0080) send a visitor straight to a repository: a
+project's name is a link to GitHub. That is right for the long list. It leaves nowhere to say more about
+a project that earned it (an award, a place in a theme, the projects like it), nowhere to share that is
+ours rather than GitHub's, and no address for a winner's badge to point at. The landing template
+(ADR-0080) draws cards that could lead to such a page.
+
+The star is the thing we ask for ("show some love by sprinkling GitHub Stars"), and it can only be given
+on GitHub. A page that stands between a visitor and the repository costs that star. The store holds
+metadata only (description, a one-sentence summary, themes, kind, topics, language, dates, awards), never
+a README, so a page built from it copies no author's text beyond what the list already shows.
+
+## Decision
+
+**Every listed, not hidden project has a page at `/projects/<owner>/<repo>/`**, lowercase as the badge
+addresses are (a static host's paths are case-sensitive), shown with the repository's own spelling. It is
+built from the store with the site, and uses the landing template (ADR-0080): a stage, then sections of
+cards. A project that is hidden or excluded has none.
+
+**The page is made of data, in this order:** the stage (owner above, repository as the title, the
+description or the review's sentence, stars, language and last push); the awards it holds, each with its
+badge and the Markdown to embed it; the themes it is filed under, each a link to that theme's page when
+one is listed (ADR-0086); a rail of projects that share a theme, most starred first; and a line saying the
+page is generated, the project is its author's, and an issue can report it.
+
+**GitHub is never more than one click.** The stage's first button is "Open on GitHub", before anything
+else on the page, and the same link closes it. The page has no interstitial, no sign-in and no script
+needed to reach it. Where a project is named elsewhere the rule is by how many there are:
+
+- In a list of hundreds (`/projects/`, the full list of a category) the name still goes to GitHub, and a
+  quiet "Page" link beside the facts goes to ours.
+- In a curated place of a few (a hero's podium, rail or grid; featured projects) the card goes to our
+  page, and its foot has a "View on GitHub" button. These are projects we chose to say something about.
+- A badge in a README points at the project's page, where the award is explained.
+
+**Only some pages are indexed.** A page is indexable and in the sitemap when the project is official,
+curated, holds an award or is featured; the rest are `noindex` and in no sitemap, reachable by link.
+A thin page for each of several hundred repositories would be search noise, and a page of ours should
+not outrank the repository for its own name.
+
+## Alternatives considered
+
+- **No pages: link only to GitHub.** Nothing new to build. Rejected: awards, related projects and a
+  shareable address have no home.
+- **Every card goes to our page.** Consistent, and best for our traffic. Rejected: it adds a hop to the
+  star, and the long list is used to reach repositories.
+- **Pages only for winners.** Least to build. Rejected: a theme page (ADR-0086) features projects that
+  hold no award, and a rule by data is the same code.
+- **Show the README on the page.** The richest page. Rejected: it copies the author's text, needs the
+  store to keep it, and sends readers away from the repository that has the live version.
+- **Index every page.** The most surface. Rejected for the noise above; it is a flag to turn on later.
+
+## Consequences
+
+- A route `/projects/[owner]/[repo]` is built for each listed project (the store has several hundred);
+  build time grows with it and is watched.
+- The page needs no new data: `summary`, `themes`, `kind`, `awards` and the ranking queries exist. Related
+  projects are a query on shared themes.
+- A person can remove a page with the existing exclude. The page's own link to report it is an issue.
+- The badge address and its Markdown change to the project's page once this lands (ADR-0080 amended).
+- Still open: whether a project's author can ask for their page to be indexed, a graph of a project's
+  neighbours on the page (the site's own engine can draw it), and whether the long list's "Page" link
+  is worth its weight.
