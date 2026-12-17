@@ -44,6 +44,7 @@ const themeEmptyCss = scopes.map((s) => s.id)
     .map((t) => `.projects:has(#scope-${scope}:checked):has(#theme option[value="${t.id}"]:checked) .projects-empty { display: block; }`))
   .join('\n');
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
 ---
@@ -60,7 +61,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
 
   {spotlight && (
     <aside class="projects-spotlight" aria-label="Project spotlight" hidden>
-      <p class="projects-spotlight-head"><span>Spotlight</span> <button type="button" id="spotlight-next">Show another</button></p>
+      <p class="projects-spotlight-head"><span><span class="projects-emoji" aria-hidden="true">✨</span>Spotlight</span> <button type="button" id="spotlight-next">Show another</button></p>
       <div id="spotlight-body"></div>
     </aside>
   )}
@@ -101,7 +102,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       <label class="projects-lang projects-theme">
         <select id="theme" name="theme" aria-label="Theme">
           <option value="" selected>Any Theme</option>
-          {themes.map((t) => <option value={t.id}>{t.label}</option>)}
+          {themes.map((t) => <option value={t.id}>{t.emoji} {t.label}</option>)}
         </select>
       </label>
     )}
@@ -123,7 +124,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
           {p.themes && p.themes.length > 0 && (
             <p class="projects-themes" aria-label="Themes">
-              {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
+              {p.themes.map((t) => <span class="projects-chip" data-theme={t}><span class="projects-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}
             </p>
           )}
           <p class="projects-meta">

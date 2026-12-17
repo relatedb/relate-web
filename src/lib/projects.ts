@@ -166,24 +166,24 @@ export const PROJECTS_LISTED = true;
  * from a discovery pass of December 2026: a model wrote a purpose label for each of 520 projects
  * from its README and description, and the labels were grouped (340 distinct labels, 275 of them
  * on one project, so the themes are broad). Adding or changing a theme is a line here; the next
- * review relabels what is unthemed. When many projects come back with no theme, run the pass again.
+ * review relabels what is unthemed. `emoji` (scripts/emoji-font/emoji.txt) goes before the label wherever a page draws a theme as a heading or chip. When many projects come back with no theme, run the pass again.
  */
 export const THEMES = [
-  { id: 'software', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
-  { id: 'agent-memory', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
-  { id: 'agent-safety', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
-  { id: 'security', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
-  { id: 'compliance', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
-  { id: 'research', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
-  { id: 'health', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
-  { id: 'business', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
-  { id: 'operations', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
-  { id: 'team-knowledge', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
-  { id: 'education', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
-  { id: 'media', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
-  { id: 'civic', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
-  { id: 'everyday', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
-  { id: 'graph-tools', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
+  { id: 'software', emoji: '💻', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
+  { id: 'agent-memory', emoji: '🧠', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
+  { id: 'agent-safety', emoji: '🛡️', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
+  { id: 'security', emoji: '🔐', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
+  { id: 'compliance', emoji: '⚖️', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
+  { id: 'research', emoji: '🔬', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
+  { id: 'health', emoji: '🩺', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
+  { id: 'business', emoji: '💼', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
+  { id: 'operations', emoji: '🚚', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
+  { id: 'team-knowledge', emoji: '👥', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
+  { id: 'education', emoji: '🎓', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
+  { id: 'media', emoji: '🎭', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
+  { id: 'civic', emoji: '🏛️', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
+  { id: 'everyday', emoji: '🏡', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
+  { id: 'graph-tools', emoji: '🕸️', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
 ] as const;
 export const THEME_IDS: readonly string[] = THEMES.map((t) => t.id);
 export const THEMES_MAX = 2;

@@ -18,7 +18,7 @@ const { card } = Astro.props;
     <h3><a href={card.url}>{card.title}</a></h3>
     {card.blurb && <p class="lp-blurb">{card.blurb}</p>}
     {card.chips.length > 0 && (
-      <p class="lp-chips" aria-label="Themes">{card.chips.map((c) => <span>{c}</span>)}</p>
+      <p class="lp-chips" aria-label="Themes">{card.chips.map((c) => <span>{c.emoji && <span class="lp-emoji" aria-hidden="true">{c.emoji}</span>}{c.label}</span>)}</p>
     )}
   </div>
   <div class="lp-card-foot">

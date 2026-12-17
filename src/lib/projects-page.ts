@@ -59,6 +59,7 @@ export function heroSections(winners: Winner[], event: string): HeroSection[] {
 }
 
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 
 /** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
 export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge' | 'details'>> & { tone: LandingTone }): LandingCard {
@@ -69,7 +70,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
     github: p.url,
     blurb: p.description || p.summary || undefined,
     facts: [`${p.stars.toLocaleString('en-US')} ${p.stars === 1 ? 'star' : 'stars'}`, ...(p.language ? [p.language] : [])],
-    chips: (p.themes ?? []).map((t) => themeLabel.get(t) ?? t),
+    chips: (p.themes ?? []).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
     ...extra,
   };
 }

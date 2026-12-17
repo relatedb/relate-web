@@ -7,7 +7,7 @@ import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.
 import { applyVerdicts, badgeFlags, curatedNames, excludedNames, heldBadges, openStore, ranked, recordBadgeClaims, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
 import { eventSections, heroSections, landingHero, winnersOf } from './projects-page.ts';
-import { AWARDS, CATEGORIES, select, type Project, type RawRepo } from './projects.ts';
+import { AWARDS, CATEGORIES, THEMES, select, type Project, type RawRepo } from './projects.ts';
 
 const repo = (full_name: string): RawRepo => ({
   full_name,
@@ -351,7 +351,8 @@ test('eventSections: the places are the podium, a few of one award a rail, many 
 test('the emoji the event page draws are in the emoji font (scripts/emoji-font/emoji.txt)', async () => {
   const { readFileSync } = await import('node:fs');
   const inFont = new Set([...readFileSync('scripts/emoji-font/emoji.txt', 'utf8').split('\n').filter((l) => !l.trimStart().startsWith('#')).join('')].filter((c) => c.trim()));
-  const used = [...AWARDS.flatMap((d) => (d.emoji ? [d.emoji] : [])), ...CATEGORIES.flatMap((c) => (c.landing?.emoji ? [c.landing.emoji] : []))];
+  const { KIND_EMOJI, PAGE_EMOJI } = await import('./project-page.ts');
+  const used = [...THEMES.map((t) => t.emoji), ...Object.values(KIND_EMOJI), ...Object.values(PAGE_EMOJI), ...AWARDS.flatMap((d) => (d.emoji ? [d.emoji] : [])), ...CATEGORIES.flatMap((c) => (c.landing?.emoji ? [c.landing.emoji] : []))];
   for (const e of used) for (const ch of e) assert.ok(ch === '\uFE0F' || inFont.has(ch), `${e} is not in emoji.txt: add it and run scripts/emoji-font/build.sh`);
 });
 

@@ -22,7 +22,7 @@ export interface LandingCard {
   /** The facts on the foot of the card ("3 stars", "TypeScript"). */
   facts: string[];
   /** Plain labels under the blurb (the project's themes). */
-  chips: string[];
+  chips: { label: string; emoji?: string }[];
   badge?: { src: string; alt: string };
   /** A disclosure under the foot: pictures, each with the text that makes it (the award's badge and its Markdown). */
   details?: { summary: string; items: { images: string[]; code: string[] }[] };

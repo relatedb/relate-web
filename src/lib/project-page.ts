@@ -22,3 +22,7 @@ export function relatedTo(everyone: Project[], p: Project, limit = 6): { p: Proj
     .sort((a, b) => b.p.stars - a.p.stars || a.p.fullName.localeCompare(b.p.fullName))
     .slice(0, limit);
 }
+
+/** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
+export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
+export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️', related: '🕸️' } as const;

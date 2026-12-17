@@ -8,7 +8,7 @@ import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText, embedMarkdown } from '../../../lib/badges.ts';
 import { cardOf } from '../../../lib/projects-page.ts';
-import { indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
 
@@ -25,11 +25,13 @@ const { p, everyone } = Astro.props;
 const [owner, name] = p.fullName.split('/');
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ? 'Tool' : 'Built with relate';
 const held = (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99));
 
 const hero: Hero = {
   kicker: `${owner} · ${kindLabel}`,
+  emoji: KIND_EMOJI[p.kind ?? 'app'],
   title: name,
   lede: p.description || p.summary || 'A project built with relate.',
   stats: [
@@ -46,9 +48,10 @@ const sections: Section[] = related.length
   ? [{
       id: 'related',
       title: 'Projects like this',
+      emoji: PAGE_EMOJI.related,
       blurb: `They share a theme with ${name}.`,
       layout: 'rail',
-      groups: [{ cards: related.map((r) => cardOf(r.p, { eyebrow: themeLabel.get(r.theme), tone: 'brand' })) }],
+      groups: [{ cards: related.map((r) => cardOf(r.p, { eyebrow: `${themeEmoji.get(r.theme)} ${themeLabel.get(r.theme)}`, tone: 'brand' })) }],
     }]
   : [];
 ---
@@ -63,7 +66,7 @@ const sections: Section[] = related.length
 
     {held.length > 0 && (
       <section class="lp-section" aria-labelledby="lp-awards">
-        <header class="lp-section-head"><h2 id="lp-awards">{held.length === 1 ? 'Award' : 'Awards'}</h2></header>
+        <header class="lp-section-head"><h2 id="lp-awards"><span class="lp-emoji" aria-hidden="true">{PAGE_EMOJI.awards}</span>{held.length === 1 ? 'Award' : 'Awards'}</h2></header>
         <ul class="lp-awards">
           {held.map((a) => {
             const label = CATEGORIES.find((c) => c.event === a!.event)?.label ?? a!.event;
@@ -84,8 +87,8 @@ const sections: Section[] = related.length
 
     {(p.themes ?? []).length > 0 && (
       <section class="lp-section" aria-labelledby="lp-themes">
-        <header class="lp-section-head"><h2 id="lp-themes">Filed under</h2></header>
-        <p class="lp-chips">{(p.themes ?? []).map((t) => <span>{themeLabel.get(t) ?? t}</span>)}</p>
+        <header class="lp-section-head"><h2 id="lp-themes"><span class="lp-emoji" aria-hidden="true">{PAGE_EMOJI.themes}</span>Filed under</h2></header>
+        <p class="lp-chips">{(p.themes ?? []).map((t) => <span><span class="lp-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}</p>
       </section>
     )}
 
