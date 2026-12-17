@@ -5,7 +5,7 @@
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
 import { AWARDS, THEMES, type Project } from '../lib/projects.ts';
-import { eventPath, projectPath } from '../lib/project-page.ts';
+import { eventPath, projectPath, shownThemes } from '../lib/project-page.ts';
 import '../styles/stage.css';
 import '../styles/projects.css';
 
@@ -123,9 +123,9 @@ const day = (iso: string) => fmt.format(new Date(iso));
           )}
           {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
-          {p.themes && p.themes.length > 0 && (
+          {shownThemes(p).length > 0 && (
             <p class="projects-themes" aria-label="Themes">
-              {p.themes.map((t) => <span class="projects-chip" data-theme={t}><span class="projects-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}
+              {shownThemes(p).map((t) => <span class="projects-chip" data-theme={t}><span class="projects-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}
             </p>
           )}
           <p class="projects-meta">

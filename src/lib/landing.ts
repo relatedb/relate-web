@@ -43,4 +43,6 @@ export interface LandingHero {
   art?: { src: string; alt: string; width: number; height: number };
   stats: { value: string; label: string }[];
   actions: { label: string; href: string; external?: boolean }[];
+  /** The repository, as the GitHub mark in the stage's top-right corner. */
+  github?: { href: string; label: string };
 }

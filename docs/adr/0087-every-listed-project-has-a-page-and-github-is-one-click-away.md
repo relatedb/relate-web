@@ -30,8 +30,8 @@ badge; the themes it is filed under, each a link to that theme's page when
 one is listed (ADR-0086); a rail of projects that share a theme, most starred first; and a line saying the
 page is generated, the project is its author's, and an issue can report it.
 
-**GitHub is never more than one click.** The stage's first button is "Open on GitHub", before anything
-else on the page, and the same link closes it. The page has no interstitial, no sign-in and no script
+**GitHub is never more than one click.** The stage carries the GitHub mark in its top-right corner,
+before anything else on the page, and the same link closes the page. The page has no interstitial, no sign-in and no script
 needed to reach it. Wherever a project is named, its name goes to its page and the GitHub mark beside it goes to the
 repository:
 

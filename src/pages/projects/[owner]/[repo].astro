@@ -8,7 +8,7 @@ import LandingSection from '../../../components/landing/LandingSection.astro';
 import { AWARDS, CATEGORIES, THEMES } from '../../../lib/projects.ts';
 import { badgePath, badgeText } from '../../../lib/badges.ts';
 import { cardOf } from '../../../lib/projects-page.ts';
-import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, projectPath, relatedTo } from '../../../lib/project-page.ts';
+import { KIND_EMOJI, PAGE_EMOJI, displayName, eventPath, indexable, projectPath, relatedTo, shownThemes } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero, LandingSection as Section } from '../../../lib/landing.ts';
 
@@ -26,12 +26,13 @@ const named = displayName(p);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
-const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ? 'Tool' : 'Built with relate';
+// An application needs no label; the others say how they relate.
+const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ? 'Tool' : undefined;
 const held = (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a) => a).sort((x, y) => (x!.rank ?? 99) - (y!.rank ?? 99));
 
 const hero: Hero = {
   // The repository's full name stays in view, under the project's own name.
-  kicker: `${p.fullName} · ${kindLabel}`,
+  kicker: kindLabel ? `${p.fullName} · ${kindLabel}` : p.fullName,
   emoji: KIND_EMOJI[p.kind ?? 'app'],
   title: named.name,
   lede: named.blurb || 'A project built with relate.',
@@ -40,8 +41,9 @@ const hero: Hero = {
     ...(p.language ? [{ value: p.language, label: 'language' }] : []),
     { value: fmt.format(new Date(p.pushedAt)), label: 'last push' },
   ],
+  actions: [],
   // The repository first: the star can only be given there.
-  actions: [{ label: 'Open on GitHub ↗', href: p.url, external: true }, { label: 'All projects', href: '/projects/' }],
+  github: { href: p.url, label: `${p.fullName} on GitHub` },
 };
 
 const related = relatedTo(everyone, p, 6);
@@ -85,10 +87,10 @@ const sections: Section[] = related.length
       </section>
     )}
 
-    {(p.themes ?? []).length > 0 && (
+    {shownThemes(p).length > 0 && (
       <section class="lp-section" aria-labelledby="lp-themes">
         <header class="lp-section-head"><h2 id="lp-themes"><span class="lp-emoji" aria-hidden="true">{PAGE_EMOJI.themes}</span>Filed under</h2></header>
-        <p class="lp-chips">{(p.themes ?? []).map((t) => <span><span class="lp-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}</p>
+        <p class="lp-chips">{shownThemes(p).map((t) => <span><span class="lp-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}</p>
       </section>
     )}
 

@@ -24,6 +24,13 @@ export function relatedTo(everyone: Project[], p: Project, limit = 6): { p: Proj
 }
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
+/**
+ * The themes a page draws for a project. A project is filed under up to two, but until the classifier is
+ * reworked (with the theme pages, ADR-0086) only the first is shown; the filter and "projects like this"
+ * still use both. One place, so every page agrees.
+ */
+export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);
+
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
 export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️', related: '🕸️' } as const;
 
