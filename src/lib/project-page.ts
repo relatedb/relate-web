@@ -32,3 +32,17 @@ export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined =>
   const c = CATEGORIES.find((x) => x.event === award.event);
   return c && `/projects/${c.id}/`;
 };
+
+/**
+ * The name a project goes by, for a heading. Entries open their description with it ("MyHealthCoach: my
+ * lab reports…", "Vine Context – P2P shared…"): that opening, when it is a short name, is the name and
+ * the rest is the blurb. Otherwise the repository's name, in words ("alterminder/karto" is "Karto").
+ */
+export function displayName(p: Pick<Project, 'fullName' | 'description' | 'summary'>): { name: string; blurb: string | undefined } {
+  const text = (p.description || p.summary || '').trim();
+  const m = /^([^:\u2013\u2014]{2,32}?)\s*(?::|\s[\u2013\u2014-]\s)\s*(.+)$/s.exec(text);
+  if (m && m[1].trim().split(/\s+/).length <= 4 && !/[.!?]$/.test(m[1])) return { name: m[1].trim(), blurb: m[2].trim().replace(/^./, (c) => c.toUpperCase()) };
+  const repo = p.fullName.split('/')[1] ?? p.fullName;
+  const name = repo.split(/[-_.]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  return { name, blurb: text || undefined };
+}

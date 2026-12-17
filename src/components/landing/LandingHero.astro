@@ -8,8 +8,10 @@ import '../../styles/landing.css';
 
 interface Props { hero: LandingHero }
 const { hero } = Astro.props;
+// A wide picture (a crowd) runs under the words instead of beside them.
+const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
 ---
-<section class="lp-hero stage" aria-labelledby="lp-title">
+<section class:list={['lp-hero', 'stage', { 'lp-hero-wide': wide }]} aria-labelledby="lp-title">
   <div class="lp-hero-copy">
     <p class="lp-kicker">{hero.emoji && <span class="lp-emoji" aria-hidden="true">{hero.emoji}</span>}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>
@@ -19,11 +21,11 @@ const { hero } = Astro.props;
         {hero.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
       </dl>
     )}
-    <p class="lp-actions">
+    {hero.actions.length > 0 && <p class="lp-actions">
       {hero.actions.map((a, i) => (
         <a class:list={['lp-btn', { 'lp-btn-quiet': i > 0 }]} href={a.href} {...(a.external ? { rel: 'noopener' } : {})}>{a.label}</a>
       ))}
-    </p>
+    </p>}
   </div>
   {hero.art && <img class="lp-art" src={hero.art.src} alt={hero.art.alt} width={hero.art.width} height={hero.art.height} decoding="async" />}
 </section>

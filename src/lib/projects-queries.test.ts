@@ -343,7 +343,7 @@ test('eventSections: the places are the podium, a few of one award a rail, many 
   const category = { id: 'e', label: 'E', description: 'd', topics: [], event: 'hackathon-26', listed: false };
   assert.equal(landingHero(category, { awards: 0, projects: 5 }), undefined);
   const hero = landingHero(category, { awards: 3, projects: 1200 })!;
-  assert.deepEqual(hero.stats, [{ value: '3', label: 'awards' }, { value: '1,200', label: 'projects' }]);
+  assert.deepEqual(hero.stats, [{ value: '1,200', label: 'projects' }, { value: '3', label: 'awards' }]);
   assert.equal(hero.lede, 'd');
 });
 

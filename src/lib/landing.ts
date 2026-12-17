@@ -19,8 +19,8 @@ export interface LandingCard {
   tone: LandingTone;
   /** A large glyph behind the card's art: a place's number. */
   glyph?: string;
-  /** The facts on the foot of the card ("3 stars", "TypeScript"). */
-  facts: string[];
+  /** The line under the title: the repository's full name, when the title is the project's own name. */
+  subtitle?: string;
   /** Plain labels under the blurb (the project's themes). */
   chips: { label: string; emoji?: string }[];
   badge?: { src: string; alt: string };

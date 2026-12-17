@@ -27,6 +27,10 @@
 .lp-btn:focus-visible, .lp-view:focus-visible, .lp-cards:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .lp-hero:not(:has(.lp-art)) { grid-template-columns: 1fr; }
 .lp-art { width: 100%; max-width: 420px; height: auto; justify-self: center; }
+/* A wide picture (the hackathon crowd) sits under the words, bleeding to the stage's edges and bottom. */
+.lp-hero-wide { grid-template-columns: 1fr; padding-bottom: 0; }
+.lp-hero-wide .lp-hero-copy { max-width: 760px; }
+.lp-hero-wide .lp-art { max-width: none; width: calc(100% + 2 * clamp(28px, 5vw, 56px)); margin: 8px calc(-1 * clamp(28px, 5vw, 56px)) 0; order: 0; justify-self: stretch; animation: none; }
 
 /* Sections. */
 .lp-section { margin: 0 0 56px; }
@@ -52,9 +56,10 @@
 .lp-blurb { color: var(--ink); opacity: .82; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .lp-chips > span { padding: 2px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tint) 40%, var(--line)); font: 500 12px/18px var(--mono); color: var(--ink-muted); }
-.lp-card-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; background: color-mix(in srgb, var(--tint) 34%, var(--surface-2)); }
-.lp-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font: 400 13px/18px var(--mono); color: var(--ink); }
-.lp-view { flex: none; padding: 5px 16px; border-radius: 999px; background: var(--ink); color: var(--surface-0) !important; font: 600 13px/20px var(--font); text-decoration: none; }
+.lp-card-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 12px 22px; background: color-mix(in srgb, var(--tint) 34%, var(--surface-2)); }
+.lp-sub { font: 400 12px/18px var(--mono); color: var(--ink-muted); overflow-wrap: anywhere; }
+.lp-view { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ink); color: var(--surface-0) !important; text-decoration: none; }
+.lp-view:hover { opacity: .85; }
 
 /* Layout: the podium. The first place is raised in the middle; a phone gets the places in order. */
 .lp-section[data-layout='podium'] .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }

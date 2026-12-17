@@ -24,3 +24,10 @@ test('relatedTo: the most starred that share a theme, never the project itself, 
   assert.deepEqual(relatedTo(all, me).map((r) => [r.p.fullName, r.theme]), [['c/high', 'health'], ['b/low', 'media']]);
   assert.equal(relatedTo(all, me, 1).length, 1);
 });
+
+test('displayName takes the name an entry opens its description with, else the repository name in words', async () => {
+  const { displayName } = await import('./project-page.ts');
+  assert.deepEqual(displayName({ fullName: 'ma3u/relate-hackathon-team', description: 'MyHealthCoach: my lab reports', summary: null }), { name: 'MyHealthCoach', blurb: 'My lab reports' });
+  assert.deepEqual(displayName({ fullName: 'vine-context/vine-context', description: 'Vine Context – P2P shared graphs.', summary: null }), { name: 'Vine Context', blurb: 'P2P shared graphs.' });
+  assert.deepEqual(displayName({ fullName: 'alterminder/karto', description: 'MCP context graph proxy sits between an agent and its servers.', summary: null }), { name: 'Karto', blurb: 'MCP context graph proxy sits between an agent and its servers.' });
+});

@@ -2,7 +2,7 @@
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
 import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
-import { projectPath } from './project-page.ts';
+import { displayName, projectPath } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
@@ -63,13 +63,14 @@ const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
 
 /** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
 export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'glyph' | 'badge'>> & { tone: LandingTone }): LandingCard {
+  const named = displayName(p);
   return {
     id: p.fullName,
-    title: p.fullName,
+    title: named.name,
+    subtitle: p.fullName,
     url: projectPath(p.fullName),
     github: p.url,
-    blurb: p.description || p.summary || undefined,
-    facts: [...(p.stars > 0 ? [`${p.stars.toLocaleString('en-US')} ${p.stars === 1 ? 'star' : 'stars'}`] : []), ...(p.language ? [p.language] : [])],
+    blurb: named.blurb,
     chips: (p.themes ?? []).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
     ...extra,
   };
@@ -121,12 +122,10 @@ export function landingHero(category: Category, counts: { awards: number; projec
     lede,
     art,
     stats: [
-      ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
+      ...(category.participants ? [{ value: category.participants.toLocaleString('en-US'), label: 'builders' }] : []),
       { value: counts.projects.toLocaleString('en-US'), label: 'projects' },
+      ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
     ],
-    actions: [
-      { label: 'Browse every project', href: '#all' },
-      ...(category.about ? [{ label: category.about.linkLabel, href: category.about.url, external: true }] : []),
-    ],
+    actions: [],
   };
 }
