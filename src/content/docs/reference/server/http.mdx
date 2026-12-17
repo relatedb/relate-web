@@ -20,7 +20,7 @@ relate serve --database PATH --http PORT [--host HOST] [--auth USER:PASSWORD] [-
 | Bind | `127.0.0.1:PORT`; `--host` changes the address, with no TLS on any address |
 | Statement route | `POST /db/<name>/query/v2`: one auto-commit statement |
 | Transaction routes | `POST /db/<name>/query/v2/tx` and the routes under it |
-| `<name>` | A :term[namespace]{id=namespace}: `neo4j` or `system`, or `system_ontologies` when the server runs with `RELATE_PREVIEW=ontology` |
+| `<name>` | A :term[namespace]{id=namespace}: `neo4j` or `system` |
 | Authentication | HTTP Basic on every route but `GET /` and `OPTIONS`, from one credential shared with the other `relate serve` surfaces |
 | Request types | `application/json` (plain parameters), and `application/vnd.neo4j.query` or a versioned form of it such as `application/vnd.neo4j.query.v1.2` (typed parameters) |
 | Response types | `application/json` (plain values) or `application/vnd.neo4j.query` (typed values), chosen by `Accept` |
@@ -298,7 +298,7 @@ echo "exit=$?"
 
 ```text
 Error: serve --origin expects an origin URL (http(s)://…) or *, got "example.com"
-Usage: relate serve --database PATH [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]
+Usage: relate serve [--database PATH] [--host HOST] [--http PORT] [--origin ORIGIN] [--mcp PORT|stdio] [--tools off|list|search] [--bolt PORT [--bolt-identity STRING] [--ws-allow-origin ORIGIN] [--ws-max-connections N]] [--read-only[=FRESHNESS]] [--load SOURCE] [--auth USER:PASSWORD] [--max-rows N] [--max-output-bytes N] [--concurrent-logical-workspace-limit SIZE] [--max-traversal-depth N] [--expression-memory-limit SIZE] [--safe | --no-safe] [--logical-graph-size-limit SIZE] [--durability-mode MODE] [--snapshot-format F] [--preview NAME[,NAME]]
 Run 'relate serve --help' for more information.
 exit=2
 ```
@@ -329,7 +329,7 @@ Every row is a limit.
 | Idle managed transaction | 60 seconds (`--tx-idle-timeout-secs`) | Rolled back; 404, `42N90` |
 | Open managed transactions | 128 (`--max-open-transactions`) | 429, `42N91` |
 | Failed credential checks | One answer per second per connection | The 401 waits 1 second |
-| Traversal depth | An explicit hop bound up to 500 (`--max-traversal-depth`, 1 to 2000) | 400 with the `TraversalDepthExceeded` message |
+| Traversal depth | An explicit hop bound up to 500 (`--max-traversal-depth`, 1 to 10000) | 400 with the `TraversalDepthExceeded` message |
 
 There is no per-statement timeout and no row cap: a response holds every row of its result. With both transaction limits set to `0` on a non-loopback `--host`, the server prints a startup warning that an abandoned transaction would never expire.
 

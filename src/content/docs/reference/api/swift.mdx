@@ -73,7 +73,7 @@ public final class Connection {
 | `QueryResult` | struct, `Sendable`, `Equatable` | One statement's columns, rows, and metadata; a collection of `Record` |
 | `Record` | struct, `Sendable`, `Hashable` | One row, read by position, by column name, or typed |
 | `QueryType` | enum, `String` raw values | `.read` `"r"`, `.write` `"w"`, `.readWrite` `"rw"`, `.schema` `"s"` |
-| `DatabaseNamespace` | enum, `String` raw values | `.neo4j` `"neo4j"`, `.system` `"system"`, `.systemOntologies` `"system_ontologies"` |
+| `DatabaseNamespace` | enum, `String` raw values | `.neo4j` `"neo4j"`, `.system` `"system"` |
 | `QueryStats` | struct | The 11 mutation counters |
 | `CypherValue` | enum, `Sendable`, `Hashable` | One Cypher value, at any depth |
 | `CypherValueKind` | enum, `UInt32` raw values | The kind of a `CypherValue` |
@@ -109,7 +109,7 @@ public final class Connection {
 
 A `Database` closes its :term[store]{id=store} when its last reference is released; there is no `close()`. Every `Connection` from `connect()` keeps its `database`, so the store outlives the `Database` object while such a connection lives. A failed open throws `.engine` with code `Neo.DatabaseError.General.UnknownError`, GQLSTATUS `42000` and stage `.internal`, and the engine's message: `storage locked: <path>` when another writer holds the store, `storage error: read-only open requires an existing database at <path>` when a read-only open finds none.
 
-The `system_ontologies` namespace exists only when the process that opens the store has `RELATE_PREVIEW=ontology` set. Without it, `connect(namespace: .systemOntologies)` throws `.engine` with code `Neo.ClientError.Database.DatabaseNotFound` and message `semantic error: DatabaseNotFound: Graph not found: system_ontologies`.
+The `system_ontologies` namespace is hidden since 1.7.0, and its `.systemOntologies` constant is removed; a name that is not `neo4j` or `system` throws `.engine` with code `Neo.ClientError.Database.DatabaseNotFound` and message ending `Graph not found: <name>`.
 
 ## Connection
 

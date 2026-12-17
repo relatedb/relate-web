@@ -15,4 +15,4 @@ MATCH (:Person {name: 'Ada'}) ((a)-[:KNOWS|WORKS_ON]->(b)){1,2} (reached)
 RETURN DISTINCT reached.name AS reached
 ```
 
-An explicit upper bound over 500 hops is refused at admission with `TraversalDepthExceeded`, because a deeper walk can overflow the native stack; `--max-traversal-depth` raises the limit up to 2000.
+An explicit upper bound over 500 hops is refused at admission with `TraversalDepthExceeded`, because a deeper walk can overflow the native stack; `--max-traversal-depth` raises the limit up to 10000.

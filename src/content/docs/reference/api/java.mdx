@@ -58,7 +58,7 @@ public class Database implements AutoCloseable {
 | `DurationValue` | record | `months`, `days`, `seconds`, `nanos` |
 | `VectorValue` | record | `dtype`, `coordinates` |
 | `QueryType` | enum | `READ`, `WRITE`, `READ_WRITE`, `SCHEMA` |
-| `Namespace` | enum | `NEO4J`, `SYSTEM`, `SYSTEM_ONTOLOGIES` |
+| `Namespace` | enum | `NEO4J`, `SYSTEM` |
 | `Notification` | final class | One planner notification |
 | `Severity`, `Category` | enums | A notification's severity and category |
 | `PlanDocument`, `PlanNode`, `PlanActual`, `PlanStart`, `PlanFrontier`, `PlanKernel` | classes with public fields | The structured plan |
@@ -73,7 +73,7 @@ public class Database implements AutoCloseable {
 | `open(String uri)` | `Database` | Opens `:memory:`, a directory store or a `.rl` store for writing; creates a missing store |
 | `openReadOnly(String uri)` | `Database` | Loads an existing store once; refuses writes and checkpoints; a missing store is an error |
 | `connect()` | `Connection` | A connection in the `neo4j` namespace |
-| `connect(String namespace)` | `Connection` | A connection in `neo4j` or `system`, matched case-insensitively; `null` selects `neo4j`. `system_ontologies` exists only with `RELATE_PREVIEW=ontology` set |
+| `connect(String namespace)` | `Connection` | A connection in `neo4j` or `system`, matched case-insensitively; `null` selects `neo4j`. `system_ontologies` is hidden since 1.7.0 |
 | `checkpoint()` | `void` | Writes a :term[checkpoint]{id=checkpoint}, folding the write-ahead log into a fresh snapshot of committed state; refused on a read-only database |
 | `close()` | `void` | Closes the store; idempotent; required before the same file store opens again in this Java virtual machine (JVM) |
 
@@ -113,7 +113,7 @@ A failed `commit()` ends the transaction. A call on a closed connection or datab
 | `columns()` | The column names, in `RETURN` order |
 | `rows()` | One `List<Object>` per row, cells in column order, typed as in [Values](#values) |
 | `getQueryType()` | A `QueryType`: `READ`, `WRITE` (a write with no columns), `READ_WRITE` (a write with columns) or `SCHEMA`; `EXPLAIN` and `PROFILE` report the wrapped statement's type |
-| `getNamespace()` | A `Namespace`: `NEO4J`, `SYSTEM` or `SYSTEM_ONTOLOGIES`; the statement's `USE` target, else the session namespace |
+| `getNamespace()` | A `Namespace`: `NEO4J` or `SYSTEM`; the statement's `USE` target, else the session namespace |
 | `getBookmark()` | An auto-commit write's bookmark, `relate:<n>`; `null` for a read, an `EXPLAIN`, a write whose counters are all zero (it changed nothing), and any statement inside an explicit transaction |
 | `getNotifications()` | The statement's notifications; filled by `EXPLAIN` and `PROFILE`, empty on a plain run |
 | `getPlan()` | The `relate.plan/v1` plan document under `EXPLAIN` or `PROFILE`; `null` on a plain run |

@@ -42,17 +42,33 @@ transaction. `--read-only` is the fence for that.
   source names it; `SHOW SETTINGS` reports the resolved rows
   (`relate.preview.<name>`, enabled features only, each row's
   description naming the sources that enabled it). Live gates:
+  `hybrid-search` (`COMBINE (...) USING WRRF` hybrid search in `SEARCH`,
+  ADR-0379),
   `local-callables` (`DEFINE PROCEDURE`/`DEFINE FUNCTION`),
   `mixed-label-syntax` (colon-conjunction, GQL label symbols and
   `IS` may mix within a clause's label expressions — ADR-0456),
-  `coll-zip` (the `coll.zip` function, ADR-0497's name gate — while
-  off the name is the ordinary unknown-function rejection with no
-  `SHOW FUNCTIONS` row), and
-  `ontology` — the four `db.ontology.*` procedures (ADR-0378); while it is
-  disabled they fail with
+  `path-concatenation` (`p1 || p2` path
+  concatenation joining two paths at a shared boundary node, ADR-0637 —
+  while off, `||` on paths keeps the existing `||` operand type error),
+  `gql-value` (`VALUE x = 1, y = 2` constant
+  bindings at the head of a statement block, ADR-0811), `simple-path-mode`
+  (the GQL `SIMPLE` path mode; `WALK`/`TRAIL`/`ACYCLIC` stay ungated,
+  ADR-0857), `path-construction` (the `PATH [n1, r1, n2, ...]` path
+  constructor, ADR-0637, ADR-0872), `varlen-param-bounds` (a parameter as a
+  variable-length bound: `[:R*1..$n]`, `*$n`, `*$lo..$hi` — an extension,
+  Neo4j rejects it; off, the parameter keeps its floor refusal, ADR-0869), and
+  `ontology` — the four `db.ontology.*` procedures (ADR-0378) plus MCP's
+  `get_ontology` (ADR-0912); while it is disabled the procedures fail with
   `preview feature 'ontology' is not enabled`, `SHOW PROCEDURES` omits
-  them, and `dbms.listCapabilities` lists no `ontology.supported_version`
-  row (ADR-0741).
+  them, `dbms.listCapabilities` lists no `ontology.supported_version`
+  row (ADR-0741), and MCP hides `get_ontology` — and `ontology-tools`
+  (ADR-0912), which independently gates MCP's `--tools list|search` ontology
+  tool exposure (catalog tools and discovery meta-tools); while
+  `ontology-tools` is disabled, MCP hides all ontology catalog and discovery
+  tools and explicit `relate serve --mcp … --tools list|search` fails closed
+  at startup. Under `--read-only`, MCP also hides `CANONICAL_WRITE_QUERY`
+  tools and `run_write_tool`, and `CANONICAL_READ_QUERY` tools are always
+  runtime-gated against mutations.
 - The engine caps the live graph and indexes with
   `RELATE_LOGICAL_GRAPH_SIZE_LIMIT` / `--logical-graph-size-limit`
   (logical bytes; 0/unset = unlimited) — set it for untrusted
@@ -76,7 +92,17 @@ transaction. `--read-only` is the fence for that.
   with `--max-rows N`, lift it with `--max-rows 0`, or set
   `RELATE_MAX_ROWS`. The cap follows agent mode (ADR-0407's ladder):
   force it on with `--agent-mode`, off with `--no-agent-mode` or
-  `RELATE_AGENT_MODE=0`. The cap bounds what is printed, not the engine's work.
+  `RELATE_AGENT_MODE=0`. The cap bounds what is printed, not the engine's work. Agent runs
+  also stop at 64 KiB of rendered rows (ADR-0880; a byte cut adds
+  `"by": "bytes"` to the `rowCap` record) — `RELATE_MAX_OUTPUT_BYTES`
+  sets it, `0` lifts it, and `--max-rows 0` lifts both.
+- The MCP server (`relate serve --mcp`) is always capped (ADR-0880): 100
+  rows or 64 KiB of rendered rows per tool result, whichever binds first.
+  A cut result carries `"truncated": true` and `"rowCap": {"kept","total"}`
+  (plus `"by": "bytes"` for a byte cut) in the envelope; aggregates and a
+  write's effect are computed in full. Tune with `serve --max-rows N` /
+  `--max-output-bytes N` (`RELATE_MAX_ROWS`, `RELATE_MAX_OUTPUT_BYTES`;
+  `0` lifts a bound); a per-call `max_rows` tool argument can only lower it.
 - Statement time: bound a statement with `--timeout DURATION` (exit 7,
   `code: "timeout"`) or, in the shell, `.timeout 30s` (ADR-0692). The
   served surfaces apply a 30 s default per statement (`relate serve
@@ -92,7 +118,9 @@ transaction. `--read-only` is the fence for that.
 - Directory backup: `relate clone ./mydata ./my-clone`. This opens the
   directory read-only, writes a checkpoint only into the new directory, and
   exits. It can run beside a writer. The clone is the LSN visible at open
-  and does not follow later commits. Refused for `:memory:`.
+  and does not follow later commits. Refused for `:memory:`. It copies
+  Relate stores only; a Neo4j `.dump` is refused (restore it into a temporary
+  Neo4j and `relate pull` it, see the pull reference).
 - Move a directory to a single file and back: `relate clone ./mydata
   ./backup.rl`, later `relate clone ./backup.rl ./restored`
   (ADR-0282). Read-only source, destination must not exist, codec
@@ -102,7 +130,9 @@ transaction. `--read-only` is the fence for that.
   (a writer-held `.rl` source fails locked). The WAL and snapshot are one
   unit — never copy a snapshot without its WAL.
 - Snapshot before large destructive operations so a mistake is a file copy
-  away from undo.
+  away from undo. Backups are never automatic: a silent clone before every
+  mutation would copy a multi-GB store per statement — take the backup
+  explicitly when you want one.
 
 ## Destructive operations
 

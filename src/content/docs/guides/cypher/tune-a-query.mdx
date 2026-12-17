@@ -206,7 +206,7 @@ relate --database ./team.rl --read-only --mode table "SHOW INDEXES YIELD name, t
 
 | Symptom | Cause | Remedy |
 | --- | --- | --- |
-| `semantic error: IndexAlreadyExists` (exit code 6) | An index with that name exists. | Add `IF NOT EXISTS` after the name, or check `SHOW INDEXES` first. |
+| `semantic error: EquivalentSchemaRuleAlreadyExists` (exit code 6) | An index with that name and definition exists. | Add `IF NOT EXISTS` after the name, or check `SHOW INDEXES` first. |
 | The plan still shows `Expand` or `NodeByLabelScan` after the index | The index is on another label or property than the predicate, or the predicate is not an equality or range comparison on the indexed property. | Compare `SHOW INDEXES` with the `03C91` description, which names the label and property it wants. |
 | A `01N50`, `01N51` or `01N52` warning, and the statement returns no rows | A label, type or property key is misspelled. | Correct the name the description quotes. |
 | `03N90` in the envelope, but no `Notifications:` block in the terminal | Plan warnings print in the table's `Warnings` column. | Read the `Warnings:` line under the plan, or use `--mode envelope`. |

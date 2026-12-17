@@ -55,7 +55,7 @@ An open store. `Database` is `Send` and `Sync`; dropping it stops the background
 | Method | Returns |
 | --- | --- |
 | `connect()` | A `Connection` in the `neo4j` namespace |
-| `connect_namespace(&str)` | A `Connection` whose session namespace is `neo4j` or `system`, or `system_ontologies` under `RELATE_PREVIEW=ontology`, matched case-insensitively; another name fails with `Error::DatabaseNotFound` |
+| `connect_namespace(&str)` | A `Connection` whose session namespace is `neo4j` or `system`, matched case-insensitively; another name fails with `Error::DatabaseNotFound` |
 | `connect_typed(Namespace)` | The same, with a `Namespace` value |
 | `checkpoint()` | Writes a :term[checkpoint]{id=checkpoint}: a snapshot, then the closed :term[WAL]{id=wal} segments recycled; on a read-only handle, the read-only error |
 | `checkpoint_if_writable()` | `checkpoint()`, or success without writing on a read-only or follow handle |
@@ -86,7 +86,7 @@ The settings of `Database::open_with`, a struct with public fields and `Default`
 | `logical_graph_size_limit` | `Option<u64>` | `RELATE_LOGICAL_GRAPH_SIZE_LIMIT`, else unlimited | Limit: the live graph plus its indexes, in logical bytes; `Some(0)` is unlimited. A growing write over it fails with `Error::Capacity`. |
 | `expression_memory_limit` | `Option<u64>` | `RELATE_EXPRESSION_MEMORY_LIMIT`, else 256 MiB | Limit: one value an expression builds; `Some(0)` turns it off |
 | `concurrent_logical_workspace_limit` | `Option<u64>` | `RELATE_CONCURRENT_LOGICAL_WORKSPACE_LIMIT`, else admission off | Limit: a shared workspace pool; a positive value turns query admission on; `Some(0)` fails the open |
-| `max_traversal_depth` | `Option<u32>` | `RELATE_MAX_TRAVERSAL_DEPTH`, else 500 (`MAX_TRAVERSAL_DEPTH`) | Limit: the largest explicit hop bound a statement may ask for, 1 through 2000 (`MAX_TRAVERSAL_DEPTH_CEILING`) |
+| `max_traversal_depth` | `Option<u32>` | `RELATE_MAX_TRAVERSAL_DEPTH`, else 500 (`MAX_TRAVERSAL_DEPTH`) | Limit: the largest explicit hop bound a statement may ask for, 1 through 10000 (`MAX_TRAVERSAL_DEPTH_CEILING`) |
 | `safe_mode` | `bool` | `false` | Refuses a new named node without a label, and a `MATCH` read without `LIMIT` or a reducing aggregate; never switched on by detection |
 | `load_csv_dir` | `Option<PathBuf>` | `RELATE_LOAD_CSV_DIR`, else denied | The existing directory local `LOAD CSV` may read |
 | `load_csv_max_bytes` | `Option<u64>` | 8 MiB | Limit: bytes read per CSV source, up to 64 MiB; does not grant file access by itself |
@@ -97,7 +97,7 @@ The settings of `Database::open_with`, a struct with public fields and `Default`
 | `OpenMode` | `Writable` (the default: takes the writer lease, appends and checkpoints); `ReadOnly` (loads once, refuses every write, never creates a store; a directory store opens beside its writer, a `.rl` store only while no writer holds it); `Follow` (read-only, then tails a directory store's WAL; refused for `:memory:` and `.rl`); `Ephemeral` (loads into memory and releases the source) |
 | `DurabilityMode` | `Full` (the default: the WAL is synced before each group commit is acknowledged); `EverySecond` (acknowledged after apply, synced about once a second, so a crash can lose about the last second); `Snapshot` (acknowledged after apply; a crash can lose every write since the last completed checkpoint). Parses from `full`, `everysecond` and `snapshot`. |
 | `FollowGapPolicy` | `Reload` (the default: loads the snapshot and surviving WAL beside the live graph, then swaps); `Yield` (stops following and sets `needs_reopen()`) |
-| `Namespace` | `Neo4j` (the user graph, the only writable one); `System` (`SHOW` and administration commands); `SystemOntologies` (read only through the `db.ontology.*` procedures) |
+| `Namespace` | `Neo4j` (the user graph, the only writable one); `System` (`SHOW` and administration commands) |
 
 `CloneOptions` holds `wal_dir` (a directory source's WAL; refused for a `.rl` source), `to_snapshot_format` (transcode the copy to another codec; default keeps the source's) and `markdown_body_properties`.
 
@@ -232,7 +232,7 @@ Upstream documents these entry points for network transports, which report plann
 | Graph values | `Node`, `Relationship`, `Path`, `PropertyMap`, `Temporal` |
 | Error parts | `ErrorInfo`, `ErrorStage`, `ArithmeticFailure`, `CapacityKind`, `client_message`, `log_internal_original`, `INTERNAL_ERROR_INFO`, `INTERNAL_MESSAGE` (`internal error`, the text the trust boundaries substitute for an internal error) |
 | Storage | `SnapshotCodecKind`, `MarkdownBodyProperties`, `WalRecord`, `CdcSlot`, `cypher_to_value`, `value_to_cypher`, `plan_value_to_cypher` (the same conversion for a plan tree, under its own depth budget, `MAX_PLAN_WIRE_DEPTH` (1000) container levels, in place of `MAX_VALUE_DEPTH`) |
-| Limits | `MAX_TRAVERSAL_DEPTH` (500), `MAX_TRAVERSAL_DEPTH_CEILING` (2000), `MAX_VALUE_DEPTH`, `DEFAULT_CHECKPOINT_INTERVAL_SECS` (300), `QUERY_WORKER_STACK_BYTES`, `parse_memory_limit`, `parse_expression_memory_limit`, `parse_positive_memory_limit`, `require_positive_memory_limit`, `require_traversal_depth`, `traversal_depth_exceeded_message`, `value_depth_exceeded`, `next_depth` |
+| Limits | `MAX_TRAVERSAL_DEPTH` (500), `MAX_TRAVERSAL_DEPTH_CEILING` (10000), `MAX_VALUE_DEPTH`, `DEFAULT_CHECKPOINT_INTERVAL_SECS` (300), `QUERY_WORKER_STACK_BYTES`, `parse_memory_limit`, `parse_expression_memory_limit`, `parse_positive_memory_limit`, `require_positive_memory_limit`, `require_traversal_depth`, `traversal_depth_exceeded_message`, `value_depth_exceeded`, `next_depth` |
 | Settings | `durability_mode_from_setting`, `expression_limit_from_setting`, `workspace_limit_from_setting`, `reject_cypherlite_env` (fails when a retired `CYPHERLITE_*` variable is set, naming its `RELATE_*` replacement) |
 | Surface helpers | `execute_wire`, `run_script_wire`, `query_result_to_wire`, `query_result_to_cypher_rows`, `query_stats_to_wire`, `plan_wire_json`, `timing_stamp_ms`, `params_from_json`, `params_from_value`, `params_from_map`, `binding_error_metadata`: the shared conversions the other surfaces build their envelopes and parameters with |
 | Admission | `ExecutionReceipt`, `TokenEstimate`, `TokenOutcome`, `TokenPoolSnapshot` |

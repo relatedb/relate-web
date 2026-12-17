@@ -164,12 +164,12 @@ echo "exit=$?"
 ```
 
 ```text
-{"columns":["a"],"columnTypes":["INTEGER"],"rows":[{"a":1}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.315959,"parse_ms":0.088292,"plan_ms":0.039541,"execute_ms":0.17925,"lex_parse_ms":0.019666,"rewrite_ms":0.006834,"lower_ms":0.028791,"result_generation_ms":0.00020800000000000001},"planCache":"miss"}
-syntax error: parse error: unexpected token "RETRN"
+{"columns":["a"],"columnTypes":["INTEGER"],"rows":[{"a":1}],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.150728,"parse_ms":0.07771800000000001,"plan_ms":0.041062,"execute_ms":0.010265000000000002,"lex_parse_ms":0.013911,"rewrite_ms":0.004276,"lower_ms":0.023175,"result_generation_ms":0.00033},"planCache":"miss"}
+syntax error: parse error: unexpected token "RETRN" (line 1, column 1 (offset: 0))
   RETRN 2
   ^
 statement 2 of 3 failed; 1 completed and committed; 1 not run
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 2   ^","retryable":false,"statement":2,"statements":3,"committed":1,"column":1,"source":"RETRN 2"}}
+{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 2   ^","retryable":false,"statement":2,"statements":3,"committed":1,"line":1,"column":1,"offset":0,"source":"RETRN 2"}}
 exit=6
 ```
 

@@ -24,7 +24,7 @@ relate ships 194 function signatures under 176 names, the rows `SHOW FUNCTIONS` 
 | [Predicate functions](#predicate-functions) | `all`, `any`, `none`, `single`, `allReduce`, `exists`, `isEmpty`, `property_exists` |
 | [Path functions](#path-functions) | `shortestPath`, `allShortestPaths` |
 | [Graph reference functions](#graph-reference-functions) | `graph.names`, `graph.byName`, `graph.byElementId`, `graph.propertiesByName` |
-| [Preview functions](#preview-functions) | `coll.zip`, `coll.hasAnyOf`, `coll.hasAllOf`, `coll.hasNoneOf`, `stddev_samp`, `stddev_pop` |
+| [Functions that were previews](#functions-that-were-previews) | `coll.zip`, `coll.hasAnyOf`, `coll.hasAllOf`, `coll.hasNoneOf`, `stddev_samp`, `stddev_pop` |
 
 ## Synopsis
 
@@ -399,28 +399,27 @@ RETURN length(shortestPath((a)-[*]-(t))) AS hops, size(allShortestPaths((a)-[*]-
 | `graph.byElementId(elementId :: STRING) :: GRAPH` | A graph reference for `USE` | Composite databases only; same error |
 | `graph.propertiesByName(graphName :: STRING) :: MAP` | A graph's properties | Composite databases only; same error |
 
-## Preview functions
+## Functions that were previews
 
-These functions are off until `RELATE_PREVIEW` names their feature, and `SHOW FUNCTIONS` lists them only then. Off, a call fails with `syntax error: UnknownFunction: unknown function <name>()`. The WASM build has no process environment, so it cannot turn them on.
+These functions were behind preview opt-ins before 1.7.0 and are part of the default dialect now: no `RELATE_PREVIEW` is needed, `SHOW FUNCTIONS` lists them, and a store that still names `coll-zip`, `coll-has` or `gql-stddev-aliases` fails to open as an unknown feature.
 
-| Signature | Returns | Opt-in | Notes |
-| --- | --- | --- | --- |
-| `coll.zip(list1 :: LIST<ANY>, list2 :: LIST<ANY> ...) :: LIST<ANY>` | Per-index lists, to the longest input's length | `coll-zip` | Missing positions are `null`: `coll.zip([1, 2], ['a'])` is `[[1, 'a'], [2, null]]` |
-| `coll.hasAnyOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when any of `values` is in `list` | `coll-has` | An undecided result with a `null` element is `null` |
-| `coll.hasAllOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when every one of `values` is in `list` | `coll-has` | — |
-| `coll.hasNoneOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when none of `values` is in `list` | `coll-has` | — |
-| `stddev_samp(input :: FLOAT) :: FLOAT` | Same as `stDev` | `gql-stddev-aliases` | `stdev_samp` needs no opt-in |
-| `stddev_pop(input :: FLOAT) :: FLOAT` | Same as `stDevP` | `gql-stddev-aliases` | `stdev_pop` needs no opt-in |
+| Signature | Returns | Notes |
+| --- | --- | --- |
+| `coll.zip(list1 :: LIST<ANY>, list2 :: LIST<ANY> ...) :: LIST<ANY>` | Per-index lists, to the longest input's length | Missing positions are `null`: `coll.zip([1, 2], ['a'])` is `[[1, 'a'], [2, null]]` |
+| `coll.hasAnyOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when any of `values` is in `list` | An undecided result with a `null` element is `null` |
+| `coll.hasAllOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when every one of `values` is in `list` | — |
+| `coll.hasNoneOf(list :: LIST<ANY>, values :: LIST<ANY>) :: BOOLEAN` | `true` when none of `values` is in `list` | — |
+| `stddev_samp(input :: FLOAT) :: FLOAT` | Same as `stDev` | The GQL spelling; `stdev_samp` is a misspelling that warns on `EXPLAIN` |
+| `stddev_pop(input :: FLOAT) :: FLOAT` | Same as `stDevP` | The GQL spelling; `stdev_pop` is a misspelling that warns on `EXPLAIN` |
 
-With the opt-ins in the command's environment:
+On the CLI, with nothing in the environment:
 
 ```bash verify
-RELATE_PREVIEW=coll-zip,coll-has,gql-stddev-aliases relate --mode jsonl "RETURN coll.zip([1, 2], ['a']) AS zipped, coll.hasAnyOf([1, 2], [2]) AS any_of, coll.hasAllOf([1, 2], [1, 3]) AS all_of, coll.hasNoneOf([1, 2], [5]) AS none_of"
+relate --mode jsonl "RETURN coll.zip([1, 2], ['a']) AS zipped, coll.hasAnyOf([1, 2], [2]) AS any_of, coll.hasAllOf([1, 2], [1, 3]) AS all_of, coll.hasNoneOf([1, 2], [5]) AS none_of"
 ```
 
 ```text
-Failed to open Relate: semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-has' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)
-{"error":{"code":"fatal_error","exit_code":1,"kind":"semantic","message":"semantic error: SemanticError: invalid RELATE_PREVIEW value: unknown preview feature 'coll-has' (known features: local-callables, ontology, mixed-label-syntax, coll-zip, vortex-store)","retryable":false}}
+{"zipped":[[1,"a"],[2,null]],"any_of":true,"all_of":false,"none_of":true}
 ```
 
 ## See also

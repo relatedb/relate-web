@@ -377,10 +377,10 @@ echo "exit=$?"
 ```
 
 ```text
-syntax error: parse error: unexpected token "RETRN"
+syntax error: parse error: unexpected token "RETRN" (line 1, column 1 (offset: 0))
   RETRN 1
   ^
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 1   ^","retryable":false,"column":1,"source":"RETRN 1"}}
+{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 1   ^","retryable":false,"line":1,"column":1,"offset":0,"source":"RETRN 1"}}
 exit=6
 ```
 

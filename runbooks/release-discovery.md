@@ -23,7 +23,7 @@
    review: a release is never held up by the website. When `kind == 'cli'` and
    `announce == true`, the post-deploy `announce` job then dispatches
    `relatedb/relate`'s `slack-announce.yml` with `RELATE_ANNOUNCE_TOKEN`
-   (ADR-0083; skips with a notice when unset).
+   (ADR-0084; skips with a notice when unset).
 4. Separately, a `cli` poke also runs `engine-release.yml`, which opens a
    reviewed pull request for the docs, WASM and skill refresh. It does not gate
    the files above.

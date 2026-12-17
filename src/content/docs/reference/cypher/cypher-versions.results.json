@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "languages": {
       "kind": "table",
@@ -122,8 +122,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 8,
         "columns": [],
         "error": "syntax error: parse error: UnsupportedCypherVersion: 5 is not a valid option for cypher version. Valid options are: 25\n  CYPHER 5 RETURN 1 AS one\n         ^",
+        "line": 1,
+        "offset": 7,
         "rows": [],
         "stats": {}
       },
@@ -135,8 +138,11 @@
       "table": null,
       "graph": null,
       "envelope": {
+        "column": 8,
         "columns": [],
         "error": "syntax error: parse error: UnsupportedCypherVersion: 4 is not a valid option for cypher version. Valid options are: 25\n  CYPHER 4 RETURN 1 AS one\n         ^",
+        "line": 1,
+        "offset": 7,
         "rows": [],
         "stats": {}
       },
@@ -213,12 +219,12 @@
     },
     "preview-off": {
       "kind": "table",
-      "text": "error: semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
+      "text": "error: semantic error: SemanticError: preview feature 'gql-value' is not enabled: set RELATE_PREVIEW=gql-value",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "semantic error: SemanticError: the chronological comparison operators (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT`, `SAME REPRESENTATION`) are not supported",
+        "error": "semantic error: SemanticError: preview feature 'gql-value' is not enabled: set RELATE_PREVIEW=gql-value",
         "rows": [],
         "stats": {}
       },

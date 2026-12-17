@@ -20,10 +20,10 @@ echo "exit=$?"
 The first three lines are stderr, the fourth is stdout:
 
 ```text
-syntax error: parse error: expected RightParen, got "RETURN" (RETURN)
+syntax error: parse error: expected RightParen, got "RETURN" (RETURN) (line 1, column 10 (offset: 9))
   MATCH (n RETURN n
            ^
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)   MATCH (n RETURN n            ^","retryable":false,"column":10,"source":"MATCH (n RETURN n"}}
+{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)   MATCH (n RETURN n            ^","retryable":false,"line":1,"column":10,"offset":9,"source":"MATCH (n RETURN n"}}
 exit=6
 ```
 
@@ -206,12 +206,12 @@ echo "exit=$?"
 ```
 
 ```text
-{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.539084,"parse_ms":0.1435,"plan_ms":0.001583,"execute_ms":0.388542,"lex_parse_ms":0.003583,"rewrite_ms":0.00025,"lower_ms":0.003083,"result_generation_ms":0.000167},"planCache":"miss"}
-syntax error: parse error: unexpected token "RETRN"
+{"columns":[],"columnTypes":[],"rows":[],"truncated":false,"notifications":[],"timings":{"elapsed_ms":0.537964,"parse_ms":0.32337899999999997,"plan_ms":0.004647,"execute_ms":0.20546099999999998,"lex_parse_ms":0.005008,"rewrite_ms":0.000541,"lower_ms":0.004497,"result_generation_ms":0.000241},"planCache":"miss"}
+syntax error: parse error: unexpected token "RETRN" (line 1, column 1 (offset: 0))
   RETRN 2
   ^
 statement 2 of 3 failed; 1 completed and committed; 1 not run
-{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 2   ^","retryable":false,"statement":2,"statements":3,"committed":1,"column":1,"source":"RETRN 2"}}
+{"error":{"code":"validation_error","exit_code":6,"kind":"syntax","message":"syntax error: parse error: unexpected token \"RETRN\"   RETRN 2   ^","retryable":false,"statement":2,"statements":3,"committed":1,"line":1,"column":1,"offset":0,"source":"RETRN 2"}}
 exit=6
 ```
 

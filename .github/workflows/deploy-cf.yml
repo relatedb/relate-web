@@ -16,7 +16,7 @@
 #            code.
 #   comment  pull requests only. No secret and no checkout; posts the preview
 #            URLs on the pull request and edits that one comment on later pushes.
-#   announce cli relate-release dispatches with announce: true only (ADR-0083).
+#   announce cli relate-release dispatches with announce: true only (ADR-0084).
 #            No checkout and no Cloudflare secret; dispatches relatedb/relate's
 #            slack-announce.yml with RELATE_ANNOUNCE_TOKEN once the deploy is live.
 #

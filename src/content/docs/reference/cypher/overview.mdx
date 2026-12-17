@@ -57,35 +57,36 @@ Each feature runs on the WebAssembly build the cells on this site use and on the
 
 ## Preview features
 
-A :term[preview feature]{id=preview-feature} ships in the engine and stays off until its name is in `RELATE_PREVIEW`, which is read once when the :term[store]{id=store} opens. Several names are separated by commas. An unknown name fails the open with exit code 1 and lists the known names. The error a feature gives while it is off depends on the feature, as the When off column shows. Most give the preview message, `semantic error: SemanticError: preview feature '<name>' is not enabled: set RELATE_PREVIEW=<name>`, which names the opt-in. A name gate fails as an unknown function, and a few fail as the parser or the `SEARCH` rules would without the feature; those messages do not mention `RELATE_PREVIEW`.
+A :term[preview feature]{id=preview-feature} ships in the engine and stays off until its name is in `RELATE_PREVIEW`, which is read once when the :term[store]{id=store} opens. Several names are separated by commas. An unknown name fails the open with exit code 1 and lists the known names. The error a feature gives while it is off depends on the feature, as the When off column shows. Most give the preview message, `semantic error: SemanticError: preview feature '<name>' is not enabled: set RELATE_PREVIEW=<name>`, which names the opt-in. A few fail as the parser or the operators would without the feature, and some have no authored error at all; those messages do not mention `RELATE_PREVIEW`.
 
 | Name | Enables | When off |
 | --- | --- | --- |
 | `hybrid-search` | `COMBINE` inside `SEARCH`: weighted reciprocal-rank fusion of two or more index searches | The preview message |
 | `local-callables` | `DEFINE FUNCTION` and `DEFINE PROCEDURE`, scoped to one statement | The preview message |
 | `ontology` | The `db.ontology.*` procedures: `get`, `set`, `apply` and `drop` | The preview message; any other `db.ontology.*` name is `syntax error: ProcedureNotFound: <name>` with the feature on or off |
-| `graph-type-opt-props` | Optional properties, `prop :: ANY`, in a graph type | The preview message |
-| `graph-type-default-values` | `DEFAULT ON COMMIT <value>` on a graph type's property | The preview message |
-| `graph-type-implied-labels` | Implied labels and inheritance between graph types | The preview message |
-| `obfuscated-literals` | The `******` placeholder literal | `syntax error: parse error: unexpected token "*"` |
+| `ontology-tools` | The tool catalog an ontology document can declare, projected into the MCP server's `tools/list` by `relate serve --mcp --tools` | No authored error: the MCP server does not expose the tools |
 | `mixed-label-syntax` | Mixing `:A:B`, GQL label symbols and `IS` across one clause's label expressions | `syntax error: parse error: InvalidLabelExpression: mixing label expression symbols (\|, &, !, and %) with colon (:) between labels is not allowed`, or for `IS`, `syntax error: parse error: MixedIsAndColonConjunction: cannot mix the IS introducer with colon-conjunction within the same clause` |
-| `float16-coordinate-types` | `FLOAT16` and `BFLOAT16` vector coordinates | The preview message |
-| `chronological-comparisons` | `IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT` and `SAME REPRESENTATION` | The preview message |
-| `coll-zip` | The `coll.zip` function (name gate) | `syntax error: UnknownFunction: unknown function coll.zip()` |
-| `coll-has` | The `coll.hasAnyOf`, `coll.hasAllOf` and `coll.hasNoneOf` functions (name gate) | `syntax error: UnknownFunction: unknown function <name>()` |
-| `gql-stddev-aliases` | The `stddev_samp` and `stddev_pop` spellings (name gate) | `syntax error: UnknownFunction: unknown function <name>()` |
+| `varlen-param-bounds` | A query parameter as a variable-length relationship bound: `[:R*1..$n]`, `*$n`, `*$a..$b` | `syntax error: InvalidParameterUse: a parameter may not be used as a relationship predicate outside of CREATE` |
+| `path-construction` | The `PATH [n1, r1, n2, …]` path constructor | The preview message |
+| `path-concatenation` | `p1 \|\| p2`, joining two paths that share a boundary node | The `\|\|` operand type error |
+| `simple-path-mode` | The GQL `SIMPLE` path mode: `MATCH SIMPLE (a)-->+(b)` | The preview message |
+| `gql-value` | GQL `VALUE <name> = <expression>` definitions at the head of a statement | The preview message |
+| `vortex-store` | An experimental columnar property store | No authored error: the default store answers |
+| `physical-plan` | An opt-in cached physical execution plan | No authored error: the default interpreter runs |
+
+A feature that has settled leaves this table and runs with no opt-in. In 1.7.0 that was `chronological-comparisons` (`IS [NOT] BEFORE`, `AFTER`, `SAME INSTANT` and `SAME REPRESENTATION`), `coll-zip`, `coll-has` and `gql-stddev-aliases`; naming one of them fails the open as an unknown feature. The graph-type, obfuscated-literal and `FLOAT16` gates are no longer selectable.
 
 ## Out of scope
 
 | Area | relate | Alternative |
 | --- | --- | --- |
 | Users, roles, and privileges | Not implemented | File permissions on the store, `--read-only`, and `relate serve --auth` on a served store |
-| Several databases | Fixed namespaces per store: `neo4j` for data and `system`, plus `system_ontologies` under `RELATE_PREVIEW=ontology` (listed, not queryable) | One store per graph |
+| Several databases | Fixed namespaces per store: `neo4j` for data and `system` | One store per graph |
 | Database administration | Only `SHOW DATABASE[S]`, `SHOW DEFAULT DATABASE`, `SHOW HOME DATABASE` and `ALTER DATABASE … SET DEFAULT LANGUAGE CYPHER 25`; anything else, the user, role and privilege commands included, fails with `semantic error: UnsupportedAdministrationCommand: Unsupported administration command: <statement>` | — |
 | Composite, remote and sharded databases; clustering | Not implemented | — |
 | Queries across graphs | A statement runs against one graph | Query each store and join the results in your code |
 | APOC and Graph Data Science libraries | Not included | The built-in functions and procedures; [differences from Neo4j](/docs/reference/cypher/differences-from-neo4j) lists the replacements |
-| Long explicit path bounds | An explicit bound of more than 500 hops fails with `TraversalDepthExceeded` | `--max-traversal-depth <n>`, up to 2000 |
+| Long explicit path bounds | An explicit bound of more than 500 hops fails with `TraversalDepthExceeded` | `--max-traversal-depth <n>`, up to 10000 |
 
 [Limitations](/docs/reference/limitations) lists each limit and the reason for it.
 

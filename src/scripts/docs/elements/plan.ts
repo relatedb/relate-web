@@ -425,8 +425,8 @@ export async function mount(ctx: ElementContext) {
   const holding = () => (indexOn && created ? ` The viewer's comparison still holds ${index} on the page's database: press Drop the index, or Reset.` : '');
   const offResult = page.onResult((r) => {
     if (acting) return;
-    // A cell that creates the index the comparison holds fails with IndexAlreadyExists; say whose index it is.
-    if (index && indexOn && created && r.error && /IndexAlreadyExists/i.test(r.error) && r.cell.code().includes(index)) {
+    // A cell that creates the index the comparison holds fails with EquivalentSchemaRuleAlreadyExists (IndexAlreadyExists before 1.7.0); say whose index it is.
+    if (index && indexOn && created && r.error && /(?:Equivalent\w*|Index)AlreadyExists/i.test(r.error) && r.cell.code().includes(index)) {
       status.textContent = `Cell ${r.cell.id} could not create ${index}: the viewer's comparison created it on the page's database. Press Drop the index, then run the cell again, or Reset.`;
       return;
     }

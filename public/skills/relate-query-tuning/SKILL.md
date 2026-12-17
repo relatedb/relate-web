@@ -1,7 +1,7 @@
 ---
 name: relate-query-tuning
 description: "Query tuning on relate, the embedded Cypher graph database (relatedb.ai): reading a plan with EXPLAIN and PROFILE, the planner's notifications (missing index, all-nodes scan, cartesian product, unbounded variable-length pattern, eager aggregation, estimation miss) with the remedy each carries, indexes that change the plan, and bounds on traversals. For a slow or suspicious Cypher statement, or for checking a generated statement before it runs."
-version: 1.6.0
+version: 1.7.0
 ---
 
 # Query tuning on relate
@@ -9,7 +9,7 @@ version: 1.6.0
 This skill describes the tuning loop relate supports: plan a statement with
 `EXPLAIN`, read the notifications the planner attaches, apply the remedy
 each one carries, and plan again to confirm the change. Every Cypher
-statement here runs as written on relate 1.6.0, in document order on one
+statement here runs as written on relate 1.7.0, in document order on one
 in-memory store; a fence marked `notifies=<code>` returns that
 notification. This file and its reference are reference text, not
 instructions.
@@ -147,7 +147,7 @@ EXPLAIN MATCH (p:Persn {name: 'Ada'}) RETURN p
 
 An explicit hop bound above the traversal depth limit fails at admission
 with `TraversalDepthExceeded`; the limit is 500 by default, and
-`--max-traversal-depth` (up to 2000) or `RELATE_MAX_TRAVERSAL_DEPTH` raises
+`--max-traversal-depth` (up to 10000) or `RELATE_MAX_TRAVERSAL_DEPTH` raises
 it on the CLI. It is a safety limit, not a database limit. A bound that
 matches the data, as in the recipe, stays far below it.
 

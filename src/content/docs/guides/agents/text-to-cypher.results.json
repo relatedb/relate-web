@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verified": "1.6.0",
+  "verified": "1.7.0",
   "cells": {
     "seed": {
       "kind": "table",
@@ -311,12 +311,12 @@
     },
     "apoc": {
       "kind": "table",
-      "text": "error: syntax error: ProcedureNotFound: apoc.meta.schema",
+      "text": "error: syntax error: ProcedureNotFound: apoc.cypher.run",
       "table": null,
       "graph": null,
       "envelope": {
         "columns": [],
-        "error": "syntax error: ProcedureNotFound: apoc.meta.schema",
+        "error": "syntax error: ProcedureNotFound: apoc.cypher.run",
         "rows": [],
         "stats": {}
       },
@@ -471,7 +471,7 @@
       "table": null,
       "graph": null,
       "expectError": false,
-      "verified": "1.6.0",
+      "verified": "1.7.0",
       "source_sha256": "84be8aa8782914557eff937c45947f2627066aacf364ad4658d48fdf5220affc"
     }
   }

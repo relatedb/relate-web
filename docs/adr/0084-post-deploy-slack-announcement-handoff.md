@@ -1,4 +1,4 @@
-# ADR-0083: Dispatch upstream Slack release announcements after Cloudflare Pages deploys
+# ADR-0084: Dispatch upstream Slack release announcements after Cloudflare Pages deploys
 
 Status: Accepted
 

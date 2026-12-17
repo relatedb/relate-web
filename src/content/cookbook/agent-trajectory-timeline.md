@@ -138,7 +138,7 @@ CREATE (s)-[:STEP {ts: datetime('2024-01-07T00:42:00Z'), seq: 41, tokens: 10}]->
 ```
 
 ```table
-error: semantic error: ConstraintValidationFailed: `step_ts` property type
+error: semantic error: ConstraintValidationFailed: Relationship(242) with type `STEP` required the property `ts` to be of type `INTEGER`, but was of type `ZONED DATETIME` (constraint `step_ts`)
 ```
 
 A step with no `ts` at all fails the same way, on `step_ts_nn`.
@@ -511,7 +511,7 @@ CREATE CONSTRAINT step_ts IF NOT EXISTS FOR ()-[r:STEP]-() REQUIRE r.ts IS :: IN
 ```
 
 ```table
-error: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: `step_ts` property type
+error: semantic error: ConstraintCreationFailed: ConstraintValidationFailed: Relationship(246) with type `STEP` required the property `ts` to be of type `INTEGER`, but was of type `ZONED DATETIME` (constraint `step_ts`)
 ```
 
 The migration rewrites every datetime `ts` as epoch milliseconds. Only

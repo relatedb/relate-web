@@ -103,7 +103,7 @@ RELATE_PREVIEW=ontology relate --database ./team.rl --read-only --mode jsonl "CA
 ```
 
 ```text
-{"ontology":"{\"schema\":\"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json\",\"version\":\"1\",\"id\":\"team\",\"description\":\"Who works on which project, and since when.\",\"nodes\":{\"Person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"name\":{\"type\":\"STRING\"},\"role\":{\"type\":\"STRING\",\"description\":\"engineer or maintainer\"}},\"constraints\":{\"key_Person_name\":{\"type\":\"KEY\",\"properties\":[\"name\"],\"name\":\"name_Person_key\"},\"exists_Person_role\":{\"type\":\"EXISTS\",\"properties\":[\"role\"],\"name\":\"role_Person_exists\"}},\"description\":\"Someone on the team.\"},\"Project\":{\"labels\":{\"identifier\":\"Project\"},\"properties\":{\"name\":{\"type\":\"STRING\"},\"language\":{\"type\":\"STRING\"}},\"constraints\":{\"key_Project_name\":{\"type\":\"KEY\",\"properties\":[\"name\"],\"name\":\"name_Project_key\"}},\"description\":\"A code repository the team works on.\"}},\"relationships\":{\"WORKS_ON\":{\"type\":\"WORKS_ON\",\"from\":{\"node\":\"Person\"},\"to\":{\"node\":\"Project\"},\"properties\":{\"since\":{\"type\":\"INTEGER\",\"description\":\"the year the person started\"}},\"description\":\"A person contributes to a project.\"}}}"}
+{"ontology":"{\"schema\":\"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json\",\"version\":\"1\",\"id\":\"team\",\"description\":\"Who works on which project, and since when.\",\"nodes\":{\"Person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"name\":{\"type\":\"STRING\"},\"role\":{\"type\":\"STRING\",\"description\":\"engineer or maintainer\"}},\"constraints\":{\"key_Person_name\":{\"type\":\"KEY\",\"properties\":[\"name\"],\"name\":\"name_Person_key\"},\"exists_Person_role\":{\"type\":\"EXISTS\",\"properties\":[\"role\"],\"name\":\"role_Person_exists\"}},\"description\":\"Someone on the team.\"},\"Project\":{\"labels\":{\"identifier\":\"Project\"},\"properties\":{\"name\":{\"type\":\"STRING\"},\"language\":{\"type\":\"STRING\"}},\"constraints\":{\"key_Project_name\":{\"type\":\"KEY\",\"properties\":[\"name\"],\"name\":\"name_Project_key\"}},\"description\":\"A code repository the team works on.\"}},\"relationships\":{\"WORKS_ON\":{\"type\":\"WORKS_ON\",\"from\":{\"node\":\"Person\"},\"to\":{\"node\":\"Project\"},\"properties\":{\"since\":{\"type\":\"INTEGER\",\"description\":\"the year the person started\"}},\"description\":\"A person contributes to a project.\"}}}"}
 ```
 
 | Procedure | Mode | Returns |
@@ -158,14 +158,16 @@ Descriptions, aliases, `one_of` lists and the other descriptive fields are never
 
 ## Know where the document lives
 
-The document belongs to the `neo4j` :term[namespace]{id=namespace}, the graph that holds user data. With `RELATE_PREVIEW=ontology` set, `SHOW DATABASES` also lists `system_ontologies`, which no statement can query, reads included. Without the opt-in, as in this command, the name is unknown:
+The document belongs to the `neo4j` :term[namespace]{id=namespace}, the graph that holds user data. Since 1.7.0 `SHOW DATABASES` lists only `neo4j` and `system`, with or without the opt-in, and the name `system_ontologies` is unknown, as in this command:
 
 ```bash verify
 relate --database ./team.rl --read-only --namespace system_ontologies --mode table "MATCH (n) RETURN count(n) AS nodes"
 ```
 
 ```text
-semantic error: DatabaseNotFound: Graph not found: system_ontologies
+Error: invalid --namespace: unknown namespace 'system_ontologies' (expected neo4j or system)
+Usage: relate [OPTIONS] [--database PATH] [QUERY]
+Run 'relate --help' for more information.
 ```
 
 The procedures are the only way to the document. [Namespaces](/docs/concepts/namespaces) explains the three fixed graphs of a store.
@@ -211,6 +213,6 @@ Before the drop, the `get` output and the `ConstraintValidationFailed` refusal s
 ## Related
 
 - [Procedures](/docs/reference/cypher/procedures): the `db.ontology.*` signatures, the document shape, and the transaction rules.
-- [Namespaces](/docs/concepts/namespaces): `neo4j`, `system` and, under the preview, `system_ontologies`.
+- [Namespaces](/docs/concepts/namespaces): `neo4j` and `system`.
 - [Text to Cypher](/docs/guides/agents/text-to-cypher): give a model the schema before it writes a statement.
 - [Indexes and constraints](/docs/guides/cypher/indexes-and-constraints): the constraints a graph type adds, and how to list them.
