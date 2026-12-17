@@ -161,4 +161,5 @@ Copy `template.md`.
 | [0081](0081-event-categories-also-admit-projects-created-in-the-event-window.md) | Event categories also admit projects created in the event's window | Proposed |
 | [0082](0082-setup-prompt-installs-in-reviewable-steps.md) | The setup prompt installs in reviewable steps and says what to do when one is refused | Proposed |
 | [0083](0083-cookiebot-is-the-consent-banner.md) | Cookiebot is the consent banner | Proposed |
+| [0084](0084-post-deploy-slack-announcement-handoff.md) | Dispatch upstream Slack release announcements after Cloudflare Pages deploys | Accepted |
 | [0086](0086-every-listed-project-has-a-page-and-github-is-one-click-away.md) | Every listed project has a page, and GitHub is one click from every place it is named | Proposed |
