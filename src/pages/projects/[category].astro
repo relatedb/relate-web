@@ -50,7 +50,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       )}
     </div>
     <p slot="foot" class="projects-foot">
-      <span>{total} projects</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      <span>{total} repositories</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
       A project is listed here when its repository is tagged{' '}<code>relate</code> and{' '}{category.topics.map((t, i) => <>{i > 0 && (i === category.topics.length - 1 ? ' or ' : ', ')}<code>{t}</code></>)};
       it is screened automatically and not otherwise reviewed or endorsed, and each is owned by its author.
       A project that should not be listed can be reported in an{' '}

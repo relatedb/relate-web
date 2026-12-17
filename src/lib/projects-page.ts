@@ -122,7 +122,7 @@ export function landingHero(category: Category, counts: { awards: number; projec
     art,
     stats: [
       ...(category.participants ? [{ value: category.participants.toLocaleString('en-US'), label: 'builders' }] : []),
-      { value: counts.projects.toLocaleString('en-US'), label: 'projects' },
+      { value: (category.submissions ?? counts.projects).toLocaleString('en-US'), label: 'projects' },
       ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
     ],
     actions: [],

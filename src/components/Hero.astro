@@ -6,13 +6,11 @@
 import { HERO_MASCOT } from '../lib/home/brand-art.ts';
 import { HERO, installTabs, setupPrompt, type InstallTab } from '../lib/home/content.ts';
 import { CATEGORIES } from '../lib/projects.ts';
-import { openStore, ranked } from '../lib/projects-store.ts';
 import engine from '../content/docs/_data/engine.json';
 import '../styles/stage.css';
 
-// The banner's figures are the hackathon page's: the builders (typed once, on the category) and the projects in the catalogue that carry the event's topics (never typed).
+// The banner's figures are the hackathon page's, the organisers' own (typed once, on the category): the builders and the projects submitted on Devpost.
 const hackathon = CATEGORIES.find((c) => c.event === 'hackathon-26')!;
-const entries = ranked(openStore(undefined, { readOnly: true }), 'stars', 'community', hackathon.topics, hackathon.created).length;
 const version = `v${engine.version}`;
 const PROMPT = setupPrompt();
 // The tabs are data the page's markdown twin reads too (src/lib/home/content.ts, ADR-0069).
@@ -28,7 +26,7 @@ const first = tabs[0];
       <div class="hb-copy">
         <p class="hb-kicker">Relate Hackathon Winners!</p>
         <a class="hb-join" href="/projects/hackathon-26/">Meet the winners<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
-        <p class="hb-text">{(hackathon.participants ?? 0).toLocaleString('en-US')} builders from around the world made {entries.toLocaleString('en-US')} projects in the Relate Hackathon: on phones, in browsers, behind MCP servers and inside agent workflows.</p>
+        <p class="hb-text">{(hackathon.participants ?? 0).toLocaleString('en-US')} builders from around the world made {(hackathon.submissions ?? 0).toLocaleString('en-US')} projects in the Relate Hackathon: on phones, in browsers, behind MCP servers and inside agent workflows.</p>
         <p class="hb-text">Meet the winners, and see everything the community built.</p>
       </div>
       <a class="hb-prizes" href="/projects/hackathon-26/"><img src="/img/12-prizes-top-three.webp" alt="The prizes for the top three places: three Apple desktop computers, the first with Archie peeking over its top." width="2000" height="667" loading="lazy" decoding="async" /></a>

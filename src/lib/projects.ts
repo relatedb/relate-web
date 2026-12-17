@@ -63,8 +63,10 @@ export interface Category {
   created?: { from: string; to: string };
   /** The event whose awards open the page with a hero of winners. */
   event?: string;
-  /** How many builders took part, from the organisers (Devpost): the one figure the home banner and the landing page both quote. Not derivable from the catalogue. */
+  /** How many builders took part, from the organisers (Devpost): the figures the home banner and the landing page both quote. Not derivable from the catalogue. */
   participants?: number;
+  /** How many projects were submitted, from the organisers (Devpost). The catalogue lists the GitHub repositories found, which is a different count. */
+  submissions?: number;
   /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
   landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
   /** A short paragraph about the category, with where to read more. */
@@ -80,7 +82,8 @@ export const CATEGORIES: Category[] = [
     topics: ['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon'],
     created: { from: '2026-11-11', to: '2026-12-12' },
     event: 'hackathon-26',
-    participants: 2000,
+    participants: 1976,
+    submissions: 732,
     landing: {
       kicker: 'The winners',
       emoji: '🎉',
