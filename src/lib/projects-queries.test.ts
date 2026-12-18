@@ -137,6 +137,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'set-description': { fullName: 'c/added', description: 'd' },
   'set-videos': { fullName: 'a/plain', videos: ['https://youtu.be/abc'] },
   'set-docs': { fullName: 'c/added', docsUrl: null },
+  'file-official': { fullName: 'a/plain' },
   'set-featured': { fullName: 'a/plain', featured: true },
   'set-kind': { fullName: 'a/plain', kind: 'tool' },
   'set-note': { fullName: 'c/added', note: null },

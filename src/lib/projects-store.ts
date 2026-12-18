@@ -102,6 +102,7 @@ export function upsert(store: Store, all: Project[], fetchedAt: string): void {
       const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
       const fullName = p.fullName;
       run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, homepage: p.homepage ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
+      if (p.official) run('file-official', { fullName }); // ADR-0086: the project's own repositories are all Relate
       if (p.readme) run('set-readme', { fullName, key: p.readme.key, at: p.readme.pushedAt });
       run('link-owner', { fullName, owner });
       if (p.language) run('link-language', { fullName, language: p.language });
