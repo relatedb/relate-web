@@ -10,8 +10,8 @@ import '../styles/stage.css';
 import '../styles/projects.css';
 
 interface Item { p: Project; activity: number; stars: number }
-interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean; landing?: boolean; limit?: number; hideHeading?: boolean }
-const { lists, heading, spotlight = true, landing = false, limit, hideHeading = false } = Astro.props;
+interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean; landing?: boolean; limit?: number; hideHeading?: boolean; categoryFilter?: boolean }
+const { lists, heading, spotlight = true, landing = false, limit, hideHeading = false, categoryFilter = true } = Astro.props;
 // With a `limit`, the page lists only each ranking's top N: a project carries a marker per ranking it is in the top of,
 // and the CSS hides the rest under the ranking chosen (the lists hold the union of both rankings' tops).
 const limitCss = limit ? ['activity', 'stars'].map((r) => `.projects:has(#rank-${r}:checked) .projects-list li:not([data-top-${r}]) { display: none; }`).join('\n') : '';
@@ -101,7 +101,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       </select>
     </label>
 
-    {categories.length > 1 && (
+    {categoryFilter && categories.length > 1 && (
       <label class="projects-lang projects-category">
         <select id="category" name="category" aria-label="Category">
           <option value="" selected>Any category</option>

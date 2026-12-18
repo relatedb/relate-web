@@ -33,7 +33,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path="/projects/"
   noindex={!PROJECTS_LISTED}
 >
-  <ProjectsBrowser lists={lists} heading="Built with Relate" hideHeading limit={TOP}>
+  <ProjectsBrowser lists={lists} heading="Built with Relate" hideHeading categoryFilter={false} limit={TOP}>
     {browse.length > 0 && (
       <nav slot="hero" class="projects-browse" aria-label="Browse by category">
         <ul>
