@@ -1,21 +1,22 @@
-// What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
+// What a projects page hands to the ProjectsBrowser component: one list, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
-import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
-import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from './project-page.ts';
+import { awardsOf, CATEGORIES, type AwardDef, type Category, type Collection, type Project } from './projects.ts';
+import { badgeOf, categoryPath, displayName, heldAwards, PAGE_EMOJI, projectPath, shownCategories } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
-import { ranked, type Scope, type Store } from './projects-store.ts';
+import { ranked, type Store } from './projects-store.ts';
 
 export interface Item { p: Project; activity: number; stars: number }
-export interface ScopedList { scope: { id: Scope; label: string }; items: Item[] }
-
-export function listsFor(store: Store, scopes: readonly { id: Scope; label: string }[], event?: string, leaveOut: Set<string> = new Set()): ScopedList[] {
-  return scopes.map((scope) => {
-    const byActivity = ranked(store, 'activity', scope.id, event).filter((p) => !leaveOut.has(p.fullName));
-    const starRank = new Map(ranked(store, 'stars', scope.id, event).filter((p) => !leaveOut.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
-    return { scope, items: byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 })) };
-  });
+/**
+ * Every listed project (the community's and the project's own repositories together), each once with its
+ * position under both rankings. With `event`, only those that took part in it (ADR-0085); `leaveOut` drops some.
+ */
+export function itemsFor(store: Store, event?: string, leaveOut: Set<string> = new Set()): Item[] {
+  const all = (by: 'activity' | 'stars') => [...ranked(store, by, 'community', event), ...ranked(store, by, 'official', event)].filter((p) => !leaveOut.has(p.fullName));
+  const byActivity = all('activity').sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || b.stars - a.stars || a.fullName.localeCompare(b.fullName));
+  const starRank = new Map(all('stars').sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt) || a.fullName.localeCompare(b.fullName)).map((p, i) => [p.fullName, i + 1]));
+  return byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 }));
 }
 
 export interface Winner { p: Project; held: AwardDef[] }
@@ -58,10 +59,10 @@ export function heroSections(winners: Winner[], event: string): HeroSection[] {
   return sections.filter((s) => s.groups.length > 0);
 }
 
-const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
-const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
+const categoryLabel = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.label]));
+const categoryEmoji = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.emoji]));
 
-/** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
+/** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a category's alike. */
 export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'badge'>> & { tone: LandingTone }): LandingCard {
   const named = displayName(p);
   // A project that holds an award wears its badge wherever it is drawn; a page that says more (an event's podium) passes its own.
@@ -75,7 +76,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
     url: projectPath(p.fullName),
     github: p.url,
     blurb: named.blurb,
-    chips: shownThemes(p).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
+    chips: shownCategories(p).map((t) => ({ label: categoryLabel.get(t) ?? t, emoji: categoryEmoji.get(t), href: categoryPath(t) })),
     ...extra,
   };
 }
@@ -112,23 +113,76 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
 }
 
 /**
- * The hero of a category's landing page: its own words (`landing`) and counts that are read, never typed.
- * A category with awards but no words of its own gets its description; one with neither has no landing page.
+ * The hero of a collection's landing page: its own words (`landing`) and counts that are read, never typed.
+ * A collection with awards but no words of its own gets its description; one with neither has no landing page.
  */
-export function landingHero(category: Category, counts: { awards: number; projects: number }): LandingHero | undefined {
-  if (!category.landing && counts.awards === 0) return undefined;
-  const { kicker, emoji, lede, art } = category.landing ?? { kicker: 'Projects', emoji: undefined, lede: category.description, art: undefined };
+export function landingHero(collection: Collection, counts: { awards: number; projects: number }): LandingHero | undefined {
+  if (!collection.landing && counts.awards === 0) return undefined;
+  const { kicker, emoji, lede, art } = collection.landing ?? { kicker: 'Projects', emoji: undefined, lede: collection.description, art: undefined };
   return {
     kicker,
     emoji,
-    title: category.label,
+    title: collection.label,
     lede,
     art,
     stats: [
-      ...(category.participants ? [{ value: category.participants.toLocaleString('en-US'), label: 'builders' }] : []),
-      { value: (category.submissions ?? counts.projects).toLocaleString('en-US'), label: 'projects' },
+      ...(collection.participants ? [{ value: collection.participants.toLocaleString('en-US'), label: 'builders' }] : []),
+      { value: (collection.submissions ?? counts.projects).toLocaleString('en-US'), label: 'projects' },
       ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
     ],
     actions: [],
   };
+}
+
+/** How many projects each of a category page's rails shows. */
+export const CATEGORY_RAIL = 4;
+
+/** The shown projects filed under a category, community and official together, by stars and by recent activity. */
+export function categoryMembers(store: Store, id: string): { byStars: Project[]; byActivity: Project[] } {
+  const both = (by: 'stars' | 'activity') => [...ranked(store, by, 'community'), ...ranked(store, by, 'official')].filter((p) => p.category === id);
+  const byStars = both('stars').sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt) || a.fullName.localeCompare(b.fullName));
+  const byActivity = both('activity').sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || b.stars - a.stars || a.fullName.localeCompare(b.fullName));
+  return { byStars, byActivity };
+}
+
+/** The hero of a category's page: its sentence and a count that is read, never typed. */
+export function categoryHero(category: Category, count: number): LandingHero {
+  return {
+    kicker: category.audience === 'developer' ? 'For developers' : 'Apps',
+    emoji: category.emoji,
+    title: category.label,
+    lede: category.lede,
+    stats: [{ value: String(count), label: count === 1 ? 'project' : 'projects' }],
+    actions: [],
+  };
+}
+
+/**
+ * The sections above a category's list (ADR-0086): the projects a person featured, the most recently
+ * active, the most starred, each project once. `shown` is every project drawn, so the list below can leave them out.
+ */
+export function categorySections(m: { byStars: Project[]; byActivity: Project[] }): { sections: LandingSection[]; shown: Set<string> } {
+  const shown = new Set<string>();
+  const take = (from: Project[], n: number) => {
+    const out = from.filter((p) => !shown.has(p.fullName)).slice(0, n);
+    for (const p of out) shown.add(p.fullName);
+    return out;
+  };
+  const rail = (id: string, title: string, emoji: string, tone: LandingTone, eyebrow: string, ps: Project[]): LandingSection[] =>
+    ps.length === 0 ? [] : [{ id, title, emoji, layout: 'rail', groups: [{ cards: ps.map((p) => cardOf(p, { tone, eyebrow })) }] }];
+  const featured = take(m.byStars.filter((p) => p.featured), 8);
+  return {
+    sections: [
+      ...rail('featured', 'Featured', PAGE_EMOJI.featured, 'brand', 'Featured', featured),
+      ...rail('active', 'Recently active', PAGE_EMOJI.active, 'rel', 'Recently active', take(m.byActivity, CATEGORY_RAIL)),
+      ...rail('starred', 'Most starred', PAGE_EMOJI.starred, 'warm', 'Most starred', take(m.byStars.filter((p) => p.stars > 0), CATEGORY_RAIL)),
+    ],
+    shown,
+  };
+}
+
+/** The list under a category's sections: its projects not already drawn above, with their positions under both rankings. */
+export function categoryList(m: { byStars: Project[]; byActivity: Project[] }, shown: Set<string>): Item[] {
+  const starRank = new Map(m.byStars.filter((p) => !shown.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
+  return m.byActivity.filter((p) => !shown.has(p.fullName)).map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 }));
 }

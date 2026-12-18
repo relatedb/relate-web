@@ -7,9 +7,9 @@
 import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib/projects.ts';
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
-import { THEMES } from '../src/lib/projects.ts';
+import { CATEGORIES } from '../src/lib/projects.ts';
 import { lookupRepo } from '../src/lib/projects-lookup.ts';
-import { applyVerdicts, badgeFlags, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, recordBadgeClaims, refreshCurated, themeSummary, toReview, unshownAwards, upsert } from '../src/lib/projects-store.ts';
+import { applyVerdicts, badgeFlags, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, recordBadgeClaims, refreshCurated, categorySummary, toReview, unshownAwards, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -112,7 +112,8 @@ console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.leng
 const summary: string[] = [...badgeSummary];
 const items = toReview(store);
 // The excerpt of each project to review: read this run, or read now (never read, or a review that failed before).
-const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && (known.get(n)?.key ?? null) !== null);
+const curatedSet = new Set(curatedNamesNow); // their READMEs are not read by the search step, so read now
+const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && ((known.get(n)?.key ?? null) !== null || curatedSet.has(n)));
 for (const [n, r] of await fetchReadmes(unread, headers)) if (r.status === 'ok') excerpts.set(n, r.excerpt);
 for (const i of items) i.readme = excerpts.get(i.fullName) ?? '';
 const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -126,19 +127,19 @@ if (items.length === 0) {
   applyVerdicts(store, result.verdicts, fetchedAt);
   const hidden = result.verdicts.filter((v) => v.verdict === 'hide');
   console.log(`review: ${result.verdicts.length} reviewed, ${hidden.length} hidden, ${result.unreviewed.length} left unreviewed`);
-  for (const v of hidden) console.log(`::warning::hidden ${v.fullName} (${v.category}): ${v.reason}`);
+  for (const v of hidden) console.log(`::warning::hidden ${v.fullName} (${v.hiddenAs}): ${v.reason}`);
   for (const e of result.errors) console.log(`::warning::review call failed: ${e}`);
   summary.push(`- Reviewed ${result.verdicts.length} of ${items.length}; hid ${hidden.length}; ${result.unreviewed.length} left for the next run`);
-  for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.category}): ${v.reason}`);
+  for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.hiddenAs}): ${v.reason}`);
 }
-// The themes the review filed projects under: a table to read before a refresh is merged.
-const themes = themeSummary(store);
-if (themes.length) {
-  const label = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
-  const total = themes.reduce((n, t) => n + (t.id ? 0 : t.count), 0);
-  summary.push('', '#### Themes', '', '| Theme | Projects | Sample |', '| --- | ---: | --- |');
-  for (const t of themes) summary.push(`| ${t.id ? (label.get(t.id) ?? t.id) : '_no theme_'} | ${t.count} | ${t.sample.map((n) => `\`${n}\``).join(', ')} |`);
-  console.log(`themes: ${themes.filter((t) => t.id).length} in use, ${total} shown projects with no theme`);
+// The categories the review filed projects under: a table to read before a refresh is merged.
+const categories = categorySummary(store);
+if (categories.length) {
+  const label = new Map<string, string>(CATEGORIES.map((c) => [c.id, c.label]));
+  const total = categories.reduce((n, c) => n + (c.id ? 0 : c.count), 0);
+  summary.push('', '#### Categories', '', '| Category | Projects | Sample |', '| --- | ---: | --- |');
+  for (const c of categories) summary.push(`| ${c.id ? (label.get(c.id) ?? c.id) : '_no category_'} | ${c.count} | ${c.sample.map((n) => `\`${n}\``).join(', ')} |`);
+  console.log(`categories: ${categories.filter((c) => c.id).length} in use, ${total} shown projects with no category`);
 }
 const all = hiddenByModel(store);
 if (all.length) summary.push(`- ${all.length} project(s) now hidden by the model in total`);

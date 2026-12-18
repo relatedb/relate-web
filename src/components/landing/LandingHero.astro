@@ -1,7 +1,8 @@
 ---
 // The stage of a project landing page (ADR-0080): a kicker, the title, one sentence, the facts that
-// are counted, two calls to action, and a mascot. The same for an event and a theme (ADR-0086); the
+// are counted, two calls to action, and a mascot. The same for an event and a category (ADR-0086); the
 // words come from the page's LandingHero data.
+import Emoji from '../Emoji.astro';
 import type { LandingHero } from '../../lib/landing.ts';
 import '../../styles/stage.css';
 import '../../styles/landing.css';
@@ -11,16 +12,23 @@ const { hero } = Astro.props;
 // A wide picture (a crowd) runs under the words instead of beside them.
 const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
 ---
-<section class:list={['lp-hero', 'stage', { 'lp-hero-wide': wide }]} aria-labelledby="lp-title">
+<section class:list={['lp-hero', 'stage', { 'lp-hero-wide': wide }]} data-hue={hero.hue} aria-labelledby="lp-title">
   {hero.github && (
     <a class="lp-hero-gh" href={hero.github.href} rel="noopener" aria-label={hero.github.label} title="Open on GitHub"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg></a>
   )}
   <div class="lp-hero-copy">
-    <p class="lp-kicker">{hero.emoji && <span class="lp-emoji" aria-hidden="true">{hero.emoji}</span>}{hero.kicker}</p>
+    <p class="lp-kicker">{hero.emoji && <Emoji class="lp-emoji" e={hero.emoji} />}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>
     <p class="lp-lede">{hero.lede}</p>
+    {((hero.badges?.length ?? 0) > 0 || (hero.chips?.length ?? 0) > 0) && (
+      <div class="lp-marks-row">
+    {(hero.chips?.length ?? 0) > 0 && (
+      <p class="lp-marks lp-marks-themes">
+        {hero.chips?.map((c) => { const inner = <>{c.emoji && <Emoji class="lp-emoji" e={c.emoji} />}{c.label}</>; return c.href ? <a class="lp-chip" href={c.href}>{inner}</a> : <span class="lp-chip">{inner}</span>; })}
+      </p>
+    )}
     {(hero.badges?.length ?? 0) > 0 && (
-      <p class="lp-marks">
+      <p class="lp-marks lp-marks-badges">
         {hero.badges?.map((b) => {
           // On a narrow screen the short badge (the medal and the place) takes the room of the long one.
           const pic = <picture>{b.compact && <source media="(max-width: 560px)" srcset={b.compact} />}<img src={b.src} alt={b.alt} height="28" /></picture>;
@@ -29,10 +37,7 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
         })}
       </p>
     )}
-    {(hero.chips?.length ?? 0) > 0 && (
-      <p class="lp-marks lp-marks-themes">
-        {hero.chips?.map((c) => <span class="lp-chip">{c.emoji && <span class="lp-emoji" aria-hidden="true">{c.emoji}</span>}{c.label}</span>)}
-      </p>
+      </div>
     )}
     {hero.stats.length > 0 && (
       <dl class="lp-stats">

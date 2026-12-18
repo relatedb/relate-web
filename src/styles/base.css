@@ -188,6 +188,8 @@
   --promo: #8FCB62;      /* the banner's fill; its text and button invert it */
   --on-promo: #0A1114;   /* near-black on the fill: 10:1, where white is 1.9:1 */
   --promo-hi: #D3EDB9;   /* the stage's highlight (stage.css): the fill, lightened */
+  --promo-blue: #88D4E9;     /* the blue stage of a project's own page (stage.css): toward Light Baltic (#8FE3E8), the same near-black text, 11:1 */
+  --promo-blue-hi: #D6F2F6;  /* its highlight */
 }
 
 
@@ -219,6 +221,7 @@ body {
 /* Full-bleed bands (the footer) pad their content to the same box edge. */
 .edge { --edge: max(0px, calc((100% - var(--page-w)) / 2)); }
 [id] { scroll-margin-top: calc(var(--header-h) + 8px); }
+.emoji-mark { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; background: currentColor; -webkit-mask: url('/favicon.svg') center / contain no-repeat; mask: url('/favicon.svg') center / contain no-repeat; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;

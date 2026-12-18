@@ -2,21 +2,25 @@
 // /projects/: the GitHub repositories tagged with the `relate` topic, ranked by recent activity or
 // by stars, with the project's own repositories under Official (ADR-0076). The list is a Cypher
 // query over the relate store src/data/projects.relate at build; a daily workflow refreshes the
-// store. The browser itself (lists, ranking, language and theme filters, spotlight) is the
-// ProjectsBrowser component, shared with the category pages (ADR-0079).
+// store. The browser itself (lists, ranking, language and category filters, spotlight) is the
+// ProjectsBrowser component, shared with the collection pages (ADR-0079).
 import Base from '../../layouts/Base.astro';
+import Emoji from '../../components/Emoji.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
-import { PROJECTS_LISTED } from '../../lib/projects.ts';
-import { listsFor } from '../../lib/projects-page.ts';
+import { CATEGORIES, PROJECTS_LISTED } from '../../lib/projects.ts';
+import { itemsFor } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore } from '../../lib/projects-store.ts';
 
 const store = openStore(undefined, { readOnly: true });
-const lists = listsFor(store, [
-  { id: 'community', label: 'Community' },
-  { id: 'official', label: 'Official' },
-]);
-const total = lists[0].items.length;
-const officialTotal = lists[1].items.length;
+// One list: the community's projects and the project's own repositories (all filed under Relate), ranked as one.
+const all = itemsFor(store);
+// The page shows each ranking's top 20 (ADR-0076); the rest are on the category pages and the repositories' own pages.
+const TOP = 20;
+const items = all.filter((i) => i.activity <= TOP || i.stars <= TOP);
+// The categories with a page of their own, in the order of the list (developers first), from every project, not only the top 20.
+const present = new Set(all.map(({ p }) => p.category));
+const browse = CATEGORIES.filter((c) => c.listed && present.has(c.id));
+const total = all.length;
 const refreshed = fetchedAt(store);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
@@ -27,10 +31,19 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path="/projects/"
   noindex={!PROJECTS_LISTED}
 >
-  <ProjectsBrowser lists={lists} heading="Built with Relate">
+  <ProjectsBrowser items={items} heading="Built with Relate" hideHeading categoryFilter={false} limit={TOP}>
+    {browse.length > 0 && (
+      <nav slot="hero" class="projects-browse" aria-label="Browse by category">
+        <ul>
+          {browse.map((c) => (
+            <li><a href={`/projects/${c.id}/`}><Emoji class="projects-emoji" e={c.emoji} />{c.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <p slot="foot" class="projects-foot">
-      <span class="projects-foot-community">{total} community projects</span><span class="projects-foot-official">{officialTotal} official repositories</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
-      Community projects are GitHub repositories tagged{' '}<a href="https://github.com/topics/relate"><code>relate</code></a>, screened automatically and not otherwise reviewed or endorsed; each is owned by its author.
+      {total} projects{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      The project's own repositories are listed with the rest; the others are GitHub repositories tagged{' '}<a href="https://github.com/topics/relate"><code>relate</code></a>, screened automatically and not otherwise reviewed or endorsed; each is owned by its author.
       A project that should not be listed can be reported in an{' '}
       <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
     </p>

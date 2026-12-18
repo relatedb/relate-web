@@ -22,8 +22,12 @@ export interface Project {
   readme?: { key: string | null; pushedAt: string };
   /** One plain sentence on what the project is for, written by the review from its README; shown when the description is empty. */
   summary?: string | null;
-  /** Theme ids (see THEMES), at most two, set by the review; empty when none fits. */
-  themes?: string[];
+  /** Set by a person: shown first on the project's category page (ADR-0086). The refresh and the review never write it. */
+  featured?: boolean;
+  /** The id of the project's one category (see CATEGORIES), set by the review; absent when none fits (ADR-0086). */
+  category?: string;
+  /** Features the review saw that are not what the project is for (an MCP server, a CLI, offline use): free tags, recorded and not yet used (ADR-0086). */
+  features?: string[];
   /** Set for the project's own repositories (the `relatedb` organization), which are listed apart. */
   official?: boolean;
   /** Where the project came from (ADR-0079): found by the topic search, the organization's own, or added on purpose. */
@@ -53,30 +57,30 @@ export const KINDS = ['integration', 'tool', 'app'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /**
- * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
- * event's category holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
+ * A collection is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
+ * event's collection holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
  * project to the event (ADR-0085), never deduced from a tag or a date. Layout, not data, so it is defined
  * here and not in the graph. `listed` is whether the page is linked from the site and indexed: off, it is
  * reachable by its address only.
  */
-export interface Category {
+export interface Collection {
   id: string;
   label: string;
   description: string;
-  /** The event the category is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
+  /** The event the collection is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
   event: string;
   /** How many builders took part, from the organisers (Devpost): the figures the home banner and the landing page both quote. Not derivable from the catalogue. */
   participants?: number;
   /** How many projects were submitted, from the organisers (Devpost): the figure the banner and the hero quote. The catalogue's own count of entries can differ (a few submissions have no public repository). */
   submissions?: number;
-  /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
+  /** The words of the collection's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
   landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
-  /** A short paragraph about the category, with where to read more. */
+  /** A short paragraph about the collection, with where to read more. */
   about?: { text: string; url: string; linkLabel: string };
   listed: boolean;
 }
 
-export const CATEGORIES: Category[] = [
+export const COLLECTIONS: Collection[] = [
   {
     id: 'hackathon-26',
     label: 'Relate Hackathon 2026',
@@ -166,34 +170,48 @@ export const EXCLUDED_OWNERS = [OFFICIAL_OWNER];
 export const PROJECTS_LISTED = true;
 
 /**
- * The themes a project can be filed under: what it is for, never how it is built or shipped (an
- * MCP server, a WebAssembly build, an Expo app and a local-first design are properties any project
- * can have, not purposes). A small fixed list, so a label never drifts between refreshes; the review
- * model picks up to two per project from it (ids only; the hint is for the model). The list comes
- * from a discovery pass of December 2026: a model wrote a purpose label for each of 520 projects
- * from its README and description, and the labels were grouped (340 distinct labels, 275 of them
- * on one project, so the themes are broad). Adding or changing a theme is a line here; the next
- * review relabels what is unthemed. `emoji` (scripts/emoji-font/emoji.txt) goes before the label wherever a page draws a theme as a heading or chip. When many projects come back with no theme, run the pass again.
+ * The categories a project can be filed under (ADR-0086): what it is for, to whoever consumes it, never
+ * how it is built or shipped (an MCP server, a CLI, a REST interface, a WebAssembly build and a
+ * local-first design are features any project can have, not purposes). A project has one, or none
+ * when the review cannot place it. One word each, named as an app store would. `audience` says who
+ * the category is for: `developer` for the four that hold tools and integrations, `people` for the
+ * rest; it is for reading and for the review's prompt, and `kind` (not the category) is what a
+ * project's audience is. The ids are the lower-cased labels. The hint is for the model; the label is
+ * for the page. `emoji` (scripts/emoji-font/emoji.txt) goes before the label wherever a page draws
+ * a category as a heading or chip. `lede` is the sentence under the title on the category's page, which is
+ * listed (`listed`: linked from /projects/, in the sitemap, indexed) once a person turns it on; off, it is reachable by its address only.
  */
-export const THEMES = [
-  { id: 'software', emoji: '💻', label: 'Software engineering', hint: 'building and shipping software: code change impact, release readiness, bug triage, testing, repositories, migrations and dependencies' },
-  { id: 'agent-memory', emoji: '🧠', label: 'Agent memory & context', hint: 'what AI agents remember and know: long-term memory, coding-agent context and history, world models' },
-  { id: 'agent-safety', emoji: '🛡️', label: 'Agent safety & control', hint: 'keeping AI agents in check: permissions, observability, spend and payment limits, coordination between agents, auditing their decisions' },
-  { id: 'security', emoji: '🔐', label: 'Security & fraud', hint: 'threats and wrongdoing: software supply chain, financial crime, scams, phishing, forensics, investigations, incident response' },
-  { id: 'compliance', emoji: '⚖️', label: 'Law, compliance & regulation', hint: 'rules a person or company must follow: legal research, contracts, payment and data-privacy compliance, licensing, certification' },
-  { id: 'research', emoji: '🔬', label: 'Research & science', hint: 'scholarly literature, research integrity, evidence and provenance, ecology, genomics, astronomy and other data-driven science' },
-  { id: 'health', emoji: '🩺', label: 'Health & medicine', hint: 'drugs and interactions, clinical trials, hospitals, care records, medicine, personal health' },
-  { id: 'business', emoji: '💼', label: 'Business & finance', hint: 'sales, marketing, customer support, pricing, crypto, markets and company finances' },
-  { id: 'operations', emoji: '🚚', label: 'Supply chain & operations', hint: 'running physical operations: supply chains, manufacturing, logistics, maintenance, energy and infrastructure' },
-  { id: 'team-knowledge', emoji: '👥', label: 'Team knowledge & decisions', hint: 'what a team knows and decided: handoffs, decision history, commitments to clients' },
-  { id: 'education', emoji: '🎓', label: 'Education & study', hint: 'learning and teaching: exam planning, language learning, student tools' },
-  { id: 'media', emoji: '🎭', label: 'Media, culture & games', hint: 'film, television, music, books, photos, games, museums and history' },
-  { id: 'civic', emoji: '🏛️', label: 'Public services & environment', hint: 'benefits, zoning and land use, transit, water, disaster response and other public concerns' },
-  { id: 'everyday', emoji: '🏡', label: 'Everyday life & travel', hint: 'personal tasks: notes, travel, moving house, job search, shopping, family and home' },
-  { id: 'graph-tools', emoji: '🕸️', label: 'Graph & data tools', hint: 'explorers, workbenches, query debugging and tutorials for graphs and Cypher themselves' },
+/** The emoji of a category that is drawn as the Relate mark instead (components/Emoji.astro). */
+export const RELATE_MARK = 'mark:relate';
+
+export const CATEGORIES = [
+  { id: 'developer', emoji: '💻', label: 'Developer', audience: 'developer', hint: 'helps a developer, or the coding agent they work with, understand and change code: change impact, code maps, release and review checks, debugging, infrastructure; not tools about Relate itself (relate) and not infrastructure for building agents (agents or memory)', lede: 'Tools that help you, and the coding agents you work with, understand a codebase and change it safely: what depends on what, what a change will break, what to check before it ships.', listed: true },
+  { id: 'relate', emoji: RELATE_MARK, label: 'Relate', audience: 'developer', hint: 'works with Relate or its graphs: workbenches and explorers, client libraries and SDKs, packaging, Cypher query tools (explaining, debugging, generating), migration between versions or from Neo4j, examples and tutorials, integrations with frameworks', lede: 'Everything for working with Relate itself: workbenches and explorers, client libraries, packaging, Cypher tools, examples and integrations.', listed: true },
+  { id: 'agents', emoji: '🤖', label: 'Agents', audience: 'developer', hint: 'the layer under an AI agent for people who build agents: coordination between agents, tool selection, guardrails and permissions, provenance, checkpoints and replay; not memory (memory)', lede: 'The layer under an AI agent, for people who build agents: guardrails, coordination, tool selection, provenance and replay.', listed: true },
+  { id: 'memory', emoji: '🧠', label: 'Memory', audience: 'developer', hint: 'storing what an agent, a team or a person knows and giving it back: an agent\'s long-term recall, a project\'s history and decisions, a person\'s notes and journal; not a project that only uses memory to do something else', lede: 'Software that remembers: an agent\'s long-term recall, a project\'s history and decisions, a person\'s notes, all kept as a graph.', listed: true },
+  { id: 'business', emoji: '💼', label: 'Business', audience: 'people', hint: 'running a company: sales, marketing, customer support, pricing, organisational knowledge, offboarding and handoffs, events and conferences, small-business tools; not physical operations (industry)', lede: 'Apps for running a company: sales, support, organisational knowledge, events and the handoffs that keep a team moving.', listed: true },
+  { id: 'industry', emoji: '🏗️', label: 'Industry', audience: 'people', hint: 'physical operations: supply chains, manufacturing, logistics, maintenance, energy and utilities, infrastructure and networks, construction, aviation and aerospace engineering', lede: 'Apps for physical operations: supply chains, factories, logistics, energy, infrastructure and the engineering behind them.', listed: true },
+  { id: 'finance', emoji: '📈', label: 'Finance', audience: 'people', hint: 'money: tax, accounting, insurance and claims, trading and markets, crypto, fraud and anti-money-laundering', lede: 'Apps for money: tax, accounting, insurance, markets, and the fraud and laundering patterns hidden in connected accounts.', listed: true },
+  { id: 'legal', emoji: '⚖️', label: 'Legal', audience: 'people', hint: 'law and rules to follow: legal research, contracts, regulation, compliance and certification, privacy law, licences, sanctions and export control', lede: 'Apps for the rules: legal research, contracts, regulation, compliance and licences, with each answer traced to its source.', listed: true },
+  { id: 'security', emoji: '🔐', label: 'Security', audience: 'people', hint: 'protecting people and systems: threat intelligence, supply-chain security, scams and phishing, forensics, incident response, privacy', lede: 'Apps that protect people and systems: threat intelligence, supply-chain risk, scams, incident response and privacy.', listed: true },
+  { id: 'health', emoji: '🩺', label: 'Health', audience: 'people', hint: 'medicine and wellbeing: drugs and interactions, clinical trials, hospitals, care records, personal health and safety; food safety, allergens and product recalls (a recalled food, drug or product traced to the people it could harm) belong here', lede: 'Apps for medicine and wellbeing: drugs, trials, care, food safety and recalls.', listed: true },
+  { id: 'education', emoji: '🎓', label: 'Education', audience: 'people', hint: 'learning and teaching: study and exam planning, language learning, training, scholarships and student tools', lede: 'Apps for learning and teaching: study plans, languages, training, and the paths between what you know and what comes next.', listed: true },
+  { id: 'research', emoji: '🔬', label: 'Research', audience: 'people', hint: 'science and scholarship: literature, research integrity, evidence and provenance, ecology, genomics, astronomy, data analysis, investigations', lede: 'Apps for science and scholarship: literature, evidence, provenance, data analysis, and tracing a claim back to its source.', listed: true },
+  { id: 'civic', emoji: '🏛️', label: 'Civic', audience: 'people', hint: 'public life: government services, benefits, zoning and land use, transit and cities, water, disaster response, the environment, charity', lede: 'Apps for public life: government services, transit, cities, water, the environment and charity.', listed: true },
+  { id: 'productivity', emoji: '✅', label: 'Productivity', audience: 'people', hint: 'getting things done: notes, tasks, planning, team knowledge and handoffs, careers and job search', lede: 'Apps for getting things done: notes, tasks, planning, team handoffs and careers.', listed: true },
+  { id: 'lifestyle', emoji: '🏡', label: 'Lifestyle', audience: 'people', hint: 'home and daily life: family, food, travel, shopping, moving house, hobbies', lede: 'Apps for home and daily life: family, food, travel, shopping and hobbies.', listed: true },
+  { id: 'entertainment', emoji: '🎭', label: 'Entertainment', audience: 'people', hint: 'film, television, music, books, photos, games and sport', lede: 'Apps for fun: film, television, music, books, photos, games and sport.', listed: true },
+  { id: 'reference', emoji: '📚', label: 'Reference', audience: 'people', hint: 'looking things up: encyclopaedias, history, museums, catalogues and knowledge bases for readers', lede: 'Apps for looking things up: history, encyclopaedias, catalogues and knowledge bases for readers.', listed: true },
 ] as const;
-export const THEME_IDS: readonly string[] = THEMES.map((t) => t.id);
-export const THEMES_MAX = 2;
+export type Category = (typeof CATEGORIES)[number];
+export const CATEGORY_IDS: readonly string[] = CATEGORIES.map((c) => c.id);
+/**
+ * Bumped when the categories or their hints change in a way that should relabel every project: a
+ * project reviewed under an earlier revision is reviewed again by the next refresh, and its pins stay.
+ */
+export const CATEGORIES_REVISION = 2;
+/** Most features recorded on one project. */
+export const FEATURES_MAX = 6;
 
 export const DESCRIPTION_MAX = 200;
 

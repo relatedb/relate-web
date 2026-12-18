@@ -2,10 +2,10 @@
 // where they are, which pages are indexed, and the projects like it. Pure.
 //
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
-// account can take the address of a theme or an event, whatever it is called; the pages we name
-// (`/projects/<theme>/`, `/projects/<event>/`) never begin with it.
-import { AWARDS, CATEGORIES, type AwardDef, type Project } from './projects.ts';
-import { badgePath, badgeText } from './badges.ts';
+// account can take the address of a category or an event, whatever it is called; the pages we name
+// (`/projects/<category>/`, `/projects/<event>/`) never begin with it.
+import { AWARDS, CATEGORIES, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
+import { badgePath, badgeText, OFFICIAL_BADGE } from './badges.ts';
 
 /** The owner of a repository, as GitHub spells it. */
 export const ownerOf = (fullName: string): string => fullName.split('/')[0];
@@ -24,19 +24,27 @@ export const projectPath = (fullName: string): string => `/projects/@${fullName.
 export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'events'>): boolean => !!p.official || p.source === 'curated' || (p.events?.length ?? 0) > 0 || (p.awards?.length ?? 0) > 0;
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
-/**
- * The themes a page draws for a project. A project is filed under up to two, but until the classifier is
- * reworked (with the theme pages, ADR-0086) only the first is shown; the filter still uses both. One place, so every page agrees.
- */
-export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);
+/** The categories a page draws for a project: its one (ADR-0086), as a list so a chip row stays a list. One place, so every page agrees. */
+/** A category's page, when it has one a reader can be sent to (it is listed). */
+export const categoryPath = (id: string): string | undefined => (CATEGORIES.find((c) => c.id === id)?.listed ? `/projects/${id}/` : undefined);
+
+export const shownCategories = (p: Pick<Project, 'category'>): string[] => (p.category ? [p.category] : []);
 
 /** The awards a project holds, the best first. */
 export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
   (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a): a is AwardDef => !!a).sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99));
 
+/** What a project's card shows of its badges, in order: Official for the project's own repositories, then its awards, best first. Compact form; the words are the hover text. */
+export function badgesOf(p: Pick<Project, 'fullName' | 'awards' | 'source'>): { src: string; alt: string; href?: string }[] {
+  const out: { src: string; alt: string; href?: string }[] = [];
+  if (p.source === 'official') out.push({ src: `${OFFICIAL_BADGE.path}.compact.svg`, alt: `${OFFICIAL_BADGE.label}: ${OFFICIAL_BADGE.message}` });
+  for (const a of heldAwards(p)) { const b = badgeOf(p, a, 'compact'); out.push({ src: b.src, alt: b.alt, href: b.href }); }
+  return out;
+}
+
 /** An award as a badge: the picture, what it says, and the event's page it leads to (none when the event has no page). Every presentation of a project draws these the same way. */
 export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string; compact: string } {
-  const event = CATEGORIES.find((c) => c.event === a.event)?.label ?? a.event;
+  const event = COLLECTIONS.find((c) => c.event === a.event)?.label ?? a.event;
   const label = badgeText(a, event).message;
   return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a), compact: `${badgePath(a.id, p.fullName)}.compact.svg` };
 }
@@ -69,11 +77,11 @@ export function projectLinks(p: Pick<Project, 'homepage' | 'videos' | 'publicati
 }
 
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
-export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️' } as const;
+export const PAGE_EMOJI = { awards: '🏆', categories: '🗂️', featured: '⭐', active: '✨', starred: '🌟' } as const;
 
 /** The landing page of the event an award belongs to: where its badge leads back to (undefined when the event has no page). */
 export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined => {
-  const c = CATEGORIES.find((x) => x.event === award.event);
+  const c = COLLECTIONS.find((x) => x.event === award.event);
   return c && `/projects/${c.id}/`;
 };
 

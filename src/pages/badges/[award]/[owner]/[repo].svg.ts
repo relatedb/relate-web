@@ -3,14 +3,14 @@
 import type { APIRoute } from 'astro';
 
 import { badgePath, badgeSvg, badgeText, toneOf } from '../../../../lib/badges.ts';
-import { CATEGORIES } from '../../../../lib/projects.ts';
+import { COLLECTIONS } from '../../../../lib/projects.ts';
 import { heldBadges, openStore } from '../../../../lib/projects-store.ts';
 
 export function getStaticPaths() {
   const store = openStore(undefined, { readOnly: true });
   return heldBadges(store).map(({ def, fullName }) => {
     const [, , award, owner, repo] = badgePath(def.id, fullName).split('/');
-    const event = CATEGORIES.find((c) => c.event === def.event)?.label ?? def.event;
+    const event = COLLECTIONS.find((c) => c.event === def.event)?.label ?? def.event;
     return { params: { award, owner, repo }, props: { def, event } };
   });
 }
