@@ -7,6 +7,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, COLLECTIONS } from '../../lib/projects.ts';
+import Crumbs from '../../components/landing/Crumbs.astro';
 import LandingHero from '../../components/landing/LandingHero.astro';
 import LandingSection from '../../components/landing/LandingSection.astro';
 import { categoryHero, categoryList, categoryMembers, categorySections, eventSections, heroSections, itemsFor, landingHero, winnersOf } from '../../lib/projects-page.ts';
@@ -48,6 +49,7 @@ const page = (collection ?? category)!;
 >
   <ProjectsBrowser items={items} heading={hero ? 'Every project' : page.label} spotlight={false} landing={!!hero}>
     <div slot="hero">
+      {hero && <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: page.label }]} />}
       {hero && <LandingHero hero={hero} />}
       {hero && landing.map((section) => <LandingSection section={section} />)}
       {collection?.about && (
