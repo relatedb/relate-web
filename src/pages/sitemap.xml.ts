@@ -14,7 +14,7 @@ import { cookbook } from '../lib/cookbook/site.ts';
 import { lastUpdated } from '../lib/docs/content.ts';
 import { docsSite } from '../lib/docs/site.ts';
 import { isListed, isoDate, postPath, posts } from '../lib/blog.ts';
-import { PROJECTS_LISTED } from '../lib/projects.ts';
+import { CATEGORIES, COLLECTIONS, PROJECTS_LISTED } from '../lib/projects.ts';
 import { fetchedAt, openStore, ranked } from '../lib/projects-store.ts';
 import { indexable, ownerOf, ownerPath, projectPath } from '../lib/project-page.ts';
 
@@ -51,6 +51,8 @@ export const GET: APIRoute = async () => {
       ? [{ path: '/blog/', modified: isoDate(blog[0].data.updated ?? blog[0].data.date) }, ...blog.map((p) => ({ path: postPath(p), modified: isoDate(p.data.updated ?? p.data.date) }))]
       : []),
     ...(PROJECTS_LISTED ? [{ path: '/projects/', modified: fetchedAt(openStore(undefined, { readOnly: true })) ?? release }] : []),
+    // The category and collection pages a person has listed (ADR-0086), each as fresh as the last refresh.
+    ...(PROJECTS_LISTED ? [...CATEGORIES, ...COLLECTIONS].filter((c) => c.listed).map((c) => ({ path: `/projects/${c.id}/`, modified: fetchedAt(openStore(undefined, { readOnly: true })) ?? release })) : []),
     ...(PROJECTS_LISTED ? projectEntries(release) : []),
     { path: '/playground/', modified: release },
   ];
