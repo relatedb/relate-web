@@ -101,8 +101,7 @@ Boundaries the review is told, because they are where it disagreed with itself:
   knows and gives it back is Memory, whether the consumer is a coding agent, a workflow agent or a
   person. A project that only uses memory to do something else is whatever that is.
 - **Agents is for the layer under an agent:** a guardrail, a coordination protocol, a checkpointer.
-- **Developer is about code.** A tool about Relate itself is Relate, and infrastructure for agents is
-  Agents.
+- **Developer is about code.** A tool about Relate itself is Relate; infrastructure for agents is Agents.
 - **A domain application is its domain.** An export-compliance screen is Legal, a medicine-stock planner
   is Health, however much graph, agent or memory it uses.
 
