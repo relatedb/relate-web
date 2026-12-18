@@ -188,8 +188,8 @@
   --promo: #8FCB62;      /* the banner's fill; its text and button invert it */
   --on-promo: #0A1114;   /* near-black on the fill: 10:1, where white is 1.9:1 */
   --promo-hi: #D3EDB9;   /* the stage's highlight (stage.css): the fill, lightened */
-  --promo-blue: #7DBDEB;     /* the blue stage of a project's own page (stage.css): the same near-black text, 8:1 */
-  --promo-blue-hi: #D2E9F8;  /* its highlight */
+  --promo-blue: #88D4E9;     /* the blue stage of a project's own page (stage.css): toward Light Baltic (#8FE3E8), the same near-black text, 11:1 */
+  --promo-blue-hi: #D6F2F6;  /* its highlight */
 }
 
 
