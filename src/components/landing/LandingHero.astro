@@ -24,7 +24,7 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
       <div class="lp-marks-row">
     {(hero.chips?.length ?? 0) > 0 && (
       <p class="lp-marks lp-marks-themes">
-        {hero.chips?.map((c) => <span class="lp-chip">{c.emoji && <Emoji class="lp-emoji" e={c.emoji} />}{c.label}</span>)}
+        {hero.chips?.map((c) => { const inner = <>{c.emoji && <Emoji class="lp-emoji" e={c.emoji} />}{c.label}</>; return c.href ? <a class="lp-chip" href={c.href}>{inner}</a> : <span class="lp-chip">{inner}</span>; })}
       </p>
     )}
     {(hero.badges?.length ?? 0) > 0 && (

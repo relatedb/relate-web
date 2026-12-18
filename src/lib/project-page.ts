@@ -4,7 +4,7 @@
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
 // account can take the address of a category or an event, whatever it is called; the pages we name
 // (`/projects/<category>/`, `/projects/<event>/`) never begin with it.
-import { AWARDS, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
+import { AWARDS, CATEGORIES, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
 import { badgePath, badgeText, OFFICIAL_BADGE } from './badges.ts';
 
 /** The owner of a repository, as GitHub spells it. */
@@ -25,6 +25,9 @@ export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'e
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 /** The categories a page draws for a project: its one (ADR-0086), as a list so a chip row stays a list. One place, so every page agrees. */
+/** A category's page, when it has one a reader can be sent to (it is listed). */
+export const categoryPath = (id: string): string | undefined => (CATEGORIES.find((c) => c.id === id)?.listed ? `/projects/${id}/` : undefined);
+
 export const shownCategories = (p: Pick<Project, 'category'>): string[] => (p.category ? [p.category] : []);
 
 /** The awards a project holds, the best first. */

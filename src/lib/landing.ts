@@ -20,7 +20,7 @@ export interface LandingCard {
   /** The line under the title: the repository's full name, when the title is the project's own name. */
   subtitle?: string;
   /** Plain labels under the blurb (the project's category). */
-  chips: { label: string; emoji?: string }[];
+  chips: { label: string; emoji?: string; /** The category's page, when it has one. */ href?: string }[];
   badge?: { src: string; alt: string };
 }
 
@@ -48,7 +48,7 @@ export interface LandingHero {
   hue?: 'blue';
   badges?: { src: string; alt: string; href?: string; /** The same badge in its short form, drawn on a narrow screen. */ compact?: string; /** What it says ("1st place"), shown beside the short form. */ label?: string }[];
   /** Plain labels under the lede (the project's category). */
-  chips?: { label: string; emoji?: string }[];
+  chips?: { label: string; emoji?: string; href?: string }[];
   /** The repository, as the GitHub mark in the stage's top-right corner. */
   github?: { href: string; label: string };
 }

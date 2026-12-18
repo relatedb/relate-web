@@ -6,7 +6,7 @@
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
 import Emoji from './Emoji.astro';
 import { CATEGORIES, RELATE_MARK, type Project } from '../lib/projects.ts';
-import { badgesOf, displayName, projectPath, shownCategories } from '../lib/project-page.ts';
+import { badgesOf, categoryPath, displayName, projectPath, shownCategories } from '../lib/project-page.ts';
 import '../styles/stage.css';
 import '../styles/projects.css';
 
@@ -98,7 +98,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
           {(shownCategories(p).length > 0 || badgesOf(p).length > 0) && (
             <div class="projects-categories">
-              {shownCategories(p).map((t) => <span class="projects-chip" data-category={t}><Emoji class="projects-emoji" e={categoryEmoji.get(t) ?? ''} />{categoryLabel.get(t) ?? t}</span>)}
+              {shownCategories(p).map((t) => { const inner = <><Emoji class="projects-emoji" e={categoryEmoji.get(t) ?? ''} />{categoryLabel.get(t) ?? t}</>; return categoryPath(t) ? <a class="projects-chip" href={categoryPath(t)}>{inner}</a> : <span class="projects-chip">{inner}</span>; })}
               {badgesOf(p).length > 0 && (
                 <span class="projects-badges" role="group" aria-label="Badges">
                   {badgesOf(p).map((b) => b.href
@@ -156,27 +156,4 @@ const day = (iso: string) => fmt.format(new Date(iso));
   };
   root0?.addEventListener('change', syncEmpty);
   syncEmpty();
-
-  // Category chips filter the page: each becomes a button that sets the Category select (the filter is
-  // CSS on the select, so this is all the script does). Without script they stay plain labels.
-  const categorySelect = document.getElementById('category') as HTMLSelectElement | null;
-  if (categorySelect) {
-    const toggle = (chip: HTMLElement) => {
-      categorySelect.value = categorySelect.value === chip.dataset.category ? '' : (chip.dataset.category ?? '');
-      categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
-      categorySelect.scrollIntoView({ block: 'nearest' });
-    };
-    const root = document.querySelector('.projects');
-    root?.addEventListener('click', (e) => {
-      const chip = (e.target as HTMLElement).closest<HTMLElement>('.projects-chip');
-      if (chip) toggle(chip);
-    });
-    root?.addEventListener('keydown', (e: Event) => {
-      const k = e as KeyboardEvent;
-      const chip = (e.target as HTMLElement).closest<HTMLElement>('.projects-chip');
-      if (chip && (k.key === 'Enter' || k.key === ' ')) { k.preventDefault(); toggle(chip); }
-    });
-    document.querySelectorAll<HTMLElement>('.projects-chip').forEach((c) => { c.setAttribute('role', 'button'); c.tabIndex = 0; });
-    document.documentElement.classList.add('projects-chips-live');
-  }
 </script>

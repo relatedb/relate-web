@@ -2,7 +2,7 @@
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
 import { awardsOf, CATEGORIES, type AwardDef, type Category, type Collection, type Project } from './projects.ts';
-import { badgeOf, displayName, heldAwards, PAGE_EMOJI, projectPath, shownCategories } from './project-page.ts';
+import { badgeOf, categoryPath, displayName, heldAwards, PAGE_EMOJI, projectPath, shownCategories } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Store } from './projects-store.ts';
@@ -76,7 +76,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
     url: projectPath(p.fullName),
     github: p.url,
     blurb: named.blurb,
-    chips: shownCategories(p).map((t) => ({ label: categoryLabel.get(t) ?? t, emoji: categoryEmoji.get(t) })),
+    chips: shownCategories(p).map((t) => ({ label: categoryLabel.get(t) ?? t, emoji: categoryEmoji.get(t), href: categoryPath(t) })),
     ...extra,
   };
 }
