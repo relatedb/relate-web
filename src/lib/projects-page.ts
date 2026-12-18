@@ -1,8 +1,8 @@
 // What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
-import { awardsOf, CATEGORIES, type AwardDef, type Collection, type Project } from './projects.ts';
-import { badgeOf, displayName, heldAwards, projectPath, shownCategories } from './project-page.ts';
+import { awardsOf, CATEGORIES, type AwardDef, type Category, type Collection, type Project } from './projects.ts';
+import { badgeOf, displayName, heldAwards, PAGE_EMOJI, projectPath, shownCategories } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
@@ -131,4 +131,57 @@ export function landingHero(collection: Collection, counts: { awards: number; pr
     ],
     actions: [],
   };
+}
+
+/** How many projects each of a category page's rails shows. */
+export const CATEGORY_RAIL = 4;
+
+/** The shown projects filed under a category, community and official together, by stars and by recent activity. */
+export function categoryMembers(store: Store, id: string): { byStars: Project[]; byActivity: Project[] } {
+  const both = (by: 'stars' | 'activity') => [...ranked(store, by, 'community'), ...ranked(store, by, 'official')].filter((p) => p.category === id);
+  const byStars = both('stars').sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt) || a.fullName.localeCompare(b.fullName));
+  const byActivity = both('activity').sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || b.stars - a.stars || a.fullName.localeCompare(b.fullName));
+  return { byStars, byActivity };
+}
+
+/** The hero of a category's page: its sentence and a count that is read, never typed. */
+export function categoryHero(category: Category, count: number): LandingHero {
+  return {
+    kicker: category.audience === 'developer' ? 'For developers' : 'Apps',
+    emoji: category.emoji,
+    title: category.label,
+    lede: category.lede,
+    stats: [{ value: String(count), label: count === 1 ? 'project' : 'projects' }],
+    actions: [],
+  };
+}
+
+/**
+ * The sections above a category's list (ADR-0086): the projects a person featured, the most recently
+ * active, the most starred, each project once. `shown` is every project drawn, so the list below can leave them out.
+ */
+export function categorySections(m: { byStars: Project[]; byActivity: Project[] }): { sections: LandingSection[]; shown: Set<string> } {
+  const shown = new Set<string>();
+  const take = (from: Project[], n: number) => {
+    const out = from.filter((p) => !shown.has(p.fullName)).slice(0, n);
+    for (const p of out) shown.add(p.fullName);
+    return out;
+  };
+  const rail = (id: string, title: string, emoji: string, tone: LandingTone, eyebrow: string, ps: Project[]): LandingSection[] =>
+    ps.length === 0 ? [] : [{ id, title, emoji, layout: 'rail', groups: [{ cards: ps.map((p) => cardOf(p, { tone, eyebrow })) }] }];
+  const featured = take(m.byStars.filter((p) => p.featured), 8);
+  return {
+    sections: [
+      ...rail('featured', 'Featured', PAGE_EMOJI.featured, 'brand', 'Featured', featured),
+      ...rail('active', 'Recently active', PAGE_EMOJI.active, 'rel', 'Recently active', take(m.byActivity, CATEGORY_RAIL)),
+      ...rail('starred', 'Most starred', PAGE_EMOJI.starred, 'warm', 'Most starred', take(m.byStars.filter((p) => p.stars > 0), CATEGORY_RAIL)),
+    ],
+    shown,
+  };
+}
+
+/** The list under a category's sections: its projects not already drawn above, with their positions under both rankings. */
+export function categoryList(m: { byStars: Project[]; byActivity: Project[] }, shown: Set<string>): ScopedList[] {
+  const starRank = new Map(m.byStars.filter((p) => !shown.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
+  return [{ scope: { id: 'community', label: 'Projects' }, items: m.byActivity.filter((p) => !shown.has(p.fullName)).map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 })) }];
 }

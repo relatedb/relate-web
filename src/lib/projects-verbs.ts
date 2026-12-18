@@ -17,7 +17,7 @@ export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   unparticipate <owner/name> <event>    take it out
   list [--only shown|hidden|pending|excluded|curated|official]   the stored projects (default: shown)
   show <owner/name>                     one project's fields and edges
-  set <owner/name> <field>=<value>...   summary, category=<id> (empty: none), kind, videos=, publications= (each <url>,<url>); note, docs, description (an added project only)
+  set <owner/name> <field>=<value>...   summary, category=<id> (empty: none), featured=true|false, kind, videos=, publications= (each <url>,<url>); note, docs, description (an added project only)
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
@@ -155,6 +155,9 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           const bad = urls.filter((u) => !/^https?:\/\/\S+$/.test(u));
           if (bad.length) throw new UsageError(`${field} are web addresses, comma-separated; not ${bad.join(', ')}`);
           runQuery(store, `set-${field}`, { fullName: cur.fullName, [field]: urls });
+        } else if (field === 'featured') {
+          if (value !== 'true' && value !== 'false') throw new UsageError('featured is true or false');
+          runQuery(store, 'set-featured', { fullName: cur.fullName, featured: value === 'true' });
         } else if (field === 'category') {
           const category = value.trim();
           if (category && !CATEGORY_IDS.includes(category)) throw new UsageError(`unknown category ${category}; the categories are ${CATEGORY_IDS.join(', ')}`);
@@ -162,7 +165,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
             run('pin-category-clear', { fullName: cur.fullName });
             if (category) run('pin-category-add', { fullName: cur.fullName, category });
           });
-        } else throw new UsageError(`${field} cannot be set; set takes summary, category, kind, videos, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
+        } else throw new UsageError(`${field} cannot be set; set takes summary, category, featured, kind, videos, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
         out.push(`set ${field} of ${cur.fullName}`);
       }
       return out;

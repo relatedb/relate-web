@@ -98,7 +98,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       </select>
     </label>
 
-    {categories.length > 0 && (
+    {categories.length > 1 && (
       <label class="projects-lang projects-category">
         <select id="category" name="category" aria-label="Category">
           <option value="" selected>Any category</option>

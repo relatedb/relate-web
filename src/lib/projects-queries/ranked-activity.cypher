@@ -11,6 +11,7 @@
 // @returns summary string? The review's sentence on what it is for.
 // @returns category string? The id of its category.
 // @returns features string[]? Features the review noted that are not what it is for.
+// @returns featured boolean Whether a person featured it on its category's page.
 // @returns topics string[] GitHub topics.
 // @returns awards string[] Ids of the awards it holds.
 // @returns source string 'discovered', 'official' or 'curated'.
@@ -35,6 +36,6 @@ WITH p, l, category, topics, collect(aw.id) AS awards
 OPTIONAL MATCH (p)-[pi:PARTICIPATED_IN]->(ev:Event)
 WITH p, l, category, topics, awards, collect(ev.id) AS eventIds, collect(pi.url) AS eventUrls
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
-RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.createdAt AS createdAt, p.summary AS summary, category, p.features AS features, topics, awards,
+RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.stars AS stars, l.name AS language, coalesce(f.pushedAt, p.pushedAt) AS pushedAt, p.createdAt AS createdAt, p.summary AS summary, category, p.features AS features, coalesce(p.featured, false) AS featured, topics, awards,
        coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, p.videos AS videos, p.homepage AS homepage, p.publications AS publications, eventIds, eventUrls, f.fullName AS forkFullName, f.url AS forkUrl
 ORDER BY pushedAt DESC, stars DESC, fullName

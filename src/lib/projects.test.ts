@@ -333,3 +333,28 @@ test('a project reviewed under an earlier revision of the categories is reviewed
   store.conn.query("MATCH (p:Project {fullName: 'a/old-big'}) SET p.categoryRev = 0");
   assert.equal(toReview(store).some((i) => i.fullName === 'a/old-big'), true);
 });
+
+test('a category page: members by stars and activity, rails with each project once, the list without them', async () => {
+  const { categoryMembers, categorySections, categoryList, categoryHero } = await import('./projects-page.ts');
+  const { CATEGORIES, COLLECTIONS } = await import('./projects.ts');
+  assert.equal(new Set([...CATEGORIES.map((c) => c.id), ...COLLECTIONS.map((c) => c.id)]).size, CATEGORIES.length + COLLECTIONS.length); // one route, no shared id
+  const store = openStore(':memory:');
+  const many = Array.from({ length: 12 }, (_, i) => repo({ full_name: `a/p${String(i).padStart(2, '0')}`, stargazers_count: i === 3 ? 0 : 20 - i, pushed_at: `2026-11-${10 + i}T00:00:00Z` }));
+  upsert(store, select(many), '2026-11-27');
+  applyVerdicts(store, many.map((r) => ok(r.full_name, 'legal')), '2026-11-27');
+  store.conn.query("MATCH (p:Project {fullName: 'a/p07'}) SET p.featured = true");
+  const m = categoryMembers(store, 'legal');
+  assert.equal(m.byStars.length, 12);
+  assert.equal(m.byStars[0].fullName, 'a/p00');
+  assert.equal(m.byActivity[0].fullName, 'a/p11');
+  const { sections, shown } = categorySections(m);
+  assert.deepEqual(sections.map((s) => s.id), ['featured', 'active', 'starred']);
+  assert.deepEqual(sections[0].groups[0].cards.map((c) => c.id), ['a/p07']);
+  const drawn = sections.flatMap((s) => s.groups[0].cards.map((c) => c.id));
+  assert.equal(new Set(drawn).size, drawn.length); // each once
+  assert.equal(shown.size, drawn.length);
+  const list = categoryList(m, shown)[0].items.map((i) => i.p.fullName);
+  assert.equal(list.length, 12 - drawn.length);
+  assert.ok(!list.some((n) => shown.has(n)));
+  assert.deepEqual(categoryHero(CATEGORIES.find((c) => c.id === 'legal')!, 12).stats, [{ value: '12', label: 'projects' }]);
+});

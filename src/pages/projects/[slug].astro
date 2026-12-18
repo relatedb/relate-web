@@ -1,0 +1,69 @@
+---
+// /projects/<id>/: a collection (ADR-0079) or a category (ADR-0086), one route because both are a single
+// segment under /projects/ and their ids never collide (a test holds it). A collection: a section of the catalogue, here an event selected by topic
+// (ADR-0080). The same browser as /projects/, scoped to the collection's topics, and a hero of the
+// event's winners above it when any award is recorded. Each project is on the page once: the hero's
+// are left out of the list. Not linked from the site and not indexed until the collection is `listed`.
+import Base from '../../layouts/Base.astro';
+import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
+import { CATEGORIES, COLLECTIONS } from '../../lib/projects.ts';
+import LandingHero from '../../components/landing/LandingHero.astro';
+import LandingSection from '../../components/landing/LandingSection.astro';
+import { categoryHero, categoryList, categoryMembers, categorySections, eventSections, heroSections, landingHero, listsFor, winnersOf } from '../../lib/projects-page.ts';
+import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
+
+export function getStaticPaths() {
+  return [
+    ...COLLECTIONS.map((collection) => ({ params: { slug: collection.id }, props: { collection } })),
+    ...CATEGORIES.map((category) => ({ params: { slug: category.id }, props: { category } })),
+  ];
+}
+
+const { collection, category } = Astro.props;
+const store = openStore(undefined, { readOnly: true });
+const refreshed = fetchedAt(store);
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const day = (iso: string) => fmt.format(new Date(iso));
+// A category: its hero, rails of featured, active and starred projects, then the rest as the list.
+const members = category ? categoryMembers(store, category.id) : undefined;
+const cat = category && members ? { hero: categoryHero(category, members.byStars.length), ...categorySections(members) } : undefined;
+
+const entries = collection ? ranked(store, 'stars', 'community', collection.event) : [];
+// A winner is shown whether or not it is recorded as an entry, so a prize is never lost to a missing edge.
+const everyone = ranked(store, 'stars', 'community');
+const winners = collection ? winnersOf(everyone, collection.event) : [];
+const sections = collection ? heroSections(winners, collection.event) : [];
+// A collection with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
+const hero = collection ? landingHero(collection, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: entries.length }) : cat?.hero;
+const landing = collection ? (hero ? eventSections(sections, collection.event, collection.label) : []) : (cat?.sections ?? []);
+const lists = collection ? listsFor(store, [{ id: 'community', label: 'Projects' }], collection.event, new Set(winners.map((w) => w.p.fullName))) : categoryList(members!, cat!.shown);
+const total = collection ? entries.length : members!.byStars.length;
+const page = (collection ?? category)!;
+---
+<Base
+  title={`${page.label}: projects built with relate`}
+  description={collection ? collection.description : category!.lede}
+  path={`/projects/${page.id}/`}
+  noindex={!page.listed}
+>
+  <ProjectsBrowser lists={lists} heading={hero ? 'Every project' : page.label} spotlight={false} landing={!!hero}>
+    <div slot="hero">
+      {hero && <LandingHero hero={hero} />}
+      {hero && landing.map((section) => <LandingSection section={section} />)}
+      {collection?.about && (
+        <section class="projects-about" aria-label="About">
+          <h2>About</h2>
+          <p>{collection.about.text}</p>
+          <p><a href={collection.about.url} rel="noopener">{collection.about.linkLabel}</a></p>
+        </section>
+      )}
+    </div>
+    <p slot="foot" class="projects-foot">
+      <span>{total} repositories</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      {collection ? <>A project is listed here when it was entered in {collection.label}.</> : <>A project is listed here when the review filed it under {category!.label}.</>}
+      Each is screened automatically, not otherwise reviewed or endorsed, and owned by its author.
+      A project that should not be listed can be reported in an{' '}
+      <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
+    </p>
+  </ProjectsBrowser>
+</Base>

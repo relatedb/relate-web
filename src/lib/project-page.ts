@@ -66,7 +66,7 @@ export function projectLinks(p: Pick<Project, 'homepage' | 'videos' | 'publicati
 }
 
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
-export const PAGE_EMOJI = { awards: '🏆', categories: '🗂️' } as const;
+export const PAGE_EMOJI = { awards: '🏆', categories: '🗂️', featured: '⭐', active: '✨', starred: '🌟' } as const;
 
 /** The landing page of the event an award belongs to: where its badge leads back to (undefined when the event has no page). */
 export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined => {

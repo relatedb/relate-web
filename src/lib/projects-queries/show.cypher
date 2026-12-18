@@ -10,6 +10,7 @@
 // @returns language string? Its main language.
 // @returns category string? The id of its category.
 // @returns features string[]? Features the review noted that are not what it is for.
+// @returns featured boolean Whether a person featured it on its category's page.
 // @returns topics string[] GitHub topics.
 // @returns excluded boolean Whether a person excluded it.
 // @returns excludedReason string? Why it is excluded.
@@ -36,5 +37,5 @@ WITH p, l, category, topics, collect(aw.id) AS awards
 OPTIONAL MATCH (p)-[pi:PARTICIPATED_IN]->(ev:Event)
 WITH p, l, category, topics, awards, collect(ev.id) AS eventIds, collect(pi.url) AS eventUrls
 OPTIONAL MATCH (f:Project)-[:FORK_OF]->(p)
-RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.summary AS summary, p.stars AS stars, p.pushedAt AS pushedAt, l.name AS language, category, topics, p.features AS features,
+RETURN p.fullName AS fullName, p.url AS url, p.description AS description, p.summary AS summary, p.stars AS stars, p.pushedAt AS pushedAt, l.name AS language, category, topics, p.features AS features, coalesce(p.featured, false) AS featured,
        coalesce(p.excluded, false) AS excluded, p.excludedReason AS excludedReason, coalesce(p.hidden, false) AS hidden, p.hiddenReason AS hiddenReason, coalesce(p.source, 'discovered') AS source, coalesce(p.kind, 'app') AS kind, p.note AS note, p.docsUrl AS docsUrl, p.videos AS videos, p.homepage AS homepage, p.publications AS publications, eventIds, eventUrls, f.fullName AS fork, awards
