@@ -13,9 +13,10 @@ import '../styles/projects.css';
 interface Item { p: Project; activity: number; stars: number }
 interface Props { items: Item[]; heading: string; spotlight?: boolean; landing?: boolean; limit?: number; hideHeading?: boolean; categoryFilter?: boolean }
 const { items, heading, spotlight = true, landing = false, limit, hideHeading = false, categoryFilter = true } = Astro.props;
-// With a `limit`, the page lists only each ranking's top N: a project carries a marker per ranking it is in the top of,
-// and the CSS hides the rest under the ranking chosen (the lists hold the union of both rankings' tops).
-const limitCss = limit ? ['activity', 'stars'].map((r) => `.projects:has(#rank-${r}:checked) .projects-list li:not([data-top-${r}]) { display: none; }`).join('\n') : '';
+// With a `limit`, the page shows N projects under the ranking and the filters chosen. The list holds every project, so a
+// filter reaches all of them: the page script keeps the first N that match (and numbers them). Without script the CSS shows
+// each ranking's top N overall: a project carries a marker per ranking it is in the top of.
+const limitCss = limit ? ['activity', 'stars'].map((r) => `.projects:not(.js-limit):has(#rank-${r}:checked) .projects-list li:not([data-top-${r}]) { display: none; }`).join('\n') : '';
 const sorts = [
   { id: 'activity', label: 'Activity' },
   { id: 'stars', label: 'Stars' },
@@ -41,7 +42,7 @@ const categoryEmoji = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.emo
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
 ---
-<div class:list={['projects', { wide: landing }]}>
+<div class:list={['projects', { wide: landing }]} data-limit={limit}>
   {!landing && (
     <header class="projects-head">
       <h1 class:list={{ 'sr-only': hideHeading }}>{heading}</h1>
@@ -129,7 +130,9 @@ const day = (iso: string) => fmt.format(new Date(iso));
   // the pick is made here). Without script the spotlight stays hidden and the lists are unchanged.
   const box = document.querySelector<HTMLElement>('.projects-spotlight');
   const body = document.getElementById('spotlight-body');
-  const pool = [...document.querySelectorAll<HTMLElement>('.projects-list li')];
+  // Any project can be picked, whatever its rank or whether the limit hides it in the list.
+  const all = [...document.querySelectorAll<HTMLElement>('.projects-list li')];
+  const pool = all;
   if (box && body && pool.length > 0) {
     let current = -1;
     const show = () => {
@@ -154,6 +157,23 @@ const day = (iso: string) => fmt.format(new Date(iso));
     const any = list ? [...list.children].some((li) => (li as HTMLElement).offsetParent !== null) : true;
     empty?.classList.toggle('is-empty', !any);
   };
-  root0?.addEventListener('change', syncEmpty);
+  // The limit: of the projects the filters leave, show the first N under the ranking chosen, numbered from 1.
+  const root = document.querySelector<HTMLElement>('.projects');
+  const limit = Number(root?.dataset.limit) || 0;
+  const select = (id: string) => document.querySelector<HTMLSelectElement>(id)?.value ?? '';
+  const sync = () => {
+    if (!root || !limit) return;
+    root.classList.add('js-limit');
+    const by = document.querySelector<HTMLInputElement>('input[name=rank]:checked')?.value === 'stars' ? '--r-stars' : '--r-activity';
+    const lang = select('#lang');
+    const category = select('#category');
+    const rank = (li: HTMLElement) => Number(li.style.getPropertyValue(by));
+    const hit = all.filter((li) => (!lang || li.dataset.lang === lang) && (!category || li.dataset.category === category)).sort((a, b) => rank(a) - rank(b));
+    const shown = new Set(hit.slice(0, limit));
+    for (const li of all) li.toggleAttribute('data-over', !shown.has(li));
+    hit.slice(0, limit).forEach((li, i) => li.style.setProperty('--n', String(i + 1)));
+  };
+  root0?.addEventListener('change', () => { sync(); syncEmpty(); });
+  sync();
   syncEmpty();
 </script>

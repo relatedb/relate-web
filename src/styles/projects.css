@@ -14,13 +14,14 @@
 .projects-switch input:checked + label { background: var(--surface-3); color: var(--ink); }
 .projects-switch input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* One list: the ranking switch reorders its items (flex order) and numbers them from the same property. */
-.projects-list li { order: var(--r-activity); counter-set: rank var(--r-activity); }
-.projects:has(#rank-stars:checked) .projects-list li { order: var(--r-stars); counter-set: rank var(--r-stars); }
+.projects-list li { order: var(--r-activity); counter-set: rank var(--n, var(--r-activity)); }
+.projects:has(#rank-stars:checked) .projects-list li { order: var(--r-stars); counter-set: rank var(--n, var(--r-stars)); }
 /* A language or category filter leaves gaps in the positions, so the numbers give way to the order alone. */
 .projects:has(#lang option:not([value=""]):checked) .projects-list li,
 .projects:has(#category option:not([value=""]):checked) .projects-list li { padding-left: 0; }
 .projects:has(#lang option:not([value=""]):checked) .projects-list li::before,
 .projects:has(#category option:not([value=""]):checked) .projects-list li::before { display: none; }
+.projects.js-limit .projects-list li[data-over] { display: none; }
 
 /* The language filter: a select beside the ranking switch; its chosen option hides the other languages' items. */
 .projects-lang { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/18px var(--mono); letter-spacing: .02em; color: var(--ink-muted); }

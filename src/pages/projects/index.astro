@@ -14,9 +14,9 @@ import { fetchedAt, openStore } from '../../lib/projects-store.ts';
 const store = openStore(undefined, { readOnly: true });
 // One list: the community's projects and the project's own repositories (all filed under Relate), ranked as one.
 const all = itemsFor(store);
-// The page shows each ranking's top 20 (ADR-0076); the rest are on the category pages and the repositories' own pages.
+// The page shows 20 projects under the ranking and filters chosen (ADR-0076); the list holds them all, so a filter reaches every project.
 const TOP = 20;
-const items = all.filter((i) => i.activity <= TOP || i.stars <= TOP);
+const items = all;
 // The categories with a page of their own, in the order of the list (developers first), from every project, not only the top 20.
 const present = new Set(all.map(({ p }) => p.category));
 const browse = CATEGORIES.filter((c) => c.listed && present.has(c.id));
