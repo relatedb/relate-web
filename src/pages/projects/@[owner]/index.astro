@@ -4,6 +4,7 @@
 // can take the address of a category or an event. Built from the store with the site; indexed when any of
 // the owner's projects is.
 import Base from '../../../layouts/Base.astro';
+import { breadcrumbGraph } from '../../../lib/seo.ts';
 import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
 import LandingSection from '../../../components/landing/LandingSection.astro';
@@ -46,6 +47,7 @@ const sections: Section[] = [{ id: 'projects', title: 'Projects', layout: 'grid'
   description={`${hero.lede}`}
   path={ownerPath(owner)}
   noindex={!projects.some(indexable)}
+  jsonld={[breadcrumbGraph(ownerPath(owner), [{ label: 'Projects', href: '/projects/' }], `@${owner}`)]}
 >
   <div class="projects wide">
     <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${owner}` }]} />

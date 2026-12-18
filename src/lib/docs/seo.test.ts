@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
-import { absolute, articleGraph, canonicalPath, CONTENT_SIGNALS, contentSignal, homeGraph, indexable, jsonLdText, robotsTxt } from '../seo.ts';
+import { absolute, articleGraph, breadcrumbGraph, canonicalPath, CONTENT_SIGNALS, contentSignal, homeGraph, indexable, jsonLdText, robotsTxt } from '../seo.ts';
 
 afterEach(() => {
   delete process.env.PUBLIC_INDEXABLE;
@@ -64,6 +64,13 @@ describe('structured data', () => {
     assert.deepEqual(graph.map((n) => n['@type']), ['Organization', 'WebSite', 'SoftwareApplication']);
     assert.equal(graph[2].softwareVersion, '0.1.2');
     assert.deepEqual(graph[2].offers, { '@type': 'Offer', price: '0', priceCurrency: 'USD' });
+  });
+
+  test('a page that is not an article carries its trail ending at the page', () => {
+    const data = breadcrumbGraph('/projects/memory/', [{ label: 'Projects', href: '/projects/' }], 'Memory') as { '@graph': Record<string, unknown>[] };
+    const list = data['@graph'][0].itemListElement as { position: number; name: string; item: string }[];
+    assert.deepEqual(list.map((i) => [i.position, i.name]), [[1, 'Projects'], [2, 'Memory']]);
+    assert.ok(list[1].item.endsWith('/projects/memory/'));
   });
 
   test('an article carries its trail ending at the page, skipping crumbs with no link', () => {

@@ -3,6 +3,7 @@
 // landing template (ADR-0080). GitHub is the first button and the last line: the page adds to the
 // repository and never stands in front of it. Lowercase paths; the repository's own spelling is shown.
 import Base from '../../../layouts/Base.astro';
+import { breadcrumbGraph } from '../../../lib/seo.ts';
 import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
 import { CATEGORIES } from '../../../lib/projects.ts';
@@ -56,6 +57,7 @@ const hero: Hero = {
   description={`${p.description || p.summary || p.fullName}`.slice(0, 200)}
   path={projectPath(p.fullName)}
   noindex={!indexable(p)}
+  jsonld={[breadcrumbGraph(projectPath(p.fullName), [{ label: 'Projects', href: '/projects/' }, { label: `@${ownerOf(p.fullName)}`, href: ownerPath(ownerOf(p.fullName)) }], named.name)]}
 >
   <div class="projects wide">
     <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${ownerOf(p.fullName)}`, href: ownerPath(ownerOf(p.fullName)) }, { label: named.name }]} />

@@ -7,6 +7,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, COLLECTIONS } from '../../lib/projects.ts';
+import { breadcrumbGraph } from '../../lib/seo.ts';
 import Crumbs from '../../components/landing/Crumbs.astro';
 import LandingHero from '../../components/landing/LandingHero.astro';
 import LandingSection from '../../components/landing/LandingSection.astro';
@@ -46,6 +47,7 @@ const page = (collection ?? category)!;
   description={collection ? collection.description : category!.lede}
   path={`/projects/${page.id}/`}
   noindex={!page.listed}
+  jsonld={[breadcrumbGraph(`/projects/${page.id}/`, [{ label: 'Projects', href: '/projects/' }], page.label)]}
 >
   <ProjectsBrowser items={items} heading={hero ? 'Every project' : page.label} spotlight={false} landing={!!hero}>
     <div slot="hero">

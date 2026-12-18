@@ -128,6 +128,22 @@ export function articleGraph(a: ArticleInput): JsonLd {
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+/** A page's trail on its own, for a page that is not an article: the links outermost first, then the page itself. */
+export function breadcrumbGraph(path: string, trail: { label: string; href: string }[], label: string): JsonLd {
+  const url = absolute(canonicalPath(path));
+  const items = [...trail, { label, href: url }];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: absolute(c.href) })),
+      },
+    ],
+  };
+}
+
 /** An index page (the cookbook): a CollectionPage. */
 export function collectionGraph(title: string, description: string, path: string): JsonLd {
   const url = absolute(canonicalPath(path));
