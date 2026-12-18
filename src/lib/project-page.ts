@@ -21,13 +21,12 @@ export const projectPath = (fullName: string): string => `/projects/@${fullName.
  * an event (someone recorded it as taking part), or one that holds an award. The rest are
  * reachable by link only, so several hundred thin pages do not outrank the repositories for their own names.
  */
-export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'events'>): boolean => !!p.official || p.source === 'curated' || (p.events?.length ?? 0) > 0 || (p.awards?.length ?? 0) > 0;
+export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'events'>): boolean => !!p.official || p.source === 'official' || p.source === 'curated' || (p.events?.length ?? 0) > 0 || (p.awards?.length ?? 0) > 0;
 
-/** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
-/** The categories a page draws for a project: its one (ADR-0086), as a list so a chip row stays a list. One place, so every page agrees. */
 /** A category's page, when it has one a reader can be sent to (it is listed). */
 export const categoryPath = (id: string): string | undefined => (CATEGORIES.find((c) => c.id === id)?.listed ? `/projects/${id}/` : undefined);
 
+/** The categories a page draws for a project: its one (ADR-0086), as a list so a chip row stays a list. One place, so every page agrees. */
 export const shownCategories = (p: Pick<Project, 'category'>): string[] => (p.category ? [p.category] : []);
 
 /** The awards a project holds, the best first. */
@@ -76,6 +75,7 @@ export function projectLinks(p: Pick<Project, 'homepage' | 'videos' | 'publicati
   return out;
 }
 
+/** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
 export const PAGE_EMOJI = { awards: '🏆', categories: '🗂️', featured: '⭐', active: '✨', starred: '🌟' } as const;
 

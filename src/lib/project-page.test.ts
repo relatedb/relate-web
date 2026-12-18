@@ -22,6 +22,7 @@ test('only official, curated and awarded projects are indexed', () => {
   assert.equal(indexable({ awards: [] }), false);
   assert.equal(indexable({ awards: ['hackathon-26-first'] }), true);
   assert.equal(indexable({ official: true }), true);
+  assert.equal(indexable({ source: 'official' }), true); // the store's rows carry `source`, not `official`
   assert.equal(indexable({ source: 'curated' }), true);
   assert.equal(indexable({ events: [{ id: 'hackathon-26', url: '' }] }), true);
   assert.equal(indexable({ events: [] }), false);
