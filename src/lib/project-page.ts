@@ -5,7 +5,7 @@
 // account can take the address of a category or an event, whatever it is called; the pages we name
 // (`/projects/<category>/`, `/projects/<event>/`) never begin with it.
 import { AWARDS, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
-import { badgePath, badgeText } from './badges.ts';
+import { badgePath, badgeText, OFFICIAL_BADGE } from './badges.ts';
 
 /** The owner of a repository, as GitHub spells it. */
 export const ownerOf = (fullName: string): string => fullName.split('/')[0];
@@ -30,6 +30,14 @@ export const shownCategories = (p: Pick<Project, 'category'>): string[] => (p.ca
 /** The awards a project holds, the best first. */
 export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
   (p.awards ?? []).map((id) => AWARDS.find((a) => a.id === id)).filter((a): a is AwardDef => !!a).sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99));
+
+/** What a project's card shows of its badges, in order: Official for the project's own repositories, then its awards, best first. Compact form; the words are the hover text. */
+export function badgesOf(p: Pick<Project, 'fullName' | 'awards' | 'source'>): { src: string; alt: string; href?: string }[] {
+  const out: { src: string; alt: string; href?: string }[] = [];
+  if (p.source === 'official') out.push({ src: `${OFFICIAL_BADGE.path}.compact.svg`, alt: `${OFFICIAL_BADGE.label}: ${OFFICIAL_BADGE.message}` });
+  for (const a of heldAwards(p)) { const b = badgeOf(p, a, 'compact'); out.push({ src: b.src, alt: b.alt, href: b.href }); }
+  return out;
+}
 
 /** An award as a badge: the picture, what it says, and the event's page it leads to (none when the event has no page). Every presentation of a project draws these the same way. */
 export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string; compact: string } {

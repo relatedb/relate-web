@@ -9,13 +9,17 @@ import type { AwardDef } from './projects.ts';
 
 export const BADGE_ORIGIN = 'https://relatedb.ai';
 
-export type Tone = 'gold' | 'silver' | 'bronze' | 'named';
+export type Tone = 'gold' | 'silver' | 'bronze' | 'named' | 'official';
 const TONES: Record<Tone, { bg: string; fg: string }> = {
   gold: { bg: '#EF9F27', fg: '#412402' },
   silver: { bg: '#B4B2A9', fg: '#2C2C2A' },
   bronze: { bg: '#F0997B', fg: '#4A1B0C' },
   named: { bg: '#534AB7', fg: '#FFFFFF' },
+  official: { bg: '#1D9E75', fg: '#04342C' },
 };
+
+/** The badge of the project's own repositories, `(Relate)-->(Official)`: one picture for all of them, at /badges/official[.compact].svg. */
+export const OFFICIAL_BADGE = { label: 'Relate', message: 'Official', tone: 'official' as Tone, icon: 'check' as IconKey, path: '/badges/official' };
 
 export const toneOf = (a: Pick<AwardDef, 'rank'>): Tone => (a.rank === 1 ? 'gold' : a.rank === 2 ? 'silver' : a.rank === 3 ? 'bronze' : 'named');
 
