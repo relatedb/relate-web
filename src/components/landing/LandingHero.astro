@@ -20,8 +20,15 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
     <p class="lp-kicker">{hero.emoji && <Emoji class="lp-emoji" e={hero.emoji} />}{hero.kicker}</p>
     <h1 id="lp-title">{hero.title}</h1>
     <p class="lp-lede">{hero.lede}</p>
+    {((hero.badges?.length ?? 0) > 0 || (hero.chips?.length ?? 0) > 0) && (
+      <div class="lp-marks-row">
+    {(hero.chips?.length ?? 0) > 0 && (
+      <p class="lp-marks lp-marks-themes">
+        {hero.chips?.map((c) => <span class="lp-chip">{c.emoji && <Emoji class="lp-emoji" e={c.emoji} />}{c.label}</span>)}
+      </p>
+    )}
     {(hero.badges?.length ?? 0) > 0 && (
-      <p class="lp-marks">
+      <p class="lp-marks lp-marks-badges">
         {hero.badges?.map((b) => {
           // On a narrow screen the short badge (the medal and the place) takes the room of the long one.
           const pic = <picture>{b.compact && <source media="(max-width: 560px)" srcset={b.compact} />}<img src={b.src} alt={b.alt} height="28" /></picture>;
@@ -30,10 +37,7 @@ const wide = !!hero.art && hero.art.width / hero.art.height > 1.5;
         })}
       </p>
     )}
-    {(hero.chips?.length ?? 0) > 0 && (
-      <p class="lp-marks lp-marks-themes">
-        {hero.chips?.map((c) => <span class="lp-chip">{c.emoji && <Emoji class="lp-emoji" e={c.emoji} />}{c.label}</span>)}
-      </p>
+      </div>
     )}
     {hero.stats.length > 0 && (
       <dl class="lp-stats">
