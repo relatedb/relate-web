@@ -18,11 +18,11 @@
 /* One list per scope: the ranking switch reorders its items (flex order) and numbers them from the same property. */
 .projects-list li { order: var(--r-activity); counter-set: rank var(--r-activity); }
 .projects:has(#rank-stars:checked) .projects-list li { order: var(--r-stars); counter-set: rank var(--r-stars); }
-/* A language or theme filter leaves gaps in the positions, so the numbers give way to the order alone. */
+/* A language or category filter leaves gaps in the positions, so the numbers give way to the order alone. */
 .projects:has(#lang option:not([value=""]):checked) .projects-list li,
-.projects:has(#theme option:not([value=""]):checked) .projects-list li { padding-left: 0; }
+.projects:has(#category option:not([value=""]):checked) .projects-list li { padding-left: 0; }
 .projects:has(#lang option:not([value=""]):checked) .projects-list li::before,
-.projects:has(#theme option:not([value=""]):checked) .projects-list li::before { display: none; }
+.projects:has(#category option:not([value=""]):checked) .projects-list li::before { display: none; }
 
 /* The language filter: a select beside the ranking switch; its chosen option hides the other languages' items. */
 .projects-lang { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/18px var(--mono); letter-spacing: .02em; color: var(--ink-muted); }
@@ -60,8 +60,8 @@
 .projects-spotlight h3 { margin: 0; font: 500 clamp(22px, 2.6vw, 30px) / 1.15 var(--font); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .projects-spotlight h3 a { text-decoration: none; }
 
-/* Theme chips: plain labels without script, filter buttons with it. */
-.projects-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+/* Category chips: plain labels without script, filter buttons with it. */
+.projects-categories { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .projects-chip { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font: 500 12px/18px var(--mono); letter-spacing: .02em; color: var(--ink-muted); }
 .projects-chips-live .projects-chip { cursor: pointer; }
 .projects-chips-live .projects-chip:hover { color: var(--ink); border-color: var(--ink-muted); }
@@ -91,5 +91,5 @@ a.projects-award:hover { filter: brightness(1.1); text-decoration: underline; te
 .projects-gh:hover { opacity: .7; }
 .projects-gh:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
 
-/* An emoji before a theme's name on a chip (the site's emoji font): decorative. */
+/* An emoji before a category's name on a chip (the site's emoji font): decorative. */
 .projects-emoji { margin-right: .35em; font-style: normal; }

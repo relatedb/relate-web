@@ -1,8 +1,8 @@
 // What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
-import { awardsOf, THEMES, type AwardDef, type Collection, type Project } from './projects.ts';
-import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from './project-page.ts';
+import { awardsOf, CATEGORIES, type AwardDef, type Collection, type Project } from './projects.ts';
+import { badgeOf, displayName, heldAwards, projectPath, shownCategories } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
 import { ranked, type Scope, type Store } from './projects-store.ts';
@@ -58,10 +58,10 @@ export function heroSections(winners: Winner[], event: string): HeroSection[] {
   return sections.filter((s) => s.groups.length > 0);
 }
 
-const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
-const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
+const categoryLabel = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.label]));
+const categoryEmoji = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.emoji]));
 
-/** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a theme's alike. */
+/** A project as a landing card (src/lib/landing.ts): the one place a project's facts become a card's, for an event's page and a category's alike. */
 export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 'badge'>> & { tone: LandingTone }): LandingCard {
   const named = displayName(p);
   // A project that holds an award wears its badge wherever it is drawn; a page that says more (an event's podium) passes its own.
@@ -75,7 +75,7 @@ export function cardOf(p: Project, extra: Partial<Pick<LandingCard, 'eyebrow' | 
     url: projectPath(p.fullName),
     github: p.url,
     blurb: named.blurb,
-    chips: shownThemes(p).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
+    chips: shownCategories(p).map((t) => ({ label: categoryLabel.get(t) ?? t, emoji: categoryEmoji.get(t) })),
     ...extra,
   };
 }

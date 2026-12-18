@@ -2,8 +2,8 @@
 // where they are, which pages are indexed, and the projects like it. Pure.
 //
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
-// account can take the address of a theme or an event, whatever it is called; the pages we name
-// (`/projects/<theme>/`, `/projects/<event>/`) never begin with it.
+// account can take the address of a category or an event, whatever it is called; the pages we name
+// (`/projects/<category>/`, `/projects/<event>/`) never begin with it.
 import { AWARDS, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
 import { badgePath, badgeText } from './badges.ts';
 
@@ -24,11 +24,8 @@ export const projectPath = (fullName: string): string => `/projects/@${fullName.
 export const indexable = (p: Pick<Project, 'official' | 'source' | 'awards' | 'events'>): boolean => !!p.official || p.source === 'curated' || (p.events?.length ?? 0) > 0 || (p.awards?.length ?? 0) > 0;
 
 /** The emoji (scripts/emoji-font/emoji.txt) a project's page draws: what kind of project it is, and the heads of its sections. */
-/**
- * The themes a page draws for a project. A project is filed under up to two, but until the classifier is
- * reworked (with the theme pages, ADR-0086) only the first is shown; the filter still uses both. One place, so every page agrees.
- */
-export const shownThemes = (p: Pick<Project, 'themes'>): string[] => (p.themes ?? []).slice(0, 1);
+/** The categories a page draws for a project: its one (ADR-0086), as a list so a chip row stays a list. One place, so every page agrees. */
+export const shownCategories = (p: Pick<Project, 'category'>): string[] => (p.category ? [p.category] : []);
 
 /** The awards a project holds, the best first. */
 export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
@@ -69,7 +66,7 @@ export function projectLinks(p: Pick<Project, 'homepage' | 'videos' | 'publicati
 }
 
 export const KIND_EMOJI = { integration: '🔌', tool: '🧰', app: '🚀' } as const;
-export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️' } as const;
+export const PAGE_EMOJI = { awards: '🏆', categories: '🗂️' } as const;
 
 /** The landing page of the event an award belongs to: where its badge leads back to (undefined when the event has no page). */
 export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined => {

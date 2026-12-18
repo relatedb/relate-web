@@ -4,13 +4,13 @@
 //
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
-//              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?,
+//              reviewedReadmeKey?, categorised?, categoryOverride?, kindOverride?, features?, excluded?, excludedReason?,
 //              source?, kind?, note?, docsUrl?, homepage?, videos?, publications?})
 //     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
 //     -[:TAGGED]->(:Topic {name})
-//     -[:ABOUT]->(:Theme {id})      (at most two, set by the review; `themed` marks a project as labelled)
+//     -[:FILED_UNDER]->(:Category {id})   (at most one, set by the review; `categorised` marks a project as labelled; ADR-0086)
 //   (:Refresh {id: 'latest', at})
 //
 // Every statement is a `.cypher` file in src/lib/projects-queries/ (ADR-0078), run through
@@ -24,14 +24,16 @@
 // its cleaned excerpt, `readmePushedAt` is the push it was read at (a README is read again only after
 // a newer push), and `reviewedReadmeKey` is the key at the last review. A README change gets the
 // project reviewed again but never makes it `pending`: what is shown was screened on its description
-// and stays shown until the new verdict. `summary` is the review's sentence on what it is for. The review also files a project under themes (projects.ts THEMES);
-// a person who sets the themes by hand sets `themeOverride`, and a review leaves them alone.
+// and stays shown until the new verdict. `summary` is the review's sentence on what it is for. The review also files a project under a category (projects.ts CATEGORIES),
+// says who it is for (`kind`) and notes its `features`; a person who sets the category by hand sets `categoryOverride`,
+// and one who sets the kind sets `kindOverride`, and a review leaves them alone.
 //
 // `source` is where a project came from (ADR-0079): `discovered` by the topic search, `official` (the
 // organization's own) or `curated`, added on purpose with `npm run projects -- add`. A curated project is
 // not unlisted when the search stops returning it, is never hidden by the model, and has its stars and
 // last push read from GitHub directly (`refreshCurated`); if the search also finds it, the curated record wins.
-// `kind` is integration, tool or app (none: an app), set by a person.
+// `kind` is integration, tool or app (none: an app): set by a person for a curated or official project, and by the
+// review for a discovered one (ADR-0086).
 //
 //   (:Project)-[:PARTICIPATED_IN {url}]->(:Event {id})   an entry in an event, with the address of its page there (ADR-0085); a person's
 //   decision (`npm run projects -- participate`, or `devpost` from an export), never deduced from a tag or a date.
@@ -69,7 +71,7 @@ export function openStore(uri: string = STORE_DIR, options: { readOnly?: boolean
   return { db, conn: db.connect() };
 }
 
-const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-theme', 'schema-award', 'schema-event'];
+const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-category', 'schema-award', 'schema-event'];
 
 export const contentKey = (p: Pick<Project, 'fullName' | 'description' | 'topics'>): string =>
   createHash('sha256').update(JSON.stringify([p.fullName, p.description, p.topics ?? []])).digest('hex').slice(0, 16);
@@ -88,6 +90,9 @@ export function upsert(store: Store, all: Project[], fetchedAt: string): void {
   for (const r of exec(store.conn, 'known-projects')) known.set(r.fullName, { reviewedKey: r.reviewedKey ?? null, pending: r.pending === true, source: r.source ?? null });
   transaction(store, (run) => {
     for (const s of SCHEMA) run(s);
+    // ADR-0086, once: themes become categories. Both statements do nothing on a store that has moved.
+    run('migrate-themes');
+    run('drop-themes');
     for (const p of listings) {
       const owner = p.fullName.split('/')[0];
       const key = contentKey(p);
@@ -152,9 +157,10 @@ export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): vo
         hiddenAs: v.verdict === 'hide' ? v.hiddenAs : null,
         summary: v.verdict === 'ok' ? v.summary : null,
       });
-      // Themes: replaced on every review, unless a person set them by hand.
-      run('clear-themes', { fullName: v.fullName });
-      if (v.themes.length) run('add-themes', { fullName: v.fullName, themes: v.themes });
+      // Category, kind and features: replaced on every review, unless a person set them by hand.
+      run('clear-category', { fullName: v.fullName });
+      if (v.category) run('add-category', { fullName: v.fullName, category: v.category });
+      if (v.verdict === 'ok' && v.kind) run('apply-kind', { fullName: v.fullName, kind: v.kind, features: v.features });
     }
   });
 }
@@ -177,7 +183,8 @@ export function ranked(store: Store, by: Ranking, scope: Scope = 'community', ev
   return rows
     .map(({ forkFullName, forkUrl, eventIds, eventUrls, ...p }) => ({
       ...p,
-      themes: ((p.themes as string[] | null) ?? []).slice().sort(),
+      category: (p.category as string | null) ?? undefined,
+      features: ((p.features as string[] | null) ?? []).slice(),
       topics: ((p.topics as string[] | null) ?? []).slice().sort(),
       awards: ((p.awards as string[] | null) ?? []).slice().sort(),
       events: ((eventIds as string[] | null) ?? []).map((id, i) => ({ id, url: ((eventUrls as string[] | null) ?? [])[i] ?? '' })),
@@ -211,23 +218,22 @@ export function fetchedAt(store: Store): string | null {
   return (runQuery(store, 'refresh-day')[0]?.at as string | undefined) ?? null;
 }
 
-export interface ThemeCount { id: string | null; count: number; sample: string[] }
+export interface CategoryCount { id: string | null; count: number; sample: string[] }
 
 /** `n` names spread evenly over a sorted list, so a sample shows the range and not just the first few. */
 const spread = (names: string[], n: number): string[] => (names.length <= n ? names : Array.from({ length: n }, (_, i) => names[Math.floor((i * names.length) / n)]));
 
 /**
- * How the shown community projects fall under the themes, for the run summary: each theme with its
- * count and a sample, most projects first, then the projects reviewed with no theme (`id: null`).
- * A project with two themes counts under both.
+ * How the shown community projects fall under the categories, for the run summary: each category with its
+ * count and a sample, most projects first, then the projects reviewed with no category (`id: null`).
  */
-export function themeSummary(store: Store, sample = 3): ThemeCount[] {
-  const out: ThemeCount[] = runQuery(store, 'theme-counts').map((r) => {
+export function categorySummary(store: Store, sample = 3): CategoryCount[] {
+  const out: CategoryCount[] = runQuery(store, 'category-counts').map((r) => {
     const names = ((r.names as string[] | null) ?? []).slice().sort();
     return { id: r.id as string, count: names.length, sample: spread(names, sample) };
   });
   out.sort((a, b) => b.count - a.count || String(a.id).localeCompare(String(b.id)));
-  const none = runQuery(store, 'unthemed').map((r) => r.fullName as string);
+  const none = runQuery(store, 'uncategorised').map((r) => r.fullName as string);
   if (none.length) out.push({ id: null, count: none.length, sample: spread(none, sample) });
   return out;
 }

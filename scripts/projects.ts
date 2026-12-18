@@ -7,9 +7,9 @@
 import { OFFICIAL_OWNER, select, selectOfficial, type RawRepo } from '../src/lib/projects.ts';
 import { anthropicCall, review } from '../src/lib/projects-review.ts';
 import { fetchReadmes, type ReadmeResult } from '../src/lib/projects-readme.ts';
-import { THEMES } from '../src/lib/projects.ts';
+import { CATEGORIES } from '../src/lib/projects.ts';
 import { lookupRepo } from '../src/lib/projects-lookup.ts';
-import { applyVerdicts, badgeFlags, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, recordBadgeClaims, refreshCurated, themeSummary, toReview, unshownAwards, upsert } from '../src/lib/projects-store.ts';
+import { applyVerdicts, badgeFlags, curatedNames, excludedNames, hiddenByModel, knownReadmes, openStore, recordBadgeClaims, refreshCurated, categorySummary, toReview, unshownAwards, upsert } from '../src/lib/projects-store.ts';
 
 const TOPIC = 'relate';
 const PAGE = 100;
@@ -131,14 +131,14 @@ if (items.length === 0) {
   summary.push(`- Reviewed ${result.verdicts.length} of ${items.length}; hid ${hidden.length}; ${result.unreviewed.length} left for the next run`);
   for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.hiddenAs}): ${v.reason}`);
 }
-// The themes the review filed projects under: a table to read before a refresh is merged.
-const themes = themeSummary(store);
-if (themes.length) {
-  const label = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
-  const total = themes.reduce((n, t) => n + (t.id ? 0 : t.count), 0);
-  summary.push('', '#### Themes', '', '| Theme | Projects | Sample |', '| --- | ---: | --- |');
-  for (const t of themes) summary.push(`| ${t.id ? (label.get(t.id) ?? t.id) : '_no theme_'} | ${t.count} | ${t.sample.map((n) => `\`${n}\``).join(', ')} |`);
-  console.log(`themes: ${themes.filter((t) => t.id).length} in use, ${total} shown projects with no theme`);
+// The categories the review filed projects under: a table to read before a refresh is merged.
+const categories = categorySummary(store);
+if (categories.length) {
+  const label = new Map<string, string>(CATEGORIES.map((c) => [c.id, c.label]));
+  const total = categories.reduce((n, c) => n + (c.id ? 0 : c.count), 0);
+  summary.push('', '#### Categories', '', '| Category | Projects | Sample |', '| --- | ---: | --- |');
+  for (const c of categories) summary.push(`| ${c.id ? (label.get(c.id) ?? c.id) : '_no category_'} | ${c.count} | ${c.sample.map((n) => `\`${n}\``).join(', ')} |`);
+  console.log(`categories: ${categories.filter((c) => c.id).length} in use, ${total} shown projects with no category`);
 }
 const all = hiddenByModel(store);
 if (all.length) summary.push(`- ${all.length} project(s) now hidden by the model in total`);

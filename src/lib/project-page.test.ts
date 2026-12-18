@@ -4,7 +4,7 @@ import test from 'node:test';
 import { addLinkUrl, indexable, ownerOf, ownerPath, projectLinks, projectPath } from './project-page.ts';
 import type { Project } from './projects.ts';
 
-const proj = (fullName: string, stars: number, themes: string[], extra: Partial<Project> = {}): Project => ({ fullName, url: `https://github.com/${fullName}`, description: '', stars, language: null, pushedAt: '2026-12-01T00:00:00Z', themes, ...extra });
+const proj = (fullName: string, stars: number, category: string | undefined, extra: Partial<Project> = {}): Project => ({ fullName, url: `https://github.com/${fullName}`, description: '', stars, language: null, pushedAt: '2026-12-01T00:00:00Z', category, ...extra });
 
 test('a project page is lowercase, like its badge addresses, under its owner\'s "@"', () => {
   assert.equal(projectPath('TivasTreasures-Ops/Just-Fries'), '/projects/@tivastreasures-ops/just-fries/');
@@ -13,8 +13,8 @@ test('a project page is lowercase, like its badge addresses, under its owner\'s 
 });
 
 test('no address of ours begins with "@": that is an owner\'s, and a GitHub login cannot contain one', async () => {
-  const { COLLECTIONS, THEMES } = await import('./projects.ts');
-  for (const id of [...COLLECTIONS.map((c) => c.id), ...THEMES.map((t) => t.id)]) assert.ok(!id.startsWith('@'), id);
+  const { COLLECTIONS, CATEGORIES } = await import('./projects.ts');
+  for (const id of [...COLLECTIONS.map((c) => c.id), ...CATEGORIES.map((c) => c.id)]) assert.ok(!id.startsWith('@'), id);
 });
 
 test('only official, curated and awarded projects are indexed', () => {
@@ -34,11 +34,10 @@ test('displayName takes the name an entry opens its description with, else the r
   assert.deepEqual(displayName({ fullName: 'alterminder/karto', description: 'MCP context graph proxy sits between an agent and its servers.', summary: null }), { name: 'Karto', blurb: 'MCP context graph proxy sits between an agent and its servers.' });
 });
 
-test('shownThemes draws only the first theme of a project', async () => {
-  const { shownThemes } = await import('./project-page.ts');
-  assert.deepEqual(shownThemes({ themes: ['memory', 'team'] }), ['memory']);
-  assert.deepEqual(shownThemes({ themes: ['memory'] }), ['memory']);
-  assert.deepEqual(shownThemes({}), []);
+test('shownCategories draws the one category of a project, or none', async () => {
+  const { shownCategories } = await import('./project-page.ts');
+  assert.deepEqual(shownCategories({ category: 'memory' }), ['memory']);
+  assert.deepEqual(shownCategories({}), []);
 });
 
 test('projectLinks: the website first, then the videos, what is written about it, and the entries in events; the words and the mark come from the address', () => {

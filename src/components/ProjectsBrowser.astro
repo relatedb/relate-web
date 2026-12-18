@@ -1,11 +1,11 @@
 ---
 // The browser of a list of projects (ADR-0076): the controls, the lists and the page script, shared
 // by /projects/ and a collection's page (ADR-0079). The lists are server-rendered, each project once with its
-// position under both rankings; the ranking switch, the language filter and the theme filter are
+// position under both rankings; the ranking switch, the language filter and the category filter are
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
-import { THEMES, type Project } from '../lib/projects.ts';
-import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from '../lib/project-page.ts';
+import { CATEGORIES, type Project } from '../lib/projects.ts';
+import { badgeOf, displayName, heldAwards, projectPath, shownCategories } from '../lib/project-page.ts';
 import '../styles/stage.css';
 import '../styles/projects.css';
 
@@ -32,19 +32,19 @@ const emptyCss = scopes.map((s) => s.id)
   .flatMap((scope) => languages.map((_, i) => ({ scope, id: `l${i}` })).filter(({ id }) => !inScope(scope).has(id))
     .map(({ scope, id }) => `.projects:has(#scope-${scope}:checked):has(#lang option[value="${id}"]:checked) .projects-empty { display: block; }`))
   .join('\n');
-// Themes in use, most projects first (the community's and the official ones together). The
+// Categories in use, most projects first (the community's and the official ones together). The
 // filter is a select like the language one; the chips on each project open it from the page script.
 const allItems = lists.flatMap((l) => l.items).map((i) => i.p);
-const themeCounts = new Map<string, number>();
-for (const p of allItems) for (const t of p.themes ?? []) themeCounts.set(t, (themeCounts.get(t) ?? 0) + 1);
-const themes = THEMES.filter((t) => themeCounts.has(t.id)).sort((a, b) => themeCounts.get(b.id)! - themeCounts.get(a.id)! || a.label.localeCompare(b.label));
-const themeFilterCss = themes.map((t) => `.projects:has(#theme option[value="${t.id}"]:checked) .projects-list li:not([data-themes~="${t.id}"]) { display: none; }`).join('\n');
-const themeEmptyCss = scopes.map((s) => s.id)
-  .flatMap((scope) => themes.filter((t) => !(lists.find((l) => l.scope.id === scope)?.items ?? []).some(({ p }) => p.themes?.includes(t.id)))
-    .map((t) => `.projects:has(#scope-${scope}:checked):has(#theme option[value="${t.id}"]:checked) .projects-empty { display: block; }`))
+const categoryCounts = new Map<string, number>();
+for (const p of allItems) if (p.category) categoryCounts.set(p.category, (categoryCounts.get(p.category) ?? 0) + 1);
+const categories = CATEGORIES.filter((t) => categoryCounts.has(t.id)).sort((a, b) => categoryCounts.get(b.id)! - categoryCounts.get(a.id)! || a.label.localeCompare(b.label));
+const categoryFilterCss = categories.map((t) => `.projects:has(#category option[value="${t.id}"]:checked) .projects-list li:not([data-category="${t.id}"]) { display: none; }`).join('\n');
+const categoryEmptyCss = scopes.map((s) => s.id)
+  .flatMap((scope) => categories.filter((t) => !(lists.find((l) => l.scope.id === scope)?.items ?? []).some(({ p }) => p.category === t.id))
+    .map((t) => `.projects:has(#scope-${scope}:checked):has(#category option[value="${t.id}"]:checked) .projects-empty { display: block; }`))
   .join('\n');
-const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
-const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
+const categoryLabel = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.label]));
+const categoryEmoji = new Map<string, string>(CATEGORIES.map((t) => [t.id, t.emoji]));
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
 ---
@@ -98,22 +98,22 @@ const day = (iso: string) => fmt.format(new Date(iso));
       </select>
     </label>
 
-    {themes.length > 0 && (
-      <label class="projects-lang projects-theme">
-        <select id="theme" name="theme" aria-label="Theme">
-          <option value="" selected>Any Theme</option>
-          {themes.map((t) => <option value={t.id}>{t.emoji} {t.label}</option>)}
+    {categories.length > 0 && (
+      <label class="projects-lang projects-category">
+        <select id="category" name="category" aria-label="Category">
+          <option value="" selected>Any category</option>
+          {categories.map((t) => <option value={t.id}>{t.emoji} {t.label}</option>)}
         </select>
       </label>
     )}
   </div>
-  <style is:global set:html={[filterCss, emptyCss, themeFilterCss, themeEmptyCss].join('\n')} />
-  <p class="projects-empty" role="status">No projects in this scope match that language or theme. Try the other scope or clear a filter.</p>
+  <style is:global set:html={[filterCss, emptyCss, categoryFilterCss, categoryEmptyCss].join('\n')} />
+  <p class="projects-empty" role="status">No projects in this scope match that language or category. Try the other scope or clear a filter.</p>
 
   {lists.map((l) => (
     <ol class={`projects-list projects-in-${l.scope.id}`} aria-label={`${l.scope.label} projects`}>
       {l.items.map(({ p, activity, stars }) => (
-        <li data-lang={langId(langOf(p.language))} data-themes={(p.themes ?? []).join(' ')} style={`--r-activity:${activity};--r-stars:${stars}`}>
+        <li data-lang={langId(langOf(p.language))} data-category={p.category ?? ''} style={`--r-activity:${activity};--r-stars:${stars}`}>
           {heldAwards(p).length > 0 && (
             <p class="projects-awards" aria-label="Awards">
               {heldAwards(p).map((a) => {
@@ -127,9 +127,9 @@ const day = (iso: string) => fmt.format(new Date(iso));
           <p class="projects-sub">{p.fullName}</p>
           {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
-          {shownThemes(p).length > 0 && (
-            <p class="projects-themes" aria-label="Themes">
-              {shownThemes(p).map((t) => <span class="projects-chip" data-theme={t}><span class="projects-emoji" aria-hidden="true">{themeEmoji.get(t)}</span>{themeLabel.get(t) ?? t}</span>)}
+          {shownCategories(p).length > 0 && (
+            <p class="projects-categories" aria-label="Category">
+              {shownCategories(p).map((t) => <span class="projects-chip" data-category={t}><span class="projects-emoji" aria-hidden="true">{categoryEmoji.get(t)}</span>{categoryLabel.get(t) ?? t}</span>)}
             </p>
           )}
           <p class="projects-meta">
@@ -171,7 +171,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
   }
 
   // The empty message: the CSS shows it when one filter alone matches nothing in the scope; a
-  // combination (a language and a theme that never meet) is only known here, from what is visible.
+  // combination (a language and a category that never meet) is only known here, from what is visible.
   const empty = document.querySelector<HTMLElement>('.projects-empty');
   const root0 = document.querySelector('.projects');
   const syncEmpty = () => {
@@ -183,14 +183,14 @@ const day = (iso: string) => fmt.format(new Date(iso));
   root0?.addEventListener('change', syncEmpty);
   syncEmpty();
 
-  // Theme chips filter the page: each becomes a button that sets the Theme select (the filter is
+  // Category chips filter the page: each becomes a button that sets the Category select (the filter is
   // CSS on the select, so this is all the script does). Without script they stay plain labels.
-  const themeSelect = document.getElementById('theme') as HTMLSelectElement | null;
-  if (themeSelect) {
+  const categorySelect = document.getElementById('category') as HTMLSelectElement | null;
+  if (categorySelect) {
     const toggle = (chip: HTMLElement) => {
-      themeSelect.value = themeSelect.value === chip.dataset.theme ? '' : (chip.dataset.theme ?? '');
-      themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      themeSelect.scrollIntoView({ block: 'nearest' });
+      categorySelect.value = categorySelect.value === chip.dataset.category ? '' : (chip.dataset.category ?? '');
+      categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      categorySelect.scrollIntoView({ block: 'nearest' });
     };
     const root = document.querySelector('.projects');
     root?.addEventListener('click', (e) => {

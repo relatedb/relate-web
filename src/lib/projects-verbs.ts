@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { readSubmissions } from './projects-devpost.ts';
 import { runQuery, transaction } from './projects-queries.ts';
 import { contentKey, type Store } from './projects-store.ts';
-import { AWARDS, COLLECTIONS, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
+import { AWARDS, COLLECTIONS, CATEGORY_IDS, KINDS, type Kind, type Project } from './projects.ts';
 
 export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   add <owner/name> --kind integration|tool|app [--note "how it supports relate"] [--docs <url>] [--fork <owner/fork>]
@@ -17,7 +17,7 @@ export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   unparticipate <owner/name> <event>    take it out
   list [--only shown|hidden|pending|excluded|curated|official]   the stored projects (default: shown)
   show <owner/name>                     one project's fields and edges
-  set <owner/name> <field>=<value>...   summary, themes=<id>,<id>, kind, videos=, publications= (each <url>,<url>); note, docs, description (an added project only)
+  set <owner/name> <field>=<value>...   summary, category=<id> (empty: none), kind, videos=, publications= (each <url>,<url>); note, docs, description (an added project only)
   remove <owner/name>                   delete an added project; exclude a discovered one
   exclude <owner/name> [--reason "why"] keep a repository out for good (adds a stub if missing)
   include <owner/name>                  let an excluded repository back in
@@ -70,7 +70,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
         upstream = put(run, p, a.note ?? null);
         if (fork) run('link-fork', { fullName: upstream, fork: put(run, fork, null) });
       });
-      return [`added ${upstream}${fork ? ` with its fork ${stored(fork.fullName)}` : ''} as ${kind}: listed now, and reviewed for themes by the next refresh`];
+      return [`added ${upstream}${fork ? ` with its fork ${stored(fork.fullName)}` : ''} as ${kind}: listed now, and reviewed for its category by the next refresh`];
     }
     case 'devpost': {
       if (!a.name) throw new UsageError('devpost needs the path of a Devpost export and an event');
@@ -100,7 +100,7 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           set++;
         }
       });
-      return [`${set} of ${submissions.length} submissions recorded as entries of ${event} (${skipped} rows had no GitHub repository)`, `${added.size} repositories added as apps; they are reviewed for themes by the next refresh`, ...failed.map((f) => `not added: ${f}`)];
+      return [`${set} of ${submissions.length} submissions recorded as entries of ${event} (${skipped} rows had no GitHub repository)`, `${added.size} repositories added as apps; they are reviewed for its category by the next refresh`, ...failed.map((f) => `not added: ${f}`)];
     }
     case 'participate': {
       const cur = must(store, needName(a));
@@ -155,16 +155,14 @@ export async function runVerb(store: Store, a: Args, deps: Deps): Promise<string
           const bad = urls.filter((u) => !/^https?:\/\/\S+$/.test(u));
           if (bad.length) throw new UsageError(`${field} are web addresses, comma-separated; not ${bad.join(', ')}`);
           runQuery(store, `set-${field}`, { fullName: cur.fullName, [field]: urls });
-        } else if (field === 'themes') {
-          const themes = value.split(',').map((t) => t.trim()).filter(Boolean);
-          const bad = themes.filter((t) => !THEME_IDS.includes(t));
-          if (bad.length) throw new UsageError(`unknown theme ${bad.join(', ')}; the themes are ${THEME_IDS.join(', ')}`);
-          if (themes.length > THEMES_MAX) throw new UsageError(`at most ${THEMES_MAX} themes`);
+        } else if (field === 'category') {
+          const category = value.trim();
+          if (category && !CATEGORY_IDS.includes(category)) throw new UsageError(`unknown category ${category}; the categories are ${CATEGORY_IDS.join(', ')}`);
           transaction(store, (run) => {
-            run('pin-themes-clear', { fullName: cur.fullName });
-            if (themes.length) run('pin-themes-add', { fullName: cur.fullName, themes });
+            run('pin-category-clear', { fullName: cur.fullName });
+            if (category) run('pin-category-add', { fullName: cur.fullName, category });
           });
-        } else throw new UsageError(`${field} cannot be set; set takes summary, themes, kind, videos, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
+        } else throw new UsageError(`${field} cannot be set; set takes summary, category, kind, videos, publications, and for an added project note, docs and description. Refresh-owned: ${REFRESH_OWNED}`);
         out.push(`set ${field} of ${cur.fullName}`);
       }
       return out;

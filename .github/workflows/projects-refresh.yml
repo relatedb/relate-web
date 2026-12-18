@@ -10,7 +10,7 @@
 # request when they pass, so no one merges a refresh by hand; a failing check leaves it open.
 # Without RELEASE_PR_TOKEN the pull request is left for a person. A run started by hand can turn
 # the merge off (`gh workflow run projects-refresh.yml -f merge=false`): the pull request is opened,
-# and the run's summary shows what the model hid and how projects fell under the themes.
+# and the run's summary shows what the model hid and how projects fell under the categories.
 name: Projects refresh
 
 on:
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       merge:
-        description: 'Merge the pull request when its checks pass (turn off to read a run, such as the first themed one, before it lands)'
+        description: 'Merge the pull request when its checks pass (turn off to read a run, such as the first categorised one, before it lands)'
         type: boolean
         default: true
 

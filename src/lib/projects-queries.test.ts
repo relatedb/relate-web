@@ -7,7 +7,7 @@ import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.
 import { applyVerdicts, badgeFlags, curatedNames, excludedNames, heldBadges, openStore, ranked, recordBadgeClaims, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
 import { eventSections, heroSections, landingHero, winnersOf } from './projects-page.ts';
-import { AWARDS, COLLECTIONS, THEMES, select, type Project, type RawRepo } from './projects.ts';
+import { AWARDS, COLLECTIONS, CATEGORIES, select, type Project, type RawRepo } from './projects.ts';
 
 const repo = (full_name: string): RawRepo => ({
   full_name,
@@ -81,17 +81,17 @@ test('find ignores case, as GitHub’s names do', () => {
 
 // ---- every query file, run against a fixture store ----
 
-const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, hiddenAs: null, reason: null, themes, summary });
-const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, hiddenAs: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
+const ok = (fullName: string, category: string | null = null, summary: string | null = null, kind: 'app' | 'tool' | 'integration' = 'app', features: string[] = []) => ({ fullName, verdict: 'ok' as const, hiddenAs: null, reason: null, category, kind, features, summary });
+const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, hiddenAs: 'scam' as const, reason: 'crypto spam', category: null, kind: null, features: [] as string[], summary: null });
 const found = (fullName: string): Project => ({ fullName, url: `https://github.com/${fullName}`, description: 'A graph thing', stars: 7, language: 'Rust', pushedAt: '2026-12-01T00:00:00Z', topics: ['graph'] });
 const lookup = async (n: string) => ({ ...found(n), pushedAt: n === 'relatedb/framework' ? '2026-12-08T00:00:00Z' : '2026-12-01T00:00:00Z' });
 const verb = (store: Store, verbName: string, name?: string, extra: Partial<Args> = {}) => runVerb(store, { verb: verbName, name, rest: [], ...extra }, { lookup });
 
-/** Shown, model-hidden, shown without a theme, excluded, and added by hand, with the refresh day set. */
+/** Shown, model-hidden, shown without a category, excluded, and added by hand, with the refresh day set. */
 async function fixture(): Promise<Store> {
   const store = openStore(':memory:');
   upsert(store, select([repo('a/shown'), repo('a/hid'), repo('a/plain'), repo('b/out')]), '2026-11-27');
-  applyVerdicts(store, [ok('a/shown', ['software'], 'Does a thing.'), hide('a/hid'), ok('a/plain', [])], '2026-11-27');
+  applyVerdicts(store, [ok('a/shown', 'developer', 'Does a thing.'), hide('a/hid'), ok('a/plain')], '2026-11-27');
   await verb(store, 'exclude', 'b/out', { reason: 'not a project' });
   await verb(store, 'add', 'c/added', { kind: 'integration', note: 'Ships a driver.', docs: 'https://example.com/docs' });
   await verb(store, 'add', 'u/framework', { kind: 'integration', fork: 'relatedb/framework' }); // a pair
@@ -102,13 +102,15 @@ async function fixture(): Promise<Store> {
 
 const SAMPLES: Record<string, Record<string, string | number | boolean | string[] | null>> = {
   add: { fullName: 'd/new', url: 'https://github.com/d/new', description: '', stars: 1, pushedAt: '2026-12-01T00:00:00Z', key: 'k', kind: 'tool', note: null, docsUrl: null },
-  'add-themes': { fullName: 'a/plain', themes: ['media'] },
+  'add-category': { fullName: 'a/plain', category: 'entertainment' },
+  'apply-kind': { fullName: 'a/plain', kind: 'tool', features: ['cli'] },
+  'drop-themes': {}, 'migrate-themes': {},
   award: { fullName: 'a/shown', award: 'hackathon-26-second', event: 'hackathon-26', title: 'Second place', rank: 2 },
   awards: {},
   'badge-claims': {},
   'set-badge-claims': { fullName: 'a/plain', claims: ['hackathon-26-first|a/plain'] },
   'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, hiddenAs: null, summary: 'x' },
-  'clear-themes': { fullName: 'a/plain' },
+  'clear-category': { fullName: 'a/plain' },
   'curated-names': {},
   exclude: { fullName: 'a/plain', reason: null },
   excluded: {},
@@ -122,8 +124,8 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'link-fork': { fullName: 'c/added', fork: 'a/plain' },
   list: {},
   participate: { fullName: 'a/plain', event: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' },
-  'pin-themes-add': { fullName: 'a/plain', themes: ['media'] },
-  'pin-themes-clear': { fullName: 'a/plain' },
+  'pin-category-add': { fullName: 'a/plain', category: 'entertainment' },
+  'pin-category-clear': { fullName: 'a/plain' },
   'ranked-activity': { official: false },
   'ranked-stars': { official: false },
   readmes: {},
@@ -131,7 +133,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'refresh-day': {},
   remove: { fullName: 'c/added' },
   'remove-fork': { fullName: 'u/framework' },
-  'schema-award': {}, 'schema-event': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
+  'schema-award': {}, 'schema-event': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-category': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
   'set-videos': { fullName: 'a/plain', videos: ['https://youtu.be/abc'] },
   'set-docs': { fullName: 'c/added', docsUrl: null },
@@ -141,13 +143,13 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'set-readme': { fullName: 'a/plain', key: null, at: '2026-12-01T00:00:00Z' },
   'set-summary': { fullName: 'a/plain', summary: null },
   show: { fullName: 'a/shown' },
-  'theme-counts': {},
+  'category-counts': {},
   'to-review': {},
   'touch-refresh': { at: '2026-12-02' },
   unparticipate: { fullName: 'a/plain', event: 'hackathon-26' },
   unaward: { fullName: 'a/shown', award: 'hackathon-26-first' },
   'unlist-missing': { names: ['a/shown'] },
-  unthemed: {},
+  uncategorised: {},
   'upsert-project': { fullName: 'a/plain', url: 'https://github.com/a/plain', description: 'd', stars: 2, pushedAt: '2026-12-01T00:00:00Z', key: 'k', pending: false, source: 'discovered' },
   'verdict-state': { fullName: 'a/shown' },
 };
@@ -184,19 +186,18 @@ test('add reads the repository, keeps the stored spelling, and is idempotent', a
 
 test('set takes the fields a person owns and refuses the refresh’s', async () => {
   const store = await fixture();
-  await verb(store, 'set', 'a/shown', { rest: ['summary=Hand-written.', 'themes=media,software'] });
+  await verb(store, 'set', 'a/shown', { rest: ['summary=Hand-written.', 'category=entertainment'] });
   const shown = runQuery(store, 'show', { fullName: 'a/shown' })[0];
   assert.equal(shown.summary, 'Hand-written.');
-  assert.deepEqual((shown.themes as string[]).sort(), ['media', 'software']);
-  // pinned themes survive a review
-  applyVerdicts(store, [ok('a/shown', ['health'])], '2026-11-29');
-  assert.deepEqual((runQuery(store, 'show', { fullName: 'a/shown' })[0].themes as string[]).sort(), ['media', 'software']);
+  assert.equal(shown.category, 'entertainment');
+  // a pinned category survives a review
+  applyVerdicts(store, [ok('a/shown', 'health')], '2026-11-29');
+  assert.equal(runQuery(store, 'show', { fullName: 'a/shown' })[0].category, 'entertainment');
 
   await verb(store, 'set', 'c/added', { rest: ['description=By hand.'] });
   await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['description=No.'] }), /GitHub's/);
   await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['stars=1'] }), /cannot be set/);
-  await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['themes=nonsense'] }), /unknown theme/);
-  await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['themes=media,software,health'] }), /at most 2/);
+  await assert.rejects(verb(store, 'set', 'a/shown', { rest: ['category=nonsense'] }), /unknown category/);
   await assert.rejects(verb(store, 'set', 'z/none', { rest: ['summary=x'] }), UsageError);
 });
 
@@ -213,7 +214,7 @@ test('list filters by flag and show prints what is set', async () => {
   const store = await fixture();
   assert.deepEqual((await verb(store, 'list', undefined, { only: 'excluded' })), ['b/out  1★  pending  excluded', '1 excluded']);
   assert.ok((await verb(store, 'list')).includes('c/added  7★  curated  integration'));
-  assert.ok((await verb(store, 'show', 'a/shown')).includes('themes: software'));
+  assert.ok((await verb(store, 'show', 'a/shown')).includes('category: developer'));
   await assert.rejects(verb(store, 'list', undefined, { only: 'nope' }), UsageError);
   await assert.rejects(verb(store, 'frobnicate'), /unknown verb/);
 });
@@ -250,7 +251,7 @@ test('a curated project survives a refresh that does not return it, and the cura
   assert.equal(by.get('relatedb/framework')?.listed, true);
   assert.deepEqual([by.get('c/added')?.source, by.get('c/added')?.pending], ['curated', false]);
   assert.equal(runQuery(store, 'show', { fullName: 'c/added' })[0].description, 'By hand.');
-  assert.equal(toReview(store).some((i) => i.fullName === 'c/added'), true); // still read for themes and a summary
+  assert.equal(toReview(store).some((i) => i.fullName === 'c/added'), true); // still read for a category and a summary
 });
 
 test('refreshCurated updates stars, last push and edges from GitHub and leaves a person’s words alone', async () => {
@@ -339,7 +340,7 @@ test('the emoji the event page draws are in the emoji font (scripts/emoji-font/e
   const { readFileSync } = await import('node:fs');
   const inFont = new Set([...readFileSync('scripts/emoji-font/emoji.txt', 'utf8').split('\n').filter((l) => !l.trimStart().startsWith('#')).join('')].filter((c) => c.trim()));
   const { KIND_EMOJI, PAGE_EMOJI } = await import('./project-page.ts');
-  const used = [...THEMES.map((t) => t.emoji), ...Object.values(KIND_EMOJI), ...Object.values(PAGE_EMOJI), ...AWARDS.flatMap((d) => (d.emoji ? [d.emoji] : [])), ...COLLECTIONS.flatMap((c) => (c.landing?.emoji ? [c.landing.emoji] : []))];
+  const used = [...CATEGORIES.map((c) => c.emoji), ...Object.values(KIND_EMOJI), ...Object.values(PAGE_EMOJI), ...AWARDS.flatMap((d) => (d.emoji ? [d.emoji] : [])), ...COLLECTIONS.flatMap((c) => (c.landing?.emoji ? [c.landing.emoji] : []))];
   for (const e of used) for (const ch of e) assert.ok(ch === '\uFE0F' || inFont.has(ch), `${e} is not in emoji.txt: add it and run scripts/emoji-font/build.sh`);
 });
 
