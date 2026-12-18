@@ -109,22 +109,26 @@ Boundaries the review is told, because they are where it disagreed with itself:
 projects with no description, 27 could be placed from their README. One the review still cannot place
 keeps no category.
 
-**A category's page has the shape of an event's (ADR-0080).** It is a collection that takes one category,
-rendered by the list with its filters scoped to it, and it opens with a hero: a sentence on what the
-category is for, a few featured projects, the most active recently, the most starred. Featured projects
-are set by a person on the project (`set`), never by the refresh. A page ships unlisted and unindexed
-until a person turns it on, as an event page does, and `/projects/` links the listed ones. 
-**Reclassification is a run of the review over every project**, which sets the new category, `kind` and
-`features`. A person's `categoryOverride` and `kind` pins survive it. The old `themes` property is
-removed once the run is accepted; a pinned `themeOverride` is carried over by a person, since a pin of two
-themes has no single answer. A person
-reads the diff by category before it is stored.
+**A category's page has the shape of an event's (ADR-0080).** A collection that takes one category, with
+a breadcrumb, a hero (a sentence on what the category is for) and three rails of four, each project once:
+the ones a person featured (`set <repo> featured=true`, never by the refresh), the most recently active,
+the most starred. The full list follows, with its filters scoped to the category. All 17 pages are listed,
+indexed and in the sitemap; `listed` turns one off. A category's chip is a link to its page wherever it is
+drawn, and a breadcrumb trail is in the structured data of every page under `/projects/`.
+
+**`/projects/` is one list.** The Community/Official toggle is gone: the project's own repositories are
+all filed under Relate (the refresh does it) and carry an Official badge, `(Relate)-->(Official)`, drawn
+in the compact form with the other badges, together beside the category chip, with the words on hover.
+The page opens with the Spotlight, then a row of the category pages, then the controls, and shows each
+ranking's top 20. There is no category dropdown: the row and the chips lead to the pages.
+
+**Reclassification was a run of the review over every project**; `categoryOverride` and `kind` pins
+survive it, and a one-off migration dropped the old `themes`. A person read the diff by category.
 
 ## Alternatives considered
 
-- **Keep two themes per project, shortened.** The least change. Rejected: two is what made a project's
-  place a matter of which half you read, and the review found the second one wrong or a stretch in about
-  nine cases in ten.
+- **Keep two themes per project, shortened.** The least change. Rejected: the review found the second
+  theme wrong or a stretch in about nine cases in ten.
 - **Only rename the themes to one word.** Rejected: the fault is the classification, not the labels.
 - **A category for each feature (MCP, local-first, WebAssembly).** Rejected: a feature is how a thing is
   made. It is recorded, and left for later.
@@ -134,16 +138,11 @@ reads the diff by category before it is stored.
 
 ## Consequences
 
-- `THEMES`, `THEMES_MAX`, `themeOverride`, `shownThemes` and the theme chips and filters in the code
-  become `CATEGORIES`, `categoryOverride` and the category equivalents. The ADR-0079 "categories" in the
-  code are renamed to collections first, so the two meanings do not share a name. This is most of the work.
-- The review prompt changes: one category with its definition and the boundaries above, `kind` with its
-  definitions, the features to note, and the README when the description is empty. Every project needs a
-  second pass through the review, which costs one model run over the catalogue.
-- `kind` becomes meaningful for all 889 projects. The Developer tools collection fills from it, so it
-  gains the roughly 270 tools the review identified.
+- `THEMES`, `themeOverride` and the theme chips and filters became `CATEGORIES`, `categoryOverride` and
+  their equivalents; the ADR-0079 "categories" in the code were renamed to collections first.
+- The review prompt asks for one category with the boundaries above, `kind`, the features, and reads the
+  README when the description is empty. `CATEGORIES_REVISION` re-reviews every project when it changes.
+- `kind` is meaningful for every project, so the Developer tools collection fills from it.
 - ADR-0080 and ADR-0085 mention a "theme page" (ADR-0086); they mean a category page.
-- Featured projects need a field on the project, set by the CLI beside `set`, never by the refresh.
 - A test holds that each label is a single word.
-- Still open: which pages ship first; whether Developer (about 100 projects) should split; whether a page
-  may also scope by kind; and whether Relate (about 20) belongs above the categories rather than among them.
+- Still open: whether Developer (about 150) should split; whether a page may scope by kind; what to feature.
