@@ -53,30 +53,30 @@ export const KINDS = ['integration', 'tool', 'app'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /**
- * A category is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
- * event's category holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
+ * A collection is a section of the catalogue with a page of its own, `/projects/<id>/` (ADR-0079). An
+ * event's collection holds the projects that took part in it: an explicit `PARTICIPATED_IN` edge from the
  * project to the event (ADR-0085), never deduced from a tag or a date. Layout, not data, so it is defined
  * here and not in the graph. `listed` is whether the page is linked from the site and indexed: off, it is
  * reachable by its address only.
  */
-export interface Category {
+export interface Collection {
   id: string;
   label: string;
   description: string;
-  /** The event the category is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
+  /** The event the collection is: its id names the `Event` node the projects point at, and the awards open the page with a hero of winners. */
   event: string;
   /** How many builders took part, from the organisers (Devpost): the figures the home banner and the landing page both quote. Not derivable from the catalogue. */
   participants?: number;
   /** How many projects were submitted, from the organisers (Devpost): the figure the banner and the hero quote. The catalogue's own count of entries can differ (a few submissions have no public repository). */
   submissions?: number;
-  /** The words of the category's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
+  /** The words of the collection's landing page, which replaces the plain heading (ADR-0080): the line above the title, the sentence under it, and the mascot beside it. */
   landing?: { kicker: string; emoji?: string; lede: string; art?: { src: string; alt: string; width: number; height: number } };
-  /** A short paragraph about the category, with where to read more. */
+  /** A short paragraph about the collection, with where to read more. */
   about?: { text: string; url: string; linkLabel: string };
   listed: boolean;
 }
 
-export const CATEGORIES: Category[] = [
+export const COLLECTIONS: Collection[] = [
   {
     id: 'hackathon-26',
     label: 'Relate Hackathon 2026',

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { readSubmissions } from './projects-devpost.ts';
 import { runQuery, transaction } from './projects-queries.ts';
 import { contentKey, type Store } from './projects-store.ts';
-import { AWARDS, CATEGORIES, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
+import { AWARDS, COLLECTIONS, KINDS, THEME_IDS, THEMES_MAX, type Kind, type Project } from './projects.ts';
 
 export const USAGE = `usage: npm run projects -- <verb> [owner/name] [options]
   add <owner/name> --kind integration|tool|app [--note "how it supports relate"] [--docs <url>] [--fork <owner/fork>]
@@ -35,7 +35,7 @@ const NAME = /^[\w.-]+\/[\w.-]+$/;
 const ONLY = ['shown', 'hidden', 'pending', 'excluded', 'curated', 'official'];
 const REFRESH_OWNED = 'url, stars, pushedAt, createdAt, homepage, language, topics, and for a discovered project the description';
 
-const eventId = (id?: string): string => CATEGORIES.find((c) => c.event === id)?.event ?? (() => { throw new UsageError(`the event is one of ${CATEGORIES.map((c) => c.event).join(', ')}`); })();
+const eventId = (id?: string): string => COLLECTIONS.find((c) => c.event === id)?.event ?? (() => { throw new UsageError(`the event is one of ${COLLECTIONS.map((c) => c.event).join(', ')}`); })();
 
 const awardDef = (id?: string) => AWARDS.find((d) => d.id === id) ?? (() => { throw new UsageError(`the award is one of ${AWARDS.map((d) => d.id).join(', ')}`); })();
 

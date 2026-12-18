@@ -1,7 +1,7 @@
 // What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
-import { awardsOf, THEMES, type AwardDef, type Category, type Project } from './projects.ts';
+import { awardsOf, THEMES, type AwardDef, type Collection, type Project } from './projects.ts';
 import { badgeOf, displayName, heldAwards, projectPath, shownThemes } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
@@ -112,21 +112,21 @@ export function eventSections(sections: HeroSection[], event: string, eventLabel
 }
 
 /**
- * The hero of a category's landing page: its own words (`landing`) and counts that are read, never typed.
- * A category with awards but no words of its own gets its description; one with neither has no landing page.
+ * The hero of a collection's landing page: its own words (`landing`) and counts that are read, never typed.
+ * A collection with awards but no words of its own gets its description; one with neither has no landing page.
  */
-export function landingHero(category: Category, counts: { awards: number; projects: number }): LandingHero | undefined {
-  if (!category.landing && counts.awards === 0) return undefined;
-  const { kicker, emoji, lede, art } = category.landing ?? { kicker: 'Projects', emoji: undefined, lede: category.description, art: undefined };
+export function landingHero(collection: Collection, counts: { awards: number; projects: number }): LandingHero | undefined {
+  if (!collection.landing && counts.awards === 0) return undefined;
+  const { kicker, emoji, lede, art } = collection.landing ?? { kicker: 'Projects', emoji: undefined, lede: collection.description, art: undefined };
   return {
     kicker,
     emoji,
-    title: category.label,
+    title: collection.label,
     lede,
     art,
     stats: [
-      ...(category.participants ? [{ value: category.participants.toLocaleString('en-US'), label: 'builders' }] : []),
-      { value: (category.submissions ?? counts.projects).toLocaleString('en-US'), label: 'projects' },
+      ...(collection.participants ? [{ value: collection.participants.toLocaleString('en-US'), label: 'builders' }] : []),
+      { value: (collection.submissions ?? counts.projects).toLocaleString('en-US'), label: 'projects' },
       ...(counts.awards > 0 ? [{ value: String(counts.awards), label: 'awards' }] : []),
     ],
     actions: [],

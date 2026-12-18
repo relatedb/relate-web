@@ -13,8 +13,8 @@ test('a project page is lowercase, like its badge addresses, under its owner\'s 
 });
 
 test('no address of ours begins with "@": that is an owner\'s, and a GitHub login cannot contain one', async () => {
-  const { CATEGORIES, THEMES } = await import('./projects.ts');
-  for (const id of [...CATEGORIES.map((c) => c.id), ...THEMES.map((t) => t.id)]) assert.ok(!id.startsWith('@'), id);
+  const { COLLECTIONS, THEMES } = await import('./projects.ts');
+  for (const id of [...COLLECTIONS.map((c) => c.id), ...THEMES.map((t) => t.id)]) assert.ok(!id.startsWith('@'), id);
 });
 
 test('only official, curated and awarded projects are indexed', () => {

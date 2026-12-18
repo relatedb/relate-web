@@ -5,12 +5,12 @@
 // every copy-for-agent button shares (setupPrompt, ADR-0060).
 import { HERO_MASCOT } from '../lib/home/brand-art.ts';
 import { HERO, installTabs, setupPrompt, type InstallTab } from '../lib/home/content.ts';
-import { CATEGORIES } from '../lib/projects.ts';
+import { COLLECTIONS } from '../lib/projects.ts';
 import engine from '../content/docs/_data/engine.json';
 import '../styles/stage.css';
 
-// The banner's figures are the hackathon page's, the organisers' own (typed once, on the category): the builders and the projects submitted on Devpost.
-const hackathon = CATEGORIES.find((c) => c.event === 'hackathon-26')!;
+// The banner's figures are the hackathon page's, the organisers' own (typed once, on the collection): the builders and the projects submitted on Devpost.
+const hackathon = COLLECTIONS.find((c) => c.event === 'hackathon-26')!;
 const version = `v${engine.version}`;
 const PROMPT = setupPrompt();
 // The tabs are data the page's markdown twin reads too (src/lib/home/content.ts, ADR-0069).

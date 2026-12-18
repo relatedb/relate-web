@@ -4,7 +4,7 @@
 // A GitHub account is always written with its `@` (as an npm scope is). A login cannot contain one, so no
 // account can take the address of a theme or an event, whatever it is called; the pages we name
 // (`/projects/<theme>/`, `/projects/<event>/`) never begin with it.
-import { AWARDS, CATEGORIES, type AwardDef, type Project } from './projects.ts';
+import { AWARDS, COLLECTIONS, type AwardDef, type Project } from './projects.ts';
 import { badgePath, badgeText } from './badges.ts';
 
 /** The owner of a repository, as GitHub spells it. */
@@ -36,7 +36,7 @@ export const heldAwards = (p: Pick<Project, 'awards'>): AwardDef[] =>
 
 /** An award as a badge: the picture, what it says, and the event's page it leads to (none when the event has no page). Every presentation of a project draws these the same way. */
 export function badgeOf(p: Pick<Project, 'fullName'>, a: AwardDef, size: 'full' | 'compact' = 'full'): { src: string; alt: string; label: string; href?: string; compact: string } {
-  const event = CATEGORIES.find((c) => c.event === a.event)?.label ?? a.event;
+  const event = COLLECTIONS.find((c) => c.event === a.event)?.label ?? a.event;
   const label = badgeText(a, event).message;
   return { src: `${badgePath(a.id, p.fullName)}${size === 'compact' ? '.compact' : ''}.svg`, alt: `${event}: ${label}`, label, href: eventPath(a), compact: `${badgePath(a.id, p.fullName)}.compact.svg` };
 }
@@ -73,7 +73,7 @@ export const PAGE_EMOJI = { awards: '🏆', themes: '🗂️' } as const;
 
 /** The landing page of the event an award belongs to: where its badge leads back to (undefined when the event has no page). */
 export const eventPath = (award: Pick<AwardDef, 'event'>): string | undefined => {
-  const c = CATEGORIES.find((x) => x.event === award.event);
+  const c = COLLECTIONS.find((x) => x.event === award.event);
   return c && `/projects/${c.id}/`;
 };
 
