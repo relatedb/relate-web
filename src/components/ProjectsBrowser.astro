@@ -10,8 +10,11 @@ import '../styles/stage.css';
 import '../styles/projects.css';
 
 interface Item { p: Project; activity: number; stars: number }
-interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean; landing?: boolean }
-const { lists, heading, spotlight = true, landing = false } = Astro.props;
+interface Props { lists: { scope: { id: 'community' | 'official'; label: string }; items: Item[] }[]; heading: string; spotlight?: boolean; landing?: boolean; limit?: number; hideHeading?: boolean }
+const { lists, heading, spotlight = true, landing = false, limit, hideHeading = false } = Astro.props;
+// With a `limit`, the page lists only each ranking's top N: a project carries a marker per ranking it is in the top of,
+// and the CSS hides the rest under the ranking chosen (the lists hold the union of both rankings' tops).
+const limitCss = limit ? ['activity', 'stars'].map((r) => `.projects:has(#rank-${r}:checked) .projects-list li:not([data-top-${r}]) { display: none; }`).join('\n') : '';
 const scopes = lists.map((l) => l.scope);
 const sorts = [
   { id: 'activity', label: 'Activity' },
@@ -51,13 +54,9 @@ const day = (iso: string) => fmt.format(new Date(iso));
 <div class:list={['projects', { wide: landing }]}>
   {!landing && (
     <header class="projects-head">
-      <h1>{heading}</h1>
+      <h1 class:list={{ 'sr-only': hideHeading }}>{heading}</h1>
     </header>
   )}
-
-  <slot name="hero" />
-
-  {landing && <h2 class="projects-all" id="all">{heading}</h2>}
 
   {spotlight && (
     <aside class="projects-spotlight stage" aria-label="Project spotlight" hidden>
@@ -65,6 +64,10 @@ const day = (iso: string) => fmt.format(new Date(iso));
       <div id="spotlight-body"></div>
     </aside>
   )}
+
+  <slot name="hero" />
+
+  {landing && <h2 class="projects-all" id="all">{heading}</h2>}
 
   <div class="projects-controls">
     {lists.length > 1 ? (
@@ -107,13 +110,13 @@ const day = (iso: string) => fmt.format(new Date(iso));
       </label>
     )}
   </div>
-  <style is:global set:html={[filterCss, emptyCss, categoryFilterCss, categoryEmptyCss].join('\n')} />
+  <style is:global set:html={[filterCss, emptyCss, categoryFilterCss, categoryEmptyCss, limitCss].join('\n')} />
   <p class="projects-empty" role="status">No projects in this scope match that language or category. Try the other scope or clear a filter.</p>
 
   {lists.map((l) => (
     <ol class={`projects-list projects-in-${l.scope.id}`} aria-label={`${l.scope.label} projects`}>
       {l.items.map(({ p, activity, stars }) => (
-        <li data-lang={langId(langOf(p.language))} data-category={p.category ?? ''} style={`--r-activity:${activity};--r-stars:${stars}`}>
+        <li data-top-activity={limit && activity <= limit ? '' : undefined} data-top-stars={limit && stars <= limit ? '' : undefined} data-lang={langId(langOf(p.language))} data-category={p.category ?? ''} style={`--r-activity:${activity};--r-stars:${stars}`}>
           {heldAwards(p).length > 0 && (
             <p class="projects-awards" aria-label="Awards">
               {heldAwards(p).map((a) => {

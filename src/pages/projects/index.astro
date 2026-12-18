@@ -11,16 +11,18 @@ import { listsFor } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore } from '../../lib/projects-store.ts';
 
 const store = openStore(undefined, { readOnly: true });
-const lists = listsFor(store, [
+const scoped = listsFor(store, [
   { id: 'community', label: 'Community' },
   { id: 'official', label: 'Official' },
 ]);
-// The categories with a page of their own, in the order of the list (developers first), each with its count.
-const counts = new Map<string, number>();
-for (const { p } of lists.flatMap((l) => l.items)) if (p.category) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
-const browse = CATEGORIES.filter((c) => c.listed && counts.has(c.id));
-const total = lists[0].items.length;
-const officialTotal = lists[1].items.length;
+// The page shows each ranking's top 20 (ADR-0076); the rest are on the category pages and the repositories' own pages.
+const TOP = 20;
+const lists = scoped.map((l) => ({ ...l, items: l.items.filter((i) => i.activity <= TOP || i.stars <= TOP) }));
+// The categories with a page of their own, in the order of the list (developers first), from every project, not only the top 20.
+const present = new Set(scoped.flatMap((l) => l.items).map(({ p }) => p.category));
+const browse = CATEGORIES.filter((c) => c.listed && present.has(c.id));
+const total = scoped[0].items.length;
+const officialTotal = scoped[1].items.length;
 const refreshed = fetchedAt(store);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
@@ -31,12 +33,12 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path="/projects/"
   noindex={!PROJECTS_LISTED}
 >
-  <ProjectsBrowser lists={lists} heading="Built with Relate">
+  <ProjectsBrowser lists={lists} heading="Built with Relate" hideHeading limit={TOP}>
     {browse.length > 0 && (
       <nav slot="hero" class="projects-browse" aria-label="Browse by category">
         <ul>
           {browse.map((c) => (
-            <li><a href={`/projects/${c.id}/`}><span class="projects-emoji" aria-hidden="true">{c.emoji}</span>{c.label}<span class="projects-browse-n">{counts.get(c.id)}</span></a></li>
+            <li><a href={`/projects/${c.id}/`}><span class="projects-emoji" aria-hidden="true">{c.emoji}</span>{c.label}</a></li>
           ))}
         </ul>
       </nav>
