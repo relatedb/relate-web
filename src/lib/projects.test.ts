@@ -314,3 +314,13 @@ test('cleanHomepage: a web address to link to; a bare domain gets https; the res
   assert.equal(cleanHomepage('example.com'), 'https://example.com/');
   for (const none of [null, undefined, '', '  ', 'not a url', 'ftp://example.com', 'localhost', 'https://github.com/o/r', 'javascript:alert(1)']) assert.equal(cleanHomepage(none), null, String(none));
 });
+
+test('the model never hides an entry in an event', () => {
+  const store = openStore(':memory:');
+  upsert(store, fixtures(), '2026-11-27');
+  store.conn.query("MATCH (p:Project {fullName: 'a/old-big'}) MERGE (e:Event {id: 'hackathon-26'}) MERGE (p)-[:PARTICIPATED_IN {url: 'u'}]->(e)");
+  applyVerdicts(store, [hide('a/old-big'), hide('b/new-mid')], '2026-11-28');
+  const shown = ranked(store, 'stars').map((p) => p.fullName);
+  assert.ok(shown.includes('a/old-big')); // an entry stays
+  assert.ok(!shown.includes('b/new-mid')); // anything else is hidden
+});

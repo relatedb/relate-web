@@ -112,7 +112,8 @@ console.log(`projects: ${projects.length - ownRepos.length} listed of ${raw.leng
 const summary: string[] = [...badgeSummary];
 const items = toReview(store);
 // The excerpt of each project to review: read this run, or read now (never read, or a review that failed before).
-const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && (known.get(n)?.key ?? null) !== null);
+const curatedSet = new Set(curatedNamesNow); // their READMEs are not read by the search step, so read now
+const unread = items.map((i) => i.fullName).filter((n) => !excerpts.has(n) && ((known.get(n)?.key ?? null) !== null || curatedSet.has(n)));
 for (const [n, r] of await fetchReadmes(unread, headers)) if (r.status === 'ok') excerpts.set(n, r.excerpt);
 for (const i of items) i.readme = excerpts.get(i.fullName) ?? '';
 const apiKey = process.env.ANTHROPIC_API_KEY;

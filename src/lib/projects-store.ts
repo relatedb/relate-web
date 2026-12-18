@@ -131,7 +131,7 @@ export function toReview(store: Store): ReviewItem[] {
 
 /**
  * Records verdicts, in one transaction. A project reviewed is no longer pending. `hide` hides it
- * (as the model) unless a person has set `override`; `ok` shows it again only if the model was
+ * (as the model) unless a person has set `override` or it is an entry in an event; `ok` shows it again only if the model was
  * what hid it, never when a person did.
  */
 export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): void {
@@ -141,7 +141,7 @@ export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): vo
       if (!cur) continue;
       let hidden = cur.hidden === true;
       let hiddenBy: string | null = cur.hiddenBy ?? null;
-      if (v.verdict === 'hide' && cur.override !== true && !hidden) {
+      if (v.verdict === 'hide' && cur.override !== true && cur.entered !== true && !hidden) {
         hidden = true;
         hiddenBy = 'model';
       } else if (v.verdict === 'ok' && hidden && hiddenBy === 'model') {
