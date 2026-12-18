@@ -6,6 +6,7 @@ import Base from '../../../layouts/Base.astro';
 import Crumbs from '../../../components/landing/Crumbs.astro';
 import LandingHero from '../../../components/landing/LandingHero.astro';
 import { CATEGORIES } from '../../../lib/projects.ts';
+import { OFFICIAL_BADGE } from '../../../lib/badges.ts';
 import { KIND_EMOJI, badgeOf, displayName, heldAwards, indexable, ownerOf, ownerPath, addLinkUrl, projectLinks, projectPath, shownCategories } from '../../../lib/project-page.ts';
 import { openStore, ranked } from '../../../lib/projects-store.ts';
 import type { LandingHero as Hero } from '../../../lib/landing.ts';
@@ -42,7 +43,7 @@ const hero: Hero = {
   ],
   actions: [],
   // What the project holds and is filed under are the hero's, as they are a card's and a row's.
-  badges: heldAwards(p).map((a) => { const b = badgeOf(p, a); return { src: b.src, alt: b.alt, href: b.href, compact: b.compact, label: b.label }; }),
+  badges: [...(p.source === 'official' ? [{ src: `${OFFICIAL_BADGE.path}.svg`, alt: `${OFFICIAL_BADGE.label}: ${OFFICIAL_BADGE.message}`, href: undefined, compact: `${OFFICIAL_BADGE.path}.compact.svg`, label: undefined }] : []), ...heldAwards(p).map((a) => { const b = badgeOf(p, a); return { src: b.src, alt: b.alt, href: b.href, compact: b.compact, label: b.label }; })],
   chips: shownCategories(p).map((t) => ({ label: categoryLabel.get(t) ?? t, emoji: categoryEmoji.get(t) })),
   // The repository first: the star can only be given there.
   github: { href: p.url, label: `${p.fullName} on GitHub` },
