@@ -1,0 +1,18 @@
+/* The stage (ADR-0080): the rounded card in the campaign green that opens a landing page and holds the
+   Spotlight on /projects/. The fill is the one fixed colour (--promo, ADR-0065), so the card re-scopes
+   the colour tokens to the pair that reads on it, in Day and in Night alike; everything inside, links,
+   chips, buttons and focus rings included, follows without a rule of its own. */
+.stage {
+  --ink: var(--on-promo);
+  --ink-muted: color-mix(in srgb, var(--on-promo) 74%, transparent);
+  --line: color-mix(in srgb, var(--on-promo) 22%, transparent);
+  --line-strong: color-mix(in srgb, var(--on-promo) 40%, transparent);
+  --surface-3: color-mix(in srgb, var(--on-promo) 10%, transparent);
+  --brand: var(--on-promo);
+  --brand-hover: color-mix(in srgb, var(--on-promo) 86%, transparent);
+  --on-brand: var(--promo);
+  color: var(--ink);
+  border: 0;
+  border-radius: 28px;
+  background: radial-gradient(120% 140% at 85% 15%, var(--promo-hi), transparent 62%), var(--promo);
+}

@@ -162,4 +162,5 @@ Copy `template.md`.
 | [0082](0082-setup-prompt-installs-in-reviewable-steps.md) | The setup prompt installs in reviewable steps and says what to do when one is refused | Proposed |
 | [0083](0083-cookiebot-is-the-consent-banner.md) | Cookiebot is the consent banner | Proposed |
 | [0084](0084-post-deploy-slack-announcement-handoff.md) | Dispatch upstream Slack release announcements after Cloudflare Pages deploys | Accepted |
+| [0085](0085-every-listed-project-has-a-page-and-github-is-one-click-away.md) | Every listed project has a page, and GitHub is one click from every place it is named | Proposed |
 | [0086](0086-theme-pages-and-one-word-theme-names.md) | Themes get pages of their own and one-word names | Proposed |

@@ -1,7 +1,7 @@
 {
   "format": 2,
   "element": "row-counts",
-  "hash": "e8fe1ece16a4660c2e1d1af859e47c40e27e036f125b248bb91e28e8d9ca09a0",
+  "hash": "29923fb76c99614e99cc688de491bb9ec121c0fdd81670281bc6868d72d5dda2",
   "inputs": [],
   "live": "the table adds the rows and milliseconds of each cell as it runs in your browser; one button counts the nodes in the page's database, and one tries a write on a read-only database, which the engine refuses.",
   "engine": true,
@@ -9,8 +9,8 @@
   "caption": "Rows each cell returned when the page was recorded",
   "svg": true,
   "svgSha256": {
-    "light": "9b628f60d3c29002c0f4ededd23c9c3b227cf06be42c92ed0112cb5ef23889be",
-    "dark": "37907e2102b5a093c4a24f54866540016d09831d6003d7a5e759793e70c5cc74"
+    "light": "c2ccac27c7dac46c594d7d976421483a393c73179f318a1915920fba0b47b150",
+    "dark": "248badee96f5dec8cbf2514edd451e1864f3cc4433814fd79e809f12dca3afd1"
   },
   "textSha256": "cd05fbeb20d154e8a0690d07bf38ac66442ac22e04c9a5f6887042e003abc8d0"
 }

@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { loadQuery, parseQuery, queryNames, runQuery } from './projects-queries.ts';
 import { applyVerdicts, badgeFlags, curatedNames, excludedNames, heldBadges, openStore, ranked, recordBadgeClaims, refreshCurated, toReview, upsert, type Store } from './projects-store.ts';
 import { runVerb, UsageError, type Args } from './projects-verbs.ts';
-import { winnersOf } from './projects-page.ts';
-import { select, type Project, type RawRepo } from './projects.ts';
+import { eventSections, heroSections, landingHero, winnersOf } from './projects-page.ts';
+import { AWARDS, CATEGORIES, THEMES, select, type Project, type RawRepo } from './projects.ts';
 
 const repo = (full_name: string): RawRepo => ({
   full_name,
@@ -121,6 +121,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'link-topics': { fullName: 'a/plain', topics: ['x'] },
   'link-fork': { fullName: 'c/added', fork: 'a/plain' },
   list: {},
+  participate: { fullName: 'a/plain', event: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' },
   'pin-themes-add': { fullName: 'a/plain', themes: ['media'] },
   'pin-themes-clear': { fullName: 'a/plain' },
   'ranked-activity': { official: false },
@@ -130,17 +131,20 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   'refresh-day': {},
   remove: { fullName: 'c/added' },
   'remove-fork': { fullName: 'u/framework' },
-  'schema-award': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
+  'schema-award': {}, 'schema-event': {}, 'schema-language': {}, 'schema-owner': {}, 'schema-project': {}, 'schema-theme': {}, 'schema-topic': {},
   'set-description': { fullName: 'c/added', description: 'd' },
+  'set-videos': { fullName: 'a/plain', videos: ['https://youtu.be/abc'] },
   'set-docs': { fullName: 'c/added', docsUrl: null },
   'set-kind': { fullName: 'a/plain', kind: 'tool' },
   'set-note': { fullName: 'c/added', note: null },
+  'set-publications': { fullName: 'a/plain', publications: ['https://example.com/post'] },
   'set-readme': { fullName: 'a/plain', key: null, at: '2026-12-01T00:00:00Z' },
   'set-summary': { fullName: 'a/plain', summary: null },
   show: { fullName: 'a/shown' },
   'theme-counts': {},
   'to-review': {},
   'touch-refresh': { at: '2026-12-02' },
+  unparticipate: { fullName: 'a/plain', event: 'hackathon-26' },
   unaward: { fullName: 'a/shown', award: 'hackathon-26-first' },
   'unlist-missing': { names: ['a/shown'] },
   unthemed: {},
@@ -279,33 +283,18 @@ test('award warns when the project is not shown, and a refresh leaves awards alo
   assert.deepEqual(ranked(store, 'stars').find((p) => p.fullName === 'a/shown')?.awards, ['hackathon-26-first']);
 });
 
-test('ranked takes a topic scope, matching any of the topics case-insensitively', async () => {
-  const store = openStore(':memory:');
-  const tagged = (n: string, topics: string[]) => ({ ...repo(n), topics });
-  upsert(store, select([tagged('a/x', ['relate', 'relate-neo4j-hackathon']), tagged('a/y', ['relate', 'Hackathon']), tagged('a/z', ['relate'])]), '2026-11-27');
-  applyVerdicts(store, ['a/x', 'a/y', 'a/z'].map((n) => ok(n)), '2026-11-27');
-  const names = (t?: string[]) => ranked(store, 'stars', 'community', t).map((p) => p.fullName).sort();
-  assert.deepEqual(names(), ['a/x', 'a/y', 'a/z']);
-  assert.deepEqual(names(['relate-neo4j-hackathon', 'relate-hackathon', 'hackathon']), ['a/x', 'a/y']);
-  assert.deepEqual(names(['nothing']), []);
-});
-
-test('ranked takes a creation window that also admits a project without a topic, by UTC day, ends included', async () => {
-  const store = openStore(':memory:');
-  const made = (n: string, created_at?: string, topics = ['relate']) => ({ ...repo(n), topics, created_at });
-  upsert(store, select([
-    made('a/tagged', '2026-09-01T00:00:00Z', ['relate', 'hackathon']),
-    made('a/first-day', '2026-11-11T00:00:00Z'),
-    made('a/last-day', '2026-12-12T23:59:59Z'),
-    made('a/before', '2026-11-10T23:59:59Z'),
-    made('a/after', '2026-12-13T00:00:00Z'),
-    made('a/unknown'),
-  ]), '2026-12-10');
-  applyVerdicts(store, ['a/tagged', 'a/first-day', 'a/last-day', 'a/before', 'a/after', 'a/unknown'].map((n) => ok(n)), '2026-12-10');
-  const window = { from: '2026-11-11', to: '2026-12-12' };
-  const names = (w?: typeof window) => ranked(store, 'stars', 'community', ['hackathon'], w).map((p) => p.fullName).sort();
-  assert.deepEqual(names(), ['a/tagged']);
-  assert.deepEqual(names(window), ['a/first-day', 'a/last-day', 'a/tagged']);
+test('ranked takes an event: only the projects recorded as taking part, whatever their tags and dates, and their entry address comes with them', async () => {
+  const store = await fixture();
+  assert.deepEqual(ranked(store, 'stars', 'community', 'hackathon-26').map((p) => p.fullName), []);
+  await verb(store, 'participate', 'a/shown', { rest: ['hackathon-26', 'https://relate.devpost.com/submissions/1-x'] });
+  await verb(store, 'participate', 'a/plain', { rest: ['hackathon-26'] });
+  const entries = ranked(store, 'stars', 'community', 'hackathon-26');
+  assert.deepEqual(entries.map((p) => [p.fullName, p.events]).sort(), [['a/plain', [{ id: 'hackathon-26', url: '' }]], ['a/shown', [{ id: 'hackathon-26', url: 'https://relate.devpost.com/submissions/1-x' }]]]);
+  assert.deepEqual(ranked(store, 'stars', 'community', 'another-event'), []);
+  await assert.rejects(verb(store, 'participate', 'a/shown', { rest: ['not-an-event'] }), /the event is one of/);
+  await verb(store, 'unparticipate', 'a/plain', { rest: ['hackathon-26'] });
+  assert.deepEqual(ranked(store, 'stars', 'community', 'hackathon-26').map((p) => p.fullName), ['a/shown']);
+  assert.equal(ranked(store, 'stars').find((p) => p.fullName === 'a/plain')?.events?.length, 0);
 });
 
 test('winnersOf places a project by its best award, once, whatever its topics', async () => {
@@ -315,6 +304,49 @@ test('winnersOf places a project by its best award, once, whatever its topics', 
   const w = winnersOf(ranked(store, 'stars'), 'hackathon-26');
   assert.deepEqual(w.map((x) => [x.p.fullName, x.held.map((d) => d.rank)]), [['a/shown', [1, 3]], ['a/plain', [2]]]);
   assert.deepEqual(winnersOf(ranked(store, 'stars'), 'another-event'), []);
+});
+
+test('heroSections: the places, then each named award, the honorable mentions under their headings, each project once', async () => {
+  const store = await fixture(); // a/shown holds first place: take it away so it joins the honorable mentions
+  await verb(store, 'unaward', 'a/shown', { rest: ['hackathon-26-first'] });
+  await verb(store, 'award', 'a/shown', { rest: ['hackathon-26-honorable-memory'] });
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-community-choice'] });
+  const sections = heroSections(winnersOf(ranked(store, 'stars'), 'hackathon-26'), 'hackathon-26');
+  assert.deepEqual(sections.map((s) => [s.title, s.groups.map((g) => [g.label, g.items.map((i) => i.p.fullName)])]), [
+    ['Community choice', [[undefined, ['a/plain']]]],
+    ['Honorable mentions', [['Agent memory', ['a/shown']]]],
+  ]);
+});
+
+test('eventSections: the places are the podium, a few of one award a rail, many a grid; landingHero counts and never types', async () => {
+  const store = await fixture();
+  await verb(store, 'award', 'a/plain', { rest: ['hackathon-26-community-choice'] });
+  const sections = heroSections(winnersOf(ranked(store, 'stars'), 'hackathon-26'), 'hackathon-26');
+  const landing = eventSections(sections, 'hackathon-26', 'Relate Hackathon 2026');
+  assert.deepEqual(landing.map((s) => [s.id, s.layout]), [['winners', 'podium'], ['community-choice', 'rail']]);
+  const first = landing[0].groups[0].cards[0];
+  assert.equal(first.tone, 'brand');
+  assert.match(first.badge!.src, /\.compact\.svg$/);
+  assert.deepEqual(landing[1].groups[0].cards.map((c) => c.tone), ['success']);
+  const category = { id: 'e', label: 'E', description: 'd', topics: [], event: 'hackathon-26', listed: false };
+  assert.equal(landingHero(category, { awards: 0, projects: 5 }), undefined);
+  const hero = landingHero(category, { awards: 3, projects: 1200 })!;
+  assert.deepEqual(hero.stats, [{ value: '1,200', label: 'projects' }, { value: '3', label: 'awards' }]);
+  assert.equal(hero.lede, 'd');
+});
+
+test('the emoji the event page draws are in the emoji font (scripts/emoji-font/emoji.txt)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const inFont = new Set([...readFileSync('scripts/emoji-font/emoji.txt', 'utf8').split('\n').filter((l) => !l.trimStart().startsWith('#')).join('')].filter((c) => c.trim()));
+  const { KIND_EMOJI, PAGE_EMOJI } = await import('./project-page.ts');
+  const used = [...THEMES.map((t) => t.emoji), ...Object.values(KIND_EMOJI), ...Object.values(PAGE_EMOJI), ...AWARDS.flatMap((d) => (d.emoji ? [d.emoji] : [])), ...CATEGORIES.flatMap((c) => (c.landing?.emoji ? [c.landing.emoji] : []))];
+  for (const e of used) for (const ch of e) assert.ok(ch === '\uFE0F' || inFont.has(ch), `${e} is not in emoji.txt: add it and run scripts/emoji-font/build.sh`);
+});
+
+test('every award has an id of its event, and a ranked place a rank', () => {
+  for (const d of AWARDS) assert.ok(d.id.startsWith(d.event + '-'), d.id);
+  assert.equal(new Set(AWARDS.map((d) => d.id)).size, AWARDS.length);
+  assert.deepEqual(AWARDS.filter((d) => d.rank).map((d) => d.rank), [1, 2, 3]);
 });
 
 test('scanBadges reads plain, encoded and mixed-case badge addresses, once each', () => {
@@ -357,9 +389,13 @@ test('badges: the address is lowercase, the SVG and JSON carry the words, and he
   assert.equal(badgePath('hackathon-26-first', 'Acme/Tool.X'), '/badges/hackathon-26-first/acme/tool.x');
   const { label, message } = badgeText({ title: 'First place', rank: 1 }, 'Relate Hackathon 2026');
   assert.equal(message, '1st place');
-  const svg = badgeSvg(label, '<&>', 'gold');
-  assert.match(badgeSvg(label, message, 'gold', true, '1st'), /<circle[^>]*>.*>1st</s);
-  assert.doesNotMatch(badgeSvg(label, message, 'gold'), /<circle/);
+  const svg = badgeSvg(label, '<&>', 'gold', 'medal-1');
+  const compact = badgeSvg(label, message, 'gold', 'medal-1', true);
+  assert.equal((compact.match(/<circle/g) ?? []).length, 3); // the event's node, the award's, and the disc under the emoji
+  assert.doesNotMatch(compact, /<text/); // icon-only: the words are in the title and the aria-label
+  assert.match(compact, /aria-label="Relate Hackathon 2026: 1st place"/);
+  assert.match(badgeSvg(label, message, 'gold', 'medal-1'), />1st place</);
+  assert.match(svg, /Twemoji/); // the emoji artwork is credited in every file
   assert.doesNotMatch(svg, /<text[^>]*>Relate Hackathon/); // the glyph stands for the word
   assert.match(svg, /aria-label="Relate Hackathon 2026: &lt;&amp;&gt;"/);
   assert.deepEqual(badgeJson(label, message, 'gold'), { schemaVersion: 1, label, message, color: 'EF9F27', labelColor: '444441' });

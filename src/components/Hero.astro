@@ -5,8 +5,12 @@
 // every copy-for-agent button shares (setupPrompt, ADR-0060).
 import { HERO_MASCOT } from '../lib/home/brand-art.ts';
 import { HERO, installTabs, setupPrompt, type InstallTab } from '../lib/home/content.ts';
+import { CATEGORIES } from '../lib/projects.ts';
 import engine from '../content/docs/_data/engine.json';
+import '../styles/stage.css';
 
+// The banner's figures are the hackathon page's, the organisers' own (typed once, on the category): the builders and the projects submitted on Devpost.
+const hackathon = CATEGORIES.find((c) => c.event === 'hackathon-26')!;
 const version = `v${engine.version}`;
 const PROMPT = setupPrompt();
 // The tabs are data the page's markdown twin reads too (src/lib/home/content.ts, ADR-0069).
@@ -16,16 +20,16 @@ const first = tabs[0];
 <section class="hero" aria-labelledby="h-hero" data-hero data-version={version} data-tabs={JSON.stringify(tabs)} data-prompt={PROMPT}>
   <div class="hero-in">
     <!-- The hackathon banner (ADR-0065): one campaign surface, the same fill in both themes.
-         Entries closed December 11: it now sends visitors to the entries while the judging runs,
-         and comes down when the winners are announced. -->
-    <aside class="hbanner" aria-label="Hackathon">
-      <img class="hb-img" src="/img/11-archie-relate-laptop.webp" alt="" width="640" height="640" decoding="async" />
+         The winners are announced: it now sends visitors to them at /projects/hackathon-26/ and
+         comes down some weeks after the announcement. -->
+    <aside class="hbanner stage" aria-label="Hackathon">
       <div class="hb-copy">
-        <p class="hb-kicker">Who will win a Mac Studio?</p>
-        <p class="hb-text">The Relate by Neo4j Hackathon has closed for entries, and the judges are at work. See what people built with Relate.</p>
-        <p class="hb-text">Show some love by sprinkling GitHub Stars on the projects you like!</p>
-        <a class="hb-join" href="/projects/hackathon-26/">See the entries<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+        <p class="hb-kicker">Relate Hackathon Winners!</p>
+        <a class="hb-join" href="/projects/hackathon-26/">Meet the winners<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+        <p class="hb-text">{(hackathon.participants ?? 0).toLocaleString('en-US')} builders from around the world made {(hackathon.submissions ?? 0).toLocaleString('en-US')} projects in the Relate Hackathon: on phones, in browsers, behind MCP servers and inside agent workflows.</p>
+        <p class="hb-text">Meet the winners, and see everything the community built.</p>
       </div>
+      <a class="hb-prizes" href="/projects/hackathon-26/"><img src="/img/12-prizes-top-three.webp" alt="The prizes for the top three places: three Apple desktop computers, the first with Archie peeking over its top." width="2000" height="667" loading="lazy" decoding="async" /></a>
     </aside>
 
     <h1 id="h-hero">{HERO.name} <span class="hh-t" aria-hidden="true"><Fragment set:html={HERO_MASCOT} /></span><span class="hh-sub">{HERO.headline}</span></h1>
@@ -62,29 +66,31 @@ const first = tabs[0];
   .hero { position: relative; padding: 72px 24px 56px; text-align: center; overflow: hidden; }
   .hero-in { position: relative; max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
 
-  /* The hackathon banner: the image above the copy on narrow screens, beside it from 720px. */
+  /* The hackathon banner, a stage (stage.css): the headline with the link to the winners in its corner
+     (the Spotlight's "Show another" is the same pill), the copy, then the prizes. */
   .hbanner {
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-    width: 100%; margin: 0 0 40px; padding: 16px 18px 18px;
-    background: var(--promo); color: var(--on-promo);
-    border-radius: 12px; text-align: left;
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+    width: 100%; margin: 0 0 40px; padding: 22px 20px 24px;
+    text-align: left;   /* fill, colours and corners: the shared stage (stage.css, ADR-0080) */
   }
-  .hb-img { flex: none; width: 144px; height: auto; }
-  .hb-copy { min-width: 0; }
-  .hb-kicker { margin: 0; font: 500 clamp(22px, 2.6vw, 30px) / 1.1 var(--font); letter-spacing: -.03em; }
-  .hb-text { margin: 6px 0 0; font-size: 15px; line-height: 22px; }
+  .hb-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 16px; min-width: 0; }
+  .hb-prizes { display: block; flex: none; margin-top: 28px; border-radius: 12px; }
+  .hb-prizes img { display: block; width: 100%; height: auto; }
+  .hb-prizes:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+  .hb-kicker { grid-column: 1; margin: 0; font: 500 clamp(26px, 3vw, 36px) / 1.15 var(--font); letter-spacing: -.03em; }
+  .hb-text { grid-column: 1 / -1; margin: 16px 0 0; font-size: 17px; line-height: 27px; max-width: 62ch; }
+  .hb-kicker + .hb-join + .hb-text { margin-top: 14px; }
   .hb-join {
-    display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-top: 12px; padding: 0 14px 0 16px;
-    border-radius: 999px; background: var(--on-promo); color: var(--promo);
-    font: 500 14px/1 var(--font); text-decoration: none; transition: opacity .15s;
+    grid-column: 2; grid-row: 1; align-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px;
+    border: 1px solid var(--line); border-radius: 999px; color: var(--ink-muted);
+    font: 500 12px/18px var(--mono); letter-spacing: .02em; text-decoration: none; white-space: nowrap;
   }
-  .hb-join:hover { opacity: .86; }
-  .hb-join:focus-visible { outline-color: var(--on-promo); }
+  .hb-join:hover { color: var(--ink); }
+  .hb-join:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .hb-join svg { flex: none; transition: transform .15s; }
   .hb-join:hover svg { transform: translateX(2px); }
   @media (min-width: 720px) {
-    .hbanner { flex-direction: row-reverse; align-items: center; gap: 24px; padding: 16px 24px; }
-    .hb-img { width: 164px; }   /* 164 + 16 + 16 of padding: the banner's 196px */
+    .hbanner { padding: 32px 40px 36px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hb-join svg { transition: none; }

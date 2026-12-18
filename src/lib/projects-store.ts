@@ -5,7 +5,7 @@
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
 //              reviewedReadmeKey?, themed?, themeOverride?, excluded?, excludedReason?,
-//              source?, kind?, note?, docsUrl?})
+//              source?, kind?, note?, docsUrl?, homepage?, videos?, publications?})
 //     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
 //     -[:WRITTEN_IN]->(:Language {name})
@@ -33,6 +33,8 @@
 // last push read from GitHub directly (`refreshCurated`); if the search also finds it, the curated record wins.
 // `kind` is integration, tool or app (none: an app), set by a person.
 //
+//   (:Project)-[:PARTICIPATED_IN {url}]->(:Event {id})   an entry in an event, with the address of its page there (ADR-0085); a person's
+//   decision (`npm run projects -- participate`, or `devpost` from an export), never deduced from a tag or a date.
 //   (:Project)-[:AWARDED]->(:Award {id, event, title, rank?})   written by `npm run projects -- award`
 //   only (ADR-0080); the refresh and the review never create, change or remove one.
 //
@@ -67,7 +69,7 @@ export function openStore(uri: string = STORE_DIR, options: { readOnly?: boolean
   return { db, conn: db.connect() };
 }
 
-const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-theme', 'schema-award'];
+const SCHEMA = ['schema-project', 'schema-owner', 'schema-language', 'schema-topic', 'schema-theme', 'schema-award', 'schema-event'];
 
 export const contentKey = (p: Pick<Project, 'fullName' | 'description' | 'topics'>): string =>
   createHash('sha256').update(JSON.stringify([p.fullName, p.description, p.topics ?? []])).digest('hex').slice(0, 16);
@@ -94,7 +96,7 @@ export function upsert(store: Store, all: Project[], fetchedAt: string): void {
       // The project's own repositories are not screened by the model.
       const pending = !p.official && (!was || was.pending || (was.reviewedKey !== null && was.reviewedKey !== key));
       const fullName = p.fullName;
-      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
+      run('upsert-project', { fullName, url: p.url, description: p.description, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, homepage: p.homepage ?? null, key, pending, source: p.official ? 'official' : 'discovered' });
       if (p.readme) run('set-readme', { fullName, key: p.readme.key, at: p.readme.pushedAt });
       run('link-owner', { fullName, owner });
       if (p.language) run('link-language', { fullName, language: p.language });
@@ -168,23 +170,20 @@ export type Scope = 'community' | 'official';
 
 /**
  * The listed, not hidden projects of a scope (the community's by default) in the order of a ranking.
- * With `topics`, only those that carry any of them (a category selected by topic, ADR-0080), or, with
- * `created`, were created in that window of days.
+ * With `event`, only those that took part in it (an explicit `PARTICIPATED_IN` edge, ADR-0085).
  */
-export function ranked(store: Store, by: Ranking, scope: Scope = 'community', topics?: string[], created?: { from: string; to: string }): Project[] {
+export function ranked(store: Store, by: Ranking, scope: Scope = 'community', event?: string): Project[] {
   const rows = runQuery(store, `ranked-${by}`, { official: scope === 'official' });
-  const want = topics && new Set(topics.map((t) => t.toLowerCase()));
-  // Created within the window's UTC days, both ends included: an ISO timestamp compares with a day as text.
-  const inWindow = (at: unknown) => !!created && typeof at === 'string' && at.slice(0, 10) >= created.from && at.slice(0, 10) <= created.to;
   return rows
-    .filter((p) => !want || ((p.topics as string[] | null) ?? []).some((t) => want.has(t.toLowerCase())) || inWindow(p.createdAt))
-    .map(({ forkFullName, forkUrl, ...p }) => ({
+    .map(({ forkFullName, forkUrl, eventIds, eventUrls, ...p }) => ({
       ...p,
       themes: ((p.themes as string[] | null) ?? []).slice().sort(),
       topics: ((p.topics as string[] | null) ?? []).slice().sort(),
       awards: ((p.awards as string[] | null) ?? []).slice().sort(),
+      events: ((eventIds as string[] | null) ?? []).map((id, i) => ({ id, url: ((eventUrls as string[] | null) ?? [])[i] ?? '' })),
       fork: forkFullName ? { fullName: forkFullName, url: forkUrl } : null,
-    })) as Project[];
+    }))
+    .filter((p) => !event || p.events.some((e) => e.id === event)) as Project[];
 }
 
 /** The curated repositories, a pair's fork included. */
@@ -200,7 +199,7 @@ export function refreshCurated(store: Store, found: Project[]): void {
   transaction(store, (run) => {
     for (const p of found) {
       const fullName = p.fullName;
-      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null });
+      run('refresh-curated', { fullName, stars: p.stars, pushedAt: p.pushedAt, createdAt: p.createdAt ?? null, homepage: p.homepage ?? null });
       if (p.language) run('link-language', { fullName, language: p.language });
       if (p.topics?.length) run('link-topics', { fullName, topics: p.topics });
     }

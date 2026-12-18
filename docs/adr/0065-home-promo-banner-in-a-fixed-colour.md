@@ -82,3 +82,4 @@ action.
 ## Later references
 
 - 2026-12-15: entries closed on December 11, so the banner no longer invites a submission. It now asks who will win the prize, says the judging is under way, asks for GitHub stars on the entries, and links to the event's entries at `/projects/hackathon-26/` (ADR-0080), and comes down when the winners are announced rather than at the deadline.
+- 2026-12-17: the winners are announced, so the banner celebrates the community (its size and the breadth of what it built) and links to the winners at `/projects/hackathon-26/` (ADR-0080) under "Meet the winners"; it still asks for GitHub stars, and comes down some weeks after the announcement.

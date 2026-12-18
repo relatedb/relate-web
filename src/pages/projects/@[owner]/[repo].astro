@@ -1,0 +1,96 @@
+---
+// /projects/@<owner>/<repo>/ (ADR-0085): one project's page, built from the store with the site, in the
+// landing template (ADR-0080). GitHub is the first button and the last line: the page adds to the
+// repository and never stands in front of it. Lowercase paths; the repository's own spelling is shown.
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/landing/Crumbs.astro';
+import LandingHero from '../../../components/landing/LandingHero.astro';
+import { THEMES } from '../../../lib/projects.ts';
+import { KIND_EMOJI, badgeOf, displayName, heldAwards, indexable, ownerOf, ownerPath, addLinkUrl, projectLinks, projectPath, shownThemes } from '../../../lib/project-page.ts';
+import { openStore, ranked } from '../../../lib/projects-store.ts';
+import type { LandingHero as Hero } from '../../../lib/landing.ts';
+
+export function getStaticPaths() {
+  const store = openStore(undefined, { readOnly: true });
+  const everyone = [...ranked(store, 'stars', 'community'), ...ranked(store, 'stars', 'official')];
+  return everyone.map((p) => {
+    const [, , at, repo] = projectPath(p.fullName).split('/'); // the route's own "@" is not part of the parameter
+    const owner = at.slice(1);
+    return { params: { owner, repo }, props: { p } };
+  });
+}
+
+const { p } = Astro.props;
+const named = displayName(p);
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
+const themeEmoji = new Map<string, string>(THEMES.map((t) => [t.id, t.emoji]));
+// An application needs no label; the others say how they relate.
+const kindLabel = p.kind === 'integration' ? 'Integration' : p.kind === 'tool' ? 'Tool' : undefined;
+const links = projectLinks(p);
+
+const hero: Hero = {
+  // The repository's full name stays in view, under the project's own name.
+  kicker: kindLabel ? `${p.fullName} · ${kindLabel}` : p.fullName,
+  emoji: KIND_EMOJI[p.kind ?? 'app'],
+  title: named.name,
+  lede: named.blurb || 'A project built with relate.',
+  stats: [
+    ...(p.stars > 0 ? [{ value: p.stars.toLocaleString('en-US'), label: p.stars === 1 ? 'star' : 'stars' }] : []),
+    ...(p.language ? [{ value: p.language, label: 'language' }] : []),
+    { value: fmt.format(new Date(p.pushedAt)), label: 'last push' },
+  ],
+  actions: [],
+  // What the project holds and is filed under are the hero's, as they are a card's and a row's.
+  badges: heldAwards(p).map((a) => { const b = badgeOf(p, a); return { src: b.src, alt: b.alt, href: b.href, compact: b.compact, label: b.label }; }),
+  chips: shownThemes(p).map((t) => ({ label: themeLabel.get(t) ?? t, emoji: themeEmoji.get(t) })),
+  // The repository first: the star can only be given there.
+  github: { href: p.url, label: `${p.fullName} on GitHub` },
+};
+
+---
+<Base
+  title={`${named.name} (${p.fullName}): a project built with relate`}
+  description={`${p.description || p.summary || p.fullName}`.slice(0, 200)}
+  path={projectPath(p.fullName)}
+  noindex={!indexable(p)}
+>
+  <div class="projects wide">
+    <Crumbs trail={[{ label: 'Projects', href: '/projects/' }, { label: `@${ownerOf(p.fullName)}`, href: ownerPath(ownerOf(p.fullName)) }, { label: named.name }]} />
+    <LandingHero hero={hero} />
+
+    {(
+      <section class="lp-section" aria-labelledby="lp-links">
+        <header class="lp-section-head"><h2 id="lp-links"><span class="lp-emoji" aria-hidden="true">🔗</span>Elsewhere</h2></header>
+        <ul class="lp-links">
+          {links.map((l) => (
+            <li>
+              <a href={l.href} rel="noopener">
+                <span class="lp-link-icon" aria-hidden="true">
+                  {l.icon === 'youtube' && <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>}
+                  {l.icon === 'play' && <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 14.5v-9l7 4.5-7 4.5z"/></svg>}
+                  {l.icon === 'devpost' && <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h6.2C17.4 3 21 6.6 21 12s-3.600 9-8.800 9H6V3zm3 3v12h3.200c3.400 0 5.600-2.200 5.600-6S15.600 6 12.200 6H9z"/></svg>}
+                  {l.icon === 'link' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>}
+                  {l.icon === 'read' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>}
+                </span>
+                <span class="lp-link-text"><b>{l.label}</b><small>{l.host}</small></span>
+              </a>
+            </li>
+          ))}
+          <li class="lp-links-add">
+            <a href={addLinkUrl(p.fullName)} rel="noopener">
+              <span class="lp-link-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="lp-link-text"><b>Add a link</b><small>tell us on GitHub</small></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    )}
+
+    <p class="lp-note">
+      This page is generated from GitHub and a screen by a model; the project belongs to its author and is not reviewed or endorsed.
+      Something wrong? <a href="https://github.com/relatedb/relate-web/issues">Open an issue</a>.{' '}
+      <a href={p.url} rel="noopener">{p.fullName} on GitHub ↗</a>
+    </p>
+  </div>
+</Base>

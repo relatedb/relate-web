@@ -5,9 +5,10 @@
 // are left out of the list. Not linked from the site and not indexed until the category is `listed`.
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
-import { CATEGORIES, THEMES } from '../../lib/projects.ts';
-import { badgePath, badgeText, embedMarkdown } from '../../lib/badges.ts';
-import { listsFor, winnersOf } from '../../lib/projects-page.ts';
+import { CATEGORIES } from '../../lib/projects.ts';
+import LandingHero from '../../components/landing/LandingHero.astro';
+import LandingSection from '../../components/landing/LandingSection.astro';
+import { eventSections, heroSections, landingHero, listsFor, winnersOf } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 
 export function getStaticPaths() {
@@ -16,13 +17,16 @@ export function getStaticPaths() {
 
 const { category } = Astro.props;
 const store = openStore(undefined, { readOnly: true });
-const members = ranked(store, 'stars', 'community', category.topics, category.created);
-// A winner is shown whether or not it carries the event's topic: the topic is recommended, not required, of an entry.
+const members = ranked(store, 'stars', 'community', category.event);
+// A winner is shown whether or not it is recorded as an entry, so a prize is never lost to a missing edge.
 const everyone = ranked(store, 'stars', 'community');
-const winners = category.event ? winnersOf(everyone, category.event) : [];
-const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.topics, new Set(winners.map((w) => w.p.fullName)), category.created);
+const winners = winnersOf(everyone, category.event);
+const sections = heroSections(winners, category.event);
+// A category with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
+const hero = landingHero(category, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: members.length });
+const landing = hero ? eventSections(sections, category.event, category.label) : [];
+const lists = listsFor(store, [{ id: 'community', label: 'Projects' }], category.event, new Set(winners.map((w) => w.p.fullName)));
 const total = members.length;
-const themeLabel = new Map<string, string>(THEMES.map((t) => [t.id, t.label]));
 const refreshed = fetchedAt(store);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
@@ -33,47 +37,10 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path={`/projects/${category.id}/`}
   noindex={!category.listed}
 >
-  <ProjectsBrowser lists={lists} heading={category.label} spotlight={false}>
+  <ProjectsBrowser lists={lists} heading={hero ? 'Every project' : category.label} spotlight={false} landing={!!hero}>
     <div slot="hero">
-      {winners.length > 0 && (
-        <section class="projects-hero" aria-label="Winners">
-          <h2>Winners</h2>
-          <ol>
-            {winners.map(({ p, held }) => (
-              <li>
-                <p class="projects-awards" aria-label="Awards">
-                  {held.map((d) => <span class="projects-award" data-rank={d.rank}>{d.title}</span>)}
-                </p>
-                <h3><a href={p.url} rel="noopener">{p.fullName}</a></h3>
-                <details class="projects-embed">
-                  <summary>Badge for the README</summary>
-                  {held.map((d) => (
-                    <>
-                      <p class="projects-embed-img">
-                        <img src={`${badgePath(d.id, p.fullName)}.svg`} alt={`${badgeText(d, category.label).label}: ${badgeText(d, category.label).message}`} height="28" />
-                        <img src={`${badgePath(d.id, p.fullName)}.compact.svg`} alt="" height="28" />
-                      </p>
-                      <pre><code>{embedMarkdown(d, category.label, p.fullName, `/projects/${category.id}/`)}</code></pre>
-                      <pre><code>{embedMarkdown(d, category.label, p.fullName, `/projects/${category.id}/`, true)}</code></pre>
-                    </>
-                  ))}
-                </details>
-                {(p.description || p.summary) && <p class="projects-desc">{p.description || p.summary}</p>}
-                {p.themes && p.themes.length > 0 && (
-                  <p class="projects-themes" aria-label="Themes">
-                    {p.themes.map((t) => <span class="projects-chip" data-theme={t}>{themeLabel.get(t) ?? t}</span>)}
-                  </p>
-                )}
-                <p class="projects-meta">
-                  <span>{p.stars.toLocaleString('en-US')} {p.stars === 1 ? 'star' : 'stars'}</span>
-                  {p.language && <span>{p.language}</span>}
-                  <span>Updated <time datetime={p.pushedAt}>{day(p.pushedAt)}</time></span>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      {hero && <LandingHero hero={hero} />}
+      {hero && landing.map((section) => <LandingSection section={section} />)}
       {category.about && (
         <section class="projects-about" aria-label="About">
           <h2>About</h2>
@@ -83,9 +50,9 @@ const day = (iso: string) => fmt.format(new Date(iso));
       )}
     </div>
     <p slot="foot" class="projects-foot">
-      <span>{total} projects</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
-      A project is listed here when its repository is tagged{' '}<code>relate</code> and{' '}{category.topics.map((t, i) => <>{i > 0 && (i === category.topics.length - 1 ? ' or ' : ', ')}<code>{t}</code></>)};
-      it is screened automatically and not otherwise reviewed or endorsed, and each is owned by its author.
+      <span>{total} repositories</span>{refreshed && <>, from GitHub on{' '}<time datetime={refreshed}>{day(refreshed)}</time></>}.
+      A project is listed here when it was entered in {category.label}.
+      Each is screened automatically, not otherwise reviewed or endorsed, and owned by its author.
       A project that should not be listed can be reported in an{' '}
       <a href="https://github.com/relatedb/relate-web/issues">issue</a>.
     </p>

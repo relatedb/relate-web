@@ -50,13 +50,14 @@
 @media (max-width: 560px) { .projects-list li { padding-left: 34px; } .projects-list li::before { width: 22px; } }
 
 /* The spotlight: one random community project above the lists (filled by script, hidden without it). */
-.projects-spotlight { margin: 28px 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, transparent); }
+/* The Spotlight is a stage (stage.css), as a landing page's hero is. */
+.projects-spotlight { margin: 28px 0 0; padding: clamp(22px, 3.5vw, 36px); }
 .projects-spotlight[hidden] { display: none; }
-.projects-spotlight-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.projects-spotlight-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; font: 500 12px/18px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
 .projects-spotlight-head button { padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-muted); font: inherit; text-transform: none; letter-spacing: .02em; cursor: pointer; }
 .projects-spotlight-head button:hover { color: var(--ink); }
 .projects-spotlight-head button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.projects-spotlight h3 { margin: 0; font: 500 19px/1.3 var(--font); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.projects-spotlight h3 { margin: 0; font: 500 clamp(22px, 2.6vw, 30px) / 1.15 var(--font); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .projects-spotlight h3 a { text-decoration: none; }
 
 /* Theme chips: plain labels without script, filter buttons with it. */
@@ -66,22 +67,29 @@
 .projects-chips-live .projects-chip:hover { color: var(--ink); border-color: var(--ink-muted); }
 .projects-chips-live .projects-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-/* Awards (ADR-0080): a badge on a project wherever it is listed, and the hero of an event's winners. */
-.projects-awards { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
-.projects-award { padding: 2px 10px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font: 600 12px/18px var(--mono); letter-spacing: .02em; }
+/* Awards (ADR-0080): a badge on a project wherever it is listed. The hero of an event's winners is the landing template (landing.css). */
+.projects-awards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
+.projects-award { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-muted); text-decoration: none; }
+.projects-award img { display: block; height: 26px; width: auto; }
+.projects-award-label { font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+a.projects-award:hover .projects-award-label { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+a.projects-award:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+.projects-sub { margin: 4px 0 0; font: 400 12px/18px var(--mono); color: var(--ink-muted); overflow-wrap: anywhere; }
+a.projects-award:hover { filter: brightness(1.1); text-decoration: underline; text-underline-offset: 3px; }
 .projects-award:not([data-rank]) { background: transparent; color: var(--ink); border: 1px solid var(--brand); }
-.projects-hero { margin: 0 0 32px; padding: 20px 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.projects-about { margin: 28px 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, transparent); }
+.projects-about { margin: 28px 0 56px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, transparent); }
 .projects-about h2 { margin: 0 0 10px; font: 500 12px/18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
 .projects-about p { margin: 6px 0 0; line-height: 24px; }
-.projects-hero h2 { margin: 0 0 4px; font-size: 20px; line-height: 28px; }
-.projects-hero ol { list-style: none; margin: 0; padding: 0; }
-.projects-hero li { padding: 16px 0 20px; }
-.projects-hero li + li { border-top: 1px solid var(--line); }
-.projects-hero h3 { margin: 8px 0 0; font-size: 18px; line-height: 26px; overflow-wrap: anywhere; }
 
-.projects-embed { margin: 0.4rem 0; font-size: 0.85rem; }
-.projects-embed summary { cursor: pointer; }
-.projects-embed pre { margin: 0.3rem 0 0.6rem; overflow-x: auto; }
+/* A landing page (ADR-0080): the template runs wide above, the list below keeps its reading width. */
+.projects.wide { max-width: 1080px; }
+.projects.wide :is(.projects-controls, .projects-list, .projects-empty, .projects-foot, .projects-about, .projects-all) { max-width: 760px; margin-inline: auto; }
+.projects-all { margin: 0; padding-top: 8px; font: 500 clamp(24px, 3vw, 34px) / 1.15 var(--font); letter-spacing: -.03em; color: var(--ink); scroll-margin-top: 80px; }
 
-.projects-embed-img { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.4rem 0 0; }
+/* The GitHub mark at the end of a row's facts (ADR-0085): the name goes to the project's page, this to the repository. */
+.projects-gh { display: inline-flex; align-items: center; color: var(--ink); }
+.projects-gh:hover { opacity: .7; }
+.projects-gh:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+
+/* An emoji before a theme's name on a chip (the site's emoji font): decorative. */
+.projects-emoji { margin-right: .35em; font-style: normal; }
