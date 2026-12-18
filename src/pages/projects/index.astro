@@ -7,23 +7,19 @@
 import Base from '../../layouts/Base.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, PROJECTS_LISTED } from '../../lib/projects.ts';
-import { listsFor } from '../../lib/projects-page.ts';
+import { itemsFor } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore } from '../../lib/projects-store.ts';
 
 const store = openStore(undefined, { readOnly: true });
-// One list: the community's projects and the project's own repositories (all filed under Relate) together, ranked as one.
-const both = listsFor(store, [{ id: 'community', label: 'Community' }, { id: 'official', label: 'Official' }]);
-const everyone = both.flatMap((l) => l.items.map((i) => i.p));
-const byActivity = [...everyone].sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || a.fullName.localeCompare(b.fullName));
-const starRank = new Map([...everyone].sort((a, b) => b.stars - a.stars || a.fullName.localeCompare(b.fullName)).map((p, i) => [p.fullName, i + 1]));
-const scoped = [{ scope: { id: 'community' as const, label: 'Projects' }, items: byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName)! })) }];
+// One list: the community's projects and the project's own repositories (all filed under Relate), ranked as one.
+const all = itemsFor(store);
 // The page shows each ranking's top 20 (ADR-0076); the rest are on the category pages and the repositories' own pages.
 const TOP = 20;
-const lists = scoped.map((l) => ({ ...l, items: l.items.filter((i) => i.activity <= TOP || i.stars <= TOP) }));
+const items = all.filter((i) => i.activity <= TOP || i.stars <= TOP);
 // The categories with a page of their own, in the order of the list (developers first), from every project, not only the top 20.
-const present = new Set(scoped.flatMap((l) => l.items).map(({ p }) => p.category));
+const present = new Set(all.map(({ p }) => p.category));
 const browse = CATEGORIES.filter((c) => c.listed && present.has(c.id));
-const total = scoped[0].items.length;
+const total = all.length;
 const refreshed = fetchedAt(store);
 const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const day = (iso: string) => fmt.format(new Date(iso));
@@ -34,7 +30,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
   path="/projects/"
   noindex={!PROJECTS_LISTED}
 >
-  <ProjectsBrowser lists={lists} heading="Built with Relate" hideHeading categoryFilter={false} limit={TOP}>
+  <ProjectsBrowser items={items} heading="Built with Relate" hideHeading categoryFilter={false} limit={TOP}>
     {browse.length > 0 && (
       <nav slot="hero" class="projects-browse" aria-label="Browse by category">
         <ul>

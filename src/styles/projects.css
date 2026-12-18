@@ -13,9 +13,7 @@
 .projects-switch label:hover { color: var(--ink); }
 .projects-switch input:checked + label { background: var(--surface-3); color: var(--ink); }
 .projects-switch input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
-.projects:has(#scope-community:checked) .projects-in-official,
-.projects:has(#scope-official:checked) .projects-in-community { display: none; }
-/* One list per scope: the ranking switch reorders its items (flex order) and numbers them from the same property. */
+/* One list: the ranking switch reorders its items (flex order) and numbers them from the same property. */
 .projects-list li { order: var(--r-activity); counter-set: rank var(--r-activity); }
 .projects:has(#rank-stars:checked) .projects-list li { order: var(--r-stars); counter-set: rank var(--r-stars); }
 /* A language or category filter leaves gaps in the positions, so the numbers give way to the order alone. */
@@ -44,8 +42,6 @@
 .projects-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font: 400 13px/18px var(--mono); color: var(--ink-muted); }
 .projects-empty.is-empty { display: block; }
 .projects-empty { display: none; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); }
-.projects:has(#scope-community:checked) .projects-foot-official,
-.projects:has(#scope-official:checked) .projects-foot-community { display: none; }
 .projects-foot { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; line-height: 22px; }
 @media (max-width: 560px) { .projects-list li { padding-left: 34px; } .projects-list li::before { width: 22px; } }
 

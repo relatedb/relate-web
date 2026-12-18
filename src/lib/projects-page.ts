@@ -1,21 +1,22 @@
-// What a projects page hands to the ProjectsBrowser component: one list per scope, each project once
+// What a projects page hands to the ProjectsBrowser component: one list, each project once
 // with its position under both rankings (the ranking switch reorders the items with CSS, so the
 // page carries no duplicate list).
 import { awardsOf, CATEGORIES, type AwardDef, type Category, type Collection, type Project } from './projects.ts';
 import { badgeOf, displayName, heldAwards, PAGE_EMOJI, projectPath, shownCategories } from './project-page.ts';
 import { badgePath, badgeText } from './badges.ts';
 import type { LandingCard, LandingHero, LandingSection, LandingTone } from './landing.ts';
-import { ranked, type Scope, type Store } from './projects-store.ts';
+import { ranked, type Store } from './projects-store.ts';
 
 export interface Item { p: Project; activity: number; stars: number }
-export interface ScopedList { scope: { id: Scope; label: string }; items: Item[] }
-
-export function listsFor(store: Store, scopes: readonly { id: Scope; label: string }[], event?: string, leaveOut: Set<string> = new Set()): ScopedList[] {
-  return scopes.map((scope) => {
-    const byActivity = ranked(store, 'activity', scope.id, event).filter((p) => !leaveOut.has(p.fullName));
-    const starRank = new Map(ranked(store, 'stars', scope.id, event).filter((p) => !leaveOut.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
-    return { scope, items: byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 })) };
-  });
+/**
+ * Every listed project (the community's and the project's own repositories together), each once with its
+ * position under both rankings. With `event`, only those that took part in it (ADR-0085); `leaveOut` drops some.
+ */
+export function itemsFor(store: Store, event?: string, leaveOut: Set<string> = new Set()): Item[] {
+  const all = (by: 'activity' | 'stars') => [...ranked(store, by, 'community', event), ...ranked(store, by, 'official', event)].filter((p) => !leaveOut.has(p.fullName));
+  const byActivity = all('activity').sort((a, b) => b.pushedAt.localeCompare(a.pushedAt) || b.stars - a.stars || a.fullName.localeCompare(b.fullName));
+  const starRank = new Map(all('stars').sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt) || a.fullName.localeCompare(b.fullName)).map((p, i) => [p.fullName, i + 1]));
+  return byActivity.map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 }));
 }
 
 export interface Winner { p: Project; held: AwardDef[] }
@@ -181,7 +182,7 @@ export function categorySections(m: { byStars: Project[]; byActivity: Project[] 
 }
 
 /** The list under a category's sections: its projects not already drawn above, with their positions under both rankings. */
-export function categoryList(m: { byStars: Project[]; byActivity: Project[] }, shown: Set<string>): ScopedList[] {
+export function categoryList(m: { byStars: Project[]; byActivity: Project[] }, shown: Set<string>): Item[] {
   const starRank = new Map(m.byStars.filter((p) => !shown.has(p.fullName)).map((p, i) => [p.fullName, i + 1]));
-  return [{ scope: { id: 'community', label: 'Projects' }, items: m.byActivity.filter((p) => !shown.has(p.fullName)).map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 })) }];
+  return m.byActivity.filter((p) => !shown.has(p.fullName)).map((p, i) => ({ p, activity: i + 1, stars: starRank.get(p.fullName) ?? i + 1 }));
 }

@@ -353,7 +353,7 @@ test('a category page: members by stars and activity, rails with each project on
   const drawn = sections.flatMap((s) => s.groups[0].cards.map((c) => c.id));
   assert.equal(new Set(drawn).size, drawn.length); // each once
   assert.equal(shown.size, drawn.length);
-  const list = categoryList(m, shown)[0].items.map((i) => i.p.fullName);
+  const list = categoryList(m, shown).map((i) => i.p.fullName);
   assert.equal(list.length, 12 - drawn.length);
   assert.ok(!list.some((n) => shown.has(n)));
   assert.deepEqual(categoryHero(CATEGORIES.find((c) => c.id === 'legal')!, 12).stats, [{ value: '12', label: 'projects' }]);

@@ -9,7 +9,7 @@ import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, COLLECTIONS } from '../../lib/projects.ts';
 import LandingHero from '../../components/landing/LandingHero.astro';
 import LandingSection from '../../components/landing/LandingSection.astro';
-import { categoryHero, categoryList, categoryMembers, categorySections, eventSections, heroSections, landingHero, listsFor, winnersOf } from '../../lib/projects-page.ts';
+import { categoryHero, categoryList, categoryMembers, categorySections, eventSections, heroSections, itemsFor, landingHero, winnersOf } from '../../lib/projects-page.ts';
 import { fetchedAt, openStore, ranked } from '../../lib/projects-store.ts';
 
 export function getStaticPaths() {
@@ -36,7 +36,7 @@ const sections = collection ? heroSections(winners, collection.event) : [];
 // A collection with words for it (`landing`) opens as a landing page (src/components/landing/, ADR-0080); without, with its plain heading.
 const hero = collection ? landingHero(collection, { awards: winners.reduce((n, w) => n + w.held.length, 0), projects: entries.length }) : cat?.hero;
 const landing = collection ? (hero ? eventSections(sections, collection.event, collection.label) : []) : (cat?.sections ?? []);
-const lists = collection ? listsFor(store, [{ id: 'community', label: 'Projects' }], collection.event, new Set(winners.map((w) => w.p.fullName))) : categoryList(members!, cat!.shown);
+const items = collection ? itemsFor(store, collection.event, new Set(winners.map((w) => w.p.fullName))) : categoryList(members!, cat!.shown);
 const total = collection ? entries.length : members!.byStars.length;
 const page = (collection ?? category)!;
 ---
@@ -46,7 +46,7 @@ const page = (collection ?? category)!;
   path={`/projects/${page.id}/`}
   noindex={!page.listed}
 >
-  <ProjectsBrowser lists={lists} heading={hero ? 'Every project' : page.label} spotlight={false} landing={!!hero}>
+  <ProjectsBrowser items={items} heading={hero ? 'Every project' : page.label} spotlight={false} landing={!!hero}>
     <div slot="hero">
       {hero && <LandingHero hero={hero} />}
       {hero && landing.map((section) => <LandingSection section={section} />)}
