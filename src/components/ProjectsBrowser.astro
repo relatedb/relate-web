@@ -4,7 +4,8 @@
 // position under both rankings; the ranking switch, the language filter and the category filter are
 // CSS on the controls' state. A page gives it its lists, a heading, an optional `hero` slot above the
 // controls (and may turn the spotlight off to use that place for something else, or make the page a `landing` one: the hero slot holds the h1 and the heading becomes the list's own) and its own `foot`.
-import { CATEGORIES, type Project } from '../lib/projects.ts';
+import Emoji from './Emoji.astro';
+import { CATEGORIES, RELATE_MARK, type Project } from '../lib/projects.ts';
 import { badgeOf, displayName, heldAwards, projectPath, shownCategories } from '../lib/project-page.ts';
 import '../styles/stage.css';
 import '../styles/projects.css';
@@ -80,7 +81,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       <label class="projects-lang projects-category">
         <select id="category" name="category" aria-label="Category">
           <option value="" selected>Any category</option>
-          {categories.map((t) => <option value={t.id}>{t.emoji} {t.label}</option>)}
+          {categories.map((t) => <option value={t.id}>{t.emoji === RELATE_MARK ? '' : `${t.emoji} `}{t.label}</option>)}
         </select>
       </label>
     )}
@@ -106,7 +107,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
           {p.note && <p class="projects-note">{p.note}{p.docsUrl && <>{' '}<a href={p.docsUrl} rel="noopener">Documentation</a></>}</p>}
           {shownCategories(p).length > 0 && (
             <p class="projects-categories" aria-label="Category">
-              {shownCategories(p).map((t) => <span class="projects-chip" data-category={t}><span class="projects-emoji" aria-hidden="true">{categoryEmoji.get(t)}</span>{categoryLabel.get(t) ?? t}</span>)}
+              {shownCategories(p).map((t) => <span class="projects-chip" data-category={t}><Emoji class="projects-emoji" e={categoryEmoji.get(t) ?? ''} />{categoryLabel.get(t) ?? t}</span>)}
             </p>
           )}
           <p class="projects-meta">

@@ -5,6 +5,7 @@
 // store. The browser itself (lists, ranking, language and category filters, spotlight) is the
 // ProjectsBrowser component, shared with the collection pages (ADR-0079).
 import Base from '../../layouts/Base.astro';
+import Emoji from '../../components/Emoji.astro';
 import ProjectsBrowser from '../../components/ProjectsBrowser.astro';
 import { CATEGORIES, PROJECTS_LISTED } from '../../lib/projects.ts';
 import { itemsFor } from '../../lib/projects-page.ts';
@@ -35,7 +36,7 @@ const day = (iso: string) => fmt.format(new Date(iso));
       <nav slot="hero" class="projects-browse" aria-label="Browse by category">
         <ul>
           {browse.map((c) => (
-            <li><a href={`/projects/${c.id}/`}><span class="projects-emoji" aria-hidden="true">{c.emoji}</span>{c.label}</a></li>
+            <li><a href={`/projects/${c.id}/`}><Emoji class="projects-emoji" e={c.emoji} />{c.label}</a></li>
           ))}
         </ul>
       </nav>

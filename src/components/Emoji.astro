@@ -1,0 +1,8 @@
+---
+// The emoji of a category, a heading or a chip, in the emoji font; the Relate mark where the emoji is RELATE_MARK
+// (a category's own picture, not a Twemoji one). Decorative either way: the label beside it says what it is.
+import { RELATE_MARK } from '../lib/projects.ts';
+interface Props { e: string; class: string }
+const { e, class: cls } = Astro.props;
+---
+{e === RELATE_MARK ? <span class:list={[cls, 'emoji-mark']} aria-hidden="true"></span> : <span class={cls} aria-hidden="true">{e}</span>}
