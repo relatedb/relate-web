@@ -4,7 +4,7 @@
 //
 //   (:Project {fullName, url, description, stars, pushedAt, listed, contentKey, reviewedKey?,
 //              pending?, hidden?, hiddenBy?, hiddenReason?, override?, summary?, readmeKey?, readmePushedAt?,
-//              reviewedReadmeKey?, categorised?, categoryOverride?, kindOverride?, features?, excluded?, excludedReason?,
+//              reviewedReadmeKey?, categoryRev?, categorised?, categoryOverride?, kindOverride?, features?, excluded?, excludedReason?,
 //              source?, kind?, note?, docsUrl?, homepage?, videos?, publications?})
 //     -[:FORK_OF]->(:Project)       (a curated fork that maintains the integration of its upstream: one entry)
 //     -[:OWNED_BY]->(:Owner {login})
@@ -46,7 +46,7 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { AWARDS, type AwardDef, type Project } from './projects.ts';
+import { AWARDS, CATEGORIES_REVISION, type AwardDef, type Project } from './projects.ts';
 import type { ReviewItem, Verdict } from './projects-review.ts';
 import { exec, runQuery, transaction } from './projects-queries.ts';
 import { flagClaims, type BadgeFlag } from './projects-badges.ts';
@@ -126,7 +126,7 @@ export function knownReadmes(store: Store): Map<string, { pushedAt: string | nul
 
 /** What the review step must look at: listed projects never reviewed, or changed since their review. */
 export function toReview(store: Store): ReviewItem[] {
-  return runQuery(store, 'to-review').map((r) => ({ fullName: r.fullName, readme: '', description: r.description, topics: ((r.topics as string[] | null) ?? []).slice().sort() }));
+  return runQuery(store, 'to-review', { rev: CATEGORIES_REVISION }).map((r) => ({ fullName: r.fullName, readme: '', description: r.description, topics: ((r.topics as string[] | null) ?? []).slice().sort() }));
 }
 
 /**
@@ -156,6 +156,7 @@ export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): vo
         reason: v.verdict === 'hide' ? v.reason : null,
         hiddenAs: v.verdict === 'hide' ? v.hiddenAs : null,
         summary: v.verdict === 'ok' ? v.summary : null,
+        rev: CATEGORIES_REVISION,
       });
       // Category, kind and features: replaced on every review, unless a person set them by hand.
       run('clear-category', { fullName: v.fullName });

@@ -183,11 +183,12 @@ export const CATEGORIES = [
   { id: 'relate', emoji: '🕸️', label: 'Relate', audience: 'developer', hint: 'works with Relate or its graphs: workbenches and explorers, client libraries and SDKs, packaging, Cypher query tools (explaining, debugging, generating), migration between versions or from Neo4j, examples and tutorials, integrations with frameworks' },
   { id: 'agents', emoji: '🤖', label: 'Agents', audience: 'developer', hint: 'the layer under an AI agent for people who build agents: coordination between agents, tool selection, guardrails and permissions, provenance, checkpoints and replay; not memory (memory)' },
   { id: 'memory', emoji: '🧠', label: 'Memory', audience: 'developer', hint: 'storing what an agent, a team or a person knows and giving it back: an agent\'s long-term recall, a project\'s history and decisions, a person\'s notes and journal; not a project that only uses memory to do something else' },
-  { id: 'business', emoji: '💼', label: 'Business', audience: 'people', hint: 'running a company: operations, logistics, manufacturing, industrial and supply chains, sales, marketing, customer support, organisational knowledge and offboarding' },
+  { id: 'business', emoji: '💼', label: 'Business', audience: 'people', hint: 'running a company: sales, marketing, customer support, pricing, organisational knowledge, offboarding and handoffs, events and conferences, small-business tools; not physical operations (industry)' },
+  { id: 'industry', emoji: '🏗️', label: 'Industry', audience: 'people', hint: 'physical operations: supply chains, manufacturing, logistics, maintenance, energy and utilities, infrastructure and networks, construction, aviation and aerospace engineering' },
   { id: 'finance', emoji: '📈', label: 'Finance', audience: 'people', hint: 'money: tax, accounting, insurance and claims, trading and markets, crypto, fraud and anti-money-laundering' },
   { id: 'legal', emoji: '⚖️', label: 'Legal', audience: 'people', hint: 'law and rules to follow: legal research, contracts, regulation, compliance and certification, privacy law, licences, sanctions and export control' },
   { id: 'security', emoji: '🔐', label: 'Security', audience: 'people', hint: 'protecting people and systems: threat intelligence, supply-chain security, scams and phishing, forensics, incident response, privacy' },
-  { id: 'health', emoji: '🩺', label: 'Health', audience: 'people', hint: 'medicine and wellbeing: drugs and interactions, clinical trials, hospitals, care records, personal health and safety' },
+  { id: 'health', emoji: '🩺', label: 'Health', audience: 'people', hint: 'medicine and wellbeing: drugs and interactions, clinical trials, hospitals, care records, personal health and safety; food safety, allergens and product recalls (a recalled food, drug or product traced to the people it could harm) belong here' },
   { id: 'education', emoji: '🎓', label: 'Education', audience: 'people', hint: 'learning and teaching: study and exam planning, language learning, training, scholarships and student tools' },
   { id: 'research', emoji: '🔬', label: 'Research', audience: 'people', hint: 'science and scholarship: literature, research integrity, evidence and provenance, ecology, genomics, astronomy, data analysis, investigations' },
   { id: 'civic', emoji: '🏛️', label: 'Civic', audience: 'people', hint: 'public life: government services, benefits, zoning and land use, transit and cities, water, disaster response, the environment, charity' },
@@ -197,6 +198,11 @@ export const CATEGORIES = [
   { id: 'reference', emoji: '📚', label: 'Reference', audience: 'people', hint: 'looking things up: encyclopaedias, history, museums, catalogues and knowledge bases for readers' },
 ] as const;
 export const CATEGORY_IDS: readonly string[] = CATEGORIES.map((c) => c.id);
+/**
+ * Bumped when the categories or their hints change in a way that should relabel every project: a
+ * project reviewed under an earlier revision is reviewed again by the next refresh, and its pins stay.
+ */
+export const CATEGORIES_REVISION = 2;
 /** Most features recorded on one project. */
 export const FEATURES_MAX = 6;
 

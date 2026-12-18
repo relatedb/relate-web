@@ -66,7 +66,7 @@ sees, as free tags on the project (`features`), but nothing uses them yet: no fi
 They are kept because the pattern (110 projects mention agent memory, 64 an MCP server) is worth reading
 later, and a "pairs well with" suggestion (ADR-0085, deferred) would build on them.
 
-**The categories.** Sixteen. The groups are for reading this ADR and are not stored.
+**The categories.** Seventeen. The groups are for reading this ADR and are not stored.
 
 For developers (`tool` or `integration`):
 
@@ -81,11 +81,12 @@ For people (`app`), named as an app store would:
 
 | Category | What belongs |
 |---|---|
-| Business | operations, logistics, industrial, supply chain, sales, organisational knowledge |
+| Business | sales, marketing, support, organisational knowledge, events, small-business tools |
+| Industry | supply chains, manufacturing, logistics, maintenance, energy, infrastructure, construction |
 | Finance | money, tax, accounting, insurance, trading, fraud and anti-money-laundering |
 | Legal | law, regulation, compliance, licences, contracts |
 | Security | protecting people and systems: threat intelligence, privacy, incident response |
-| Health | medicine, care, wellbeing, safety of a person |
+| Health | medicine, care, wellbeing, food safety and recalls |
 | Education | learning, teaching, training, scholarships |
 | Research | science, papers, data analysis, investigation |
 | Civic | government, public services, cities, charity, the environment |

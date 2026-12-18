@@ -324,3 +324,12 @@ test('the model never hides an entry in an event', () => {
   assert.ok(shown.includes('a/old-big')); // an entry stays
   assert.ok(!shown.includes('b/new-mid')); // anything else is hidden
 });
+
+test('a project reviewed under an earlier revision of the categories is reviewed again, and its pin stays', () => {
+  const store = openStore(':memory:');
+  upsert(store, fixtures(), '2026-11-27');
+  applyVerdicts(store, [ok('a/old-big', 'legal')], '2026-11-27');
+  assert.equal(toReview(store).some((i) => i.fullName === 'a/old-big'), false);
+  store.conn.query("MATCH (p:Project {fullName: 'a/old-big'}) SET p.categoryRev = 0");
+  assert.equal(toReview(store).some((i) => i.fullName === 'a/old-big'), true);
+});
