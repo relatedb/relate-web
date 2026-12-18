@@ -149,7 +149,7 @@ export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): vo
         hidden,
         hiddenBy,
         reason: v.verdict === 'hide' ? v.reason : null,
-        category: v.verdict === 'hide' ? v.category : null,
+        hiddenAs: v.verdict === 'hide' ? v.hiddenAs : null,
         summary: v.verdict === 'ok' ? v.summary : null,
       });
       // Themes: replaced on every review, unless a person set them by hand.
@@ -160,7 +160,7 @@ export function applyVerdicts(store: Store, verdicts: Verdict[], at: string): vo
 }
 
 /** The projects the model has hidden, for the refresh log. */
-export function hiddenByModel(store: Store): { fullName: string; category: string | null; reason: string | null }[] {
+export function hiddenByModel(store: Store): { fullName: string; hiddenAs: string | null; reason: string | null }[] {
   return runQuery(store, 'hidden-by-model') as never;
 }
 

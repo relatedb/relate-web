@@ -81,8 +81,8 @@ test('find ignores case, as GitHub’s names do', () => {
 
 // ---- every query file, run against a fixture store ----
 
-const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, category: null, reason: null, themes, summary });
-const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, category: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
+const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, hiddenAs: null, reason: null, themes, summary });
+const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, hiddenAs: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
 const found = (fullName: string): Project => ({ fullName, url: `https://github.com/${fullName}`, description: 'A graph thing', stars: 7, language: 'Rust', pushedAt: '2026-12-01T00:00:00Z', topics: ['graph'] });
 const lookup = async (n: string) => ({ ...found(n), pushedAt: n === 'relatedb/framework' ? '2026-12-08T00:00:00Z' : '2026-12-01T00:00:00Z' });
 const verb = (store: Store, verbName: string, name?: string, extra: Partial<Args> = {}) => runVerb(store, { verb: verbName, name, rest: [], ...extra }, { lookup });
@@ -107,7 +107,7 @@ const SAMPLES: Record<string, Record<string, string | number | boolean | string[
   awards: {},
   'badge-claims': {},
   'set-badge-claims': { fullName: 'a/plain', claims: ['hackathon-26-first|a/plain'] },
-  'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, category: null, summary: 'x' },
+  'apply-verdict': { fullName: 'a/plain', at: '2026-11-28', hidden: false, hiddenBy: null, reason: null, hiddenAs: null, summary: 'x' },
   'clear-themes': { fullName: 'a/plain' },
   'curated-names': {},
   exclude: { fullName: 'a/plain', reason: null },

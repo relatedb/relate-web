@@ -79,15 +79,15 @@ test('a refresh updates in place, unlists what left, keeps hidden and replaces c
 });
 
 const names = (store: ReturnType<typeof openStore>) => ranked(store, 'stars').map((p) => p.fullName).sort();
-const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, category: null, reason: null, themes, summary });
-const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, category: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
+const ok = (fullName: string, themes: string[] = [], summary: string | null = null) => ({ fullName, verdict: 'ok' as const, hiddenAs: null, reason: null, themes, summary });
+const hide = (fullName: string) => ({ fullName, verdict: 'hide' as const, hiddenAs: 'scam' as const, reason: 'crypto spam', themes: [], summary: null });
 
 test('parseVerdicts keeps well-formed answers for the batch and drops the rest', () => {
   const batch = [{ fullName: 'a/x', description: 'd', topics: [], readme: '' }, { fullName: 'a/y', description: 'd', topics: [], readme: '' }];
-  const reply = 'Here you go:\n[{"fullName":"a/x","verdict":"hide","category":"scam","reason":"  crypto\\n spam "},{"fullName":"a/y","verdict":"maybe"},{"fullName":"z/other","verdict":"ok"},{"fullName":"a/x","verdict":"ok"}]';
-  assert.deepEqual(parseVerdicts(reply, batch), [{ fullName: 'a/x', verdict: 'hide', category: 'scam', reason: 'crypto spam', themes: [], summary: null }]);
+  const reply = 'Here you go:\n[{"fullName":"a/x","verdict":"hide","hiddenAs":"scam","reason":"  crypto\\n spam "},{"fullName":"a/y","verdict":"maybe"},{"fullName":"z/other","verdict":"ok"},{"fullName":"a/x","verdict":"ok"}]';
+  assert.deepEqual(parseVerdicts(reply, batch), [{ fullName: 'a/x', verdict: 'hide', hiddenAs: 'scam', reason: 'crypto spam', themes: [], summary: null }]);
   assert.deepEqual(parseVerdicts('no json', batch), []);
-  assert.deepEqual(parseVerdicts('[{"fullName":"a/y","verdict":"hide","category":"nonsense"}]', batch)[0].category, 'other');
+  assert.deepEqual(parseVerdicts('[{"fullName":"a/y","verdict":"hide","hiddenAs":"nonsense"}]', batch)[0].hiddenAs, 'other');
 });
 
 test('review batches, reports failures and leaves unanswered projects unreviewed', async () => {
@@ -184,7 +184,7 @@ test('parseVerdicts keeps only known theme ids, at most two, and none for a hidd
   const batch = [{ fullName: 'a/x', description: 'd', topics: [], readme: '' }, { fullName: 'a/y', description: 'd', topics: [], readme: '' }, { fullName: 'a/z', description: 'd', topics: [], readme: '' }];
   const reply = JSON.stringify([
     { fullName: 'a/x', verdict: 'ok', themes: ['compliance', 'nonsense', 'compliance', 'media', 'research'] },
-    { fullName: 'a/y', verdict: 'hide', category: 'scam', reason: 'spam', themes: ['compliance'] },
+    { fullName: 'a/y', verdict: 'hide', hiddenAs: 'scam', reason: 'spam', themes: ['compliance'] },
     { fullName: 'a/z', verdict: 'ok', themes: 'compliance' },
   ]);
   const got = parseVerdicts(reply, batch);

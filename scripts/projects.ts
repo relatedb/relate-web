@@ -126,10 +126,10 @@ if (items.length === 0) {
   applyVerdicts(store, result.verdicts, fetchedAt);
   const hidden = result.verdicts.filter((v) => v.verdict === 'hide');
   console.log(`review: ${result.verdicts.length} reviewed, ${hidden.length} hidden, ${result.unreviewed.length} left unreviewed`);
-  for (const v of hidden) console.log(`::warning::hidden ${v.fullName} (${v.category}): ${v.reason}`);
+  for (const v of hidden) console.log(`::warning::hidden ${v.fullName} (${v.hiddenAs}): ${v.reason}`);
   for (const e of result.errors) console.log(`::warning::review call failed: ${e}`);
   summary.push(`- Reviewed ${result.verdicts.length} of ${items.length}; hid ${hidden.length}; ${result.unreviewed.length} left for the next run`);
-  for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.category}): ${v.reason}`);
+  for (const v of hidden) summary.push(`  - hid \`${v.fullName}\` (${v.hiddenAs}): ${v.reason}`);
 }
 // The themes the review filed projects under: a table to read before a refresh is merged.
 const themes = themeSummary(store);
