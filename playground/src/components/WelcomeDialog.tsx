@@ -1,7 +1,8 @@
-import { Box, Dialog, FilledButton, Flex, TextLink, Typography } from '@neo4j-ndl/react';
+import { Box, Dialog, FilledButton, Flex, OutlinedButton, TextLink, Typography } from '@neo4j-ndl/react';
 import { CypherEditor } from '@neo4j-cypher/react-codemirror';
 
 import { useIsMobile } from '../hooks/useIsMobile';
+import type { CypherFilePicker } from '../lib/cypher-file';
 import './cypher-editor.css';
 
 interface Props {
@@ -10,9 +11,10 @@ interface Props {
   onRunSeed: () => void;
   isRunning: boolean;
   canRun: boolean;
+  filePicker: CypherFilePicker;
 }
 
-export function WelcomeDialog({ isOpen, seedScript, onRunSeed, isRunning, canRun }: Props) {
+export function WelcomeDialog({ isOpen, seedScript, onRunSeed, isRunning, canRun, filePicker }: Props) {
   const isMobile = useIsMobile();
   return (
     <Dialog
@@ -33,7 +35,7 @@ export function WelcomeDialog({ isOpen, seedScript, onRunSeed, isRunning, canRun
             <TextLink href="https://relatedb.ai/docs/">documentation</TextLink>.
           </Typography>
           <Typography variant="body-medium">
-            Run the queries below to load the sample dataset and get started.
+            Load the sample data below, or open a .cypher file to start with an empty graph.
           </Typography>
           <Box
             borderRadius="md"
@@ -42,14 +44,26 @@ export function WelcomeDialog({ isOpen, seedScript, onRunSeed, isRunning, canRun
           >
             <CypherEditor value={seedScript} theme="dark" readonly lineWrap />
           </Box>
+          {filePicker.error && (
+            <div role="alert">
+              <Typography variant="body-small" className="n-text-danger-text">{filePicker.error}</Typography>
+            </div>
+          )}
         </Flex>
       </Dialog.Content>
       <Dialog.Actions>
+        <OutlinedButton
+          onClick={filePicker.onOpen}
+          isDisabled={filePicker.disabled}
+          style={isMobile ? { minHeight: 44 } : undefined}
+        >
+          Open Cypher file
+        </OutlinedButton>
         <FilledButton
           onClick={onRunSeed}
           isDisabled={!canRun || isRunning}
           isLoading={isRunning}
-          style={isMobile ? { width: '100%', minHeight: 44 } : undefined}
+          style={isMobile ? { minHeight: 44 } : undefined}
         >
           Load sample data
         </FilledButton>

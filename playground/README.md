@@ -45,6 +45,14 @@ the 2 GB heap Node gets on a GitHub runner, and fails there with
 
 ## Running queries
 
+Choose **Open Cypher file** on the welcome screen or next to **Run** to
+load a local UTF-8 `.cypher` file (up to 1 MiB) into the editor. Opening a
+file on the welcome screen starts with an empty database. In an existing
+session it replaces the editor text and clears any cookbook parameters;
+the database and terminal history stay in place. The file is read in the
+browser. Review the query and choose **Run** to execute it. If the last
+statement returns graph entities, the **Graph** tab opens automatically.
+
 The editor accepts several statements separated by `;`. They run with the
 engine's own script runner (`executeScript`), which splits with the CLI's
 scanner and stops at the first error; the results pane shows the last
