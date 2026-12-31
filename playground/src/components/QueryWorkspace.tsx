@@ -1,12 +1,15 @@
 import { Flex, TextButton, Typography } from '@neo4j-ndl/react';
 
 import type { ScriptRun } from '../lib/engine';
+import type { CypherFilePicker } from '../lib/cypher-file';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { QueryPanel } from './QueryPanel';
 import { ResultsPanel, type ViewTab } from './ResultsPanel';
 
 interface Props {
   query: string;
+  filePicker: CypherFilePicker;
+  fileRevision: number;
   onQueryChange: (q: string) => void;
   onRun: (text: string) => void;
   engineReady: boolean;
@@ -23,6 +26,8 @@ interface Props {
 
 export function QueryWorkspace({
   query,
+  filePicker,
+  fileRevision,
   onQueryChange,
   onRun,
   engineReady,
@@ -66,6 +71,8 @@ export function QueryWorkspace({
       )}
       <QueryPanel
         query={query}
+        filePicker={filePicker}
+        fileRevision={fileRevision}
         onQueryChange={onQueryChange}
         onRun={onRun}
         engineReady={engineReady}

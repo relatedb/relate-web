@@ -1,14 +1,17 @@
 import { useRef } from 'react';
-import { Box, FilledButton, Flex } from '@neo4j-ndl/react';
+import { Box, FilledButton, Flex, OutlinedButton, Typography } from '@neo4j-ndl/react';
 import { CypherEditor } from '@neo4j-cypher/react-codemirror';
 
 import { PROMPT_HINT } from '../lib/ui-strings';
 import { canRunQuery } from '../lib/query-eligibility';
+import type { CypherFilePicker } from '../lib/cypher-file';
 import { useIsMobile } from '../hooks/useIsMobile';
 import './cypher-editor.css';
 
 interface Props {
   query: string;
+  filePicker: CypherFilePicker;
+  fileRevision: number;
   onQueryChange: (q: string) => void;
   onRun: (text: string) => void;
   engineReady: boolean;
@@ -19,6 +22,8 @@ interface Props {
 
 export function QueryPanel({
   query,
+  filePicker,
+  fileRevision,
   onQueryChange,
   onRun,
   engineReady,
@@ -28,6 +33,7 @@ export function QueryPanel({
   const isMobile = useIsMobile();
   // CypherEditor debounces onChange by 200ms, so `query` state can lag behind
   // what the user just typed. Read the live doc from CodeMirror when running.
+  // Opening a file remounts the editor; ignore any pending change from the old one.
   const editorRef = useRef<CypherEditor | null>(null);
   const canInteract = !running && engineReady;
 
@@ -51,9 +57,12 @@ export function QueryPanel({
         style={isMobile ? { maxHeight: '35dvh', overflow: 'auto' } : undefined}
       >
         <CypherEditor
+          key={fileRevision}
           ref={editorRef}
           value={query}
-          onChange={onQueryChange}
+          onChange={(text, update) => {
+            if (update.view === editorRef.current?.editorView?.current) onQueryChange(text);
+          }}
           onExecute={runNow}
           history={history}
           newLineOnEnter
@@ -62,13 +71,24 @@ export function QueryPanel({
           placeholder={PROMPT_HINT}
         />
       </Box>
-      <Flex flexDirection="row" justifyContent={isMobile ? 'stretch' : 'flex-end'}>
+      {filePicker.error && (
+        <div role="alert">
+          <Typography variant="body-small" className="n-text-danger-text">{filePicker.error}</Typography>
+        </div>
+      )}
+      <Flex flexDirection="row" gap="8" justifyContent={isMobile ? 'space-between' : 'flex-end'}>
+        <OutlinedButton
+          onClick={filePicker.onOpen}
+          isDisabled={filePicker.disabled}
+          size={isMobile ? 'small' : 'medium'}
+        >
+          Open Cypher file
+        </OutlinedButton>
         <FilledButton
           onClick={() => runNow(currentText(query))}
           isDisabled={!canInteract}
           isLoading={running}
           size={isMobile ? 'small' : 'medium'}
-          style={isMobile ? { width: '100%' } : undefined}
         >
           {isMobile ? 'Run' : 'Run  (⌘⏎)'}
         </FilledButton>

@@ -528,6 +528,50 @@ const PLAYGROUND = `(async () => {
   return { log: [runs.join(', ')], failures };
 })()`;
 
+const PLAYGROUND_FILE = `(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const until = async (condition) => {
+    for (let i = 0; i < 300; i++) {
+      if (condition()) return true;
+      await wait(50);
+    }
+    return false;
+  };
+  const fail = (message) => ({ log: [], failures: [message] });
+  const open = () => [...(document.querySelector('[role=dialog]') ?? document).querySelectorAll('button')]
+    .find((b) => b.textContent.trim() === 'Open Cypher file');
+  if (!await until(() => open() && !open().disabled && open().getAttribute('aria-disabled') !== 'true')) {
+    return fail('file action did not become available');
+  }
+  const input = document.querySelector('input[type=file]');
+  if (!input) return fail('no file input');
+  const choose = (name, contents) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([contents], name));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  choose('empty.cypher', '   ');
+  if (!await until(() => /file is empty/.test(document.querySelector('[role=alert]')?.textContent ?? ''))) {
+    return fail('empty file was not rejected');
+  }
+  const query = "CREATE p=(:SavedQuery {name:'from file'})-[:LINKS]->(:SavedQuery) RETURN p;";
+  choose('example.cypher', query);
+  const editor = () => document.querySelector('.relate-cm-min3 .cm-content');
+  if (!await until(() => !document.querySelector('[role=dialog]') && editor()?.textContent.includes(query))) {
+    return fail('file did not reach the editor');
+  }
+  if (document.querySelector('[data-graph-status]')) return fail('opening the file executed it');
+  const run = [...editor().closest('section').querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Run'));
+  if (!run) return fail('no Run button');
+  run.click();
+  if (!await until(() => document.querySelector('[data-graph-status]') &&
+      /2 nodes created/.test(document.body.innerText) && /1 relationships? created/.test(document.body.innerText))) {
+    return fail('the file did not render two nodes and their relationship');
+  }
+  return { log: ['file stayed unrun until Run; graph drew 2 nodes and 1 relationship'], failures: [] };
+})()`;
+
 /**
  * Double-click to expand, in two parts around a real double-click: load the
  * sample data and draw one node (alone, so it sits at the centre of the
@@ -1318,6 +1362,7 @@ try {
   for (const slug of slugs) if (mine()) await check('graph view', slug, recipePage(slug), GRAPH);
   if (slugs.includes(CONTROLS_RECIPE) && mine()) await check('controls', CONTROLS_RECIPE, recipePage(CONTROLS_RECIPE), CONTROLS);
   if (mine()) await check('sample data', 'playground', '/playground/', PLAYGROUND);
+  if (mine()) await check('open Cypher file', 'playground', '/playground/', PLAYGROUND_FILE);
   if (mine()) await checkExpand();
   for (const slug of slugs) {
     const json = published.get(slug);
